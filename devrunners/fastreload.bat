@@ -9,44 +9,51 @@ if not exist "%DOTNET%" set "DOTNET=dotnet"
 
 if not exist "%PROJECT%" (
 	echo ERROR: Could not find "%PROJECT%".
-	exit /b 1
+	goto :failed
 )
 
 "%DOTNET%" --version >nul 2>nul
 if errorlevel 1 (
 	echo ERROR: .NET SDK not found. Install the .NET 10 SDK and restart the terminal.
-	exit /b 1
+	goto :failed
 )
 
 if not defined FASTRELOAD_FRAMEWORK set "FASTRELOAD_FRAMEWORK=windows"
 if /i "%FASTRELOAD_FRAMEWORK%"=="windows" (
 	set "FRAMEWORK=net10.0-windows10.0.19041.0"
+	set "FASTRELOAD_PLATFORM=windows"
 ) else if /i "%FASTRELOAD_FRAMEWORK%"=="android" (
 	set "FRAMEWORK=net10.0-android"
+	set "FASTRELOAD_PLATFORM=android"
 ) else (
 	echo ERROR: FASTRELOAD_FRAMEWORK must be windows or android.
-	exit /b 1
+	goto :failed
 )
 
-if /i "%FASTRELOAD_FRAMEWORK%"=="android" call :check_android
-if errorlevel 1 exit /b 1
+if /i "%FASTRELOAD_PLATFORM%"=="android" call :check_android
+if errorlevel 1 goto :failed
 
 call "%~dp0checkinstallrequiredpackages.bat" --check-only
-if errorlevel 1 exit /b 1
+if errorlevel 1 goto :failed
 
 pushd "%PROJECT_DIR%"
+if errorlevel 1 (
+	echo ERROR: Could not enter project directory "%PROJECT_DIR%".
+	goto :failed
+)
 if /i "%~1"=="--help" (
-	echo Usage: set FASTRELOAD_FRAMEWORK=windows^|android, then run %~nx0 [dotnet-watch-options]
+	echo Usage: set FASTRELOAD_FRAMEWORK=windows^|android - default windows - then run %~nx0 [dotnet-watch-options]
 	"%DOTNET%" watch --help
 	set "RESULT=%ERRORLEVEL%"
 	popd
-	exit /b %RESULT%
+	goto :finished
 )
 echo Starting .NET hot reload for %FRAMEWORK%. Press Ctrl+C to stop.
 "%DOTNET%" watch --project "%PROJECT%" run --framework "%FRAMEWORK%" %*
 set "RESULT=%ERRORLEVEL%"
 popd
-exit /b %RESULT%
+if not "%RESULT%"=="0" echo .NET hot reload exited with code %RESULT%.
+goto :finished
 
 :check_android
 if not defined ANDROID_SDK_ROOT if defined ANDROID_HOME set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
@@ -65,3 +72,14 @@ if not exist "%JAVA_HOME%\bin\java.exe" (
 	exit /b 1
 )
 exit /b 0
+
+:failed
+set "RESULT=1"
+
+:finished
+if not "%FASTRELOAD_NO_PAUSE%"=="1" (
+	echo.
+	echo Press any key to close this window.
+	pause >nul
+)
+exit /b %RESULT%

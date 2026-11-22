@@ -9,7 +9,13 @@
     <app:RootLayout x:Name="PageLayout" CurrentPath="/login">
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="12">
-                <utility:Login x:Name="LoginForm" />
+                <Border Padding="16"
+                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                    <utility:Login x:Name="LoginForm" />
+                </Border>
             </VerticalStackLayout>
         </ScrollView>
     </app:RootLayout>
