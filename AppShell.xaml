@@ -8,8 +8,8 @@
     Title="HealthClique">
 
     <ShellContent
+        x:Name="HomeShellContent"
         Title="Home"
-        Route="home"
-        ContentTemplate="{DataTemplate pages:HomePage}" />
+        Route="home" />
 
 </Shell>

@@ -4,11 +4,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <Color x:Key="ThemeBackgroundLight">#FFFFFF</Color>
-    <Color x:Key="ThemeBackgroundDark">#0A111D</Color>
+    <Color x:Key="ThemeBackgroundDark">#0B1320</Color>
     <Color x:Key="ThemeForegroundLight">#0D1726</Color>
     <Color x:Key="ThemeForegroundDark">#F3F7FC</Color>
     <Color x:Key="ThemeSurfaceLight">#FFFFFF</Color>
-    <Color x:Key="ThemeSurfaceDark">#101927</Color>
+    <Color x:Key="ThemeSurfaceDark">#152238</Color>
     <Color x:Key="ThemeSurfaceForegroundLight">#0D1726</Color>
     <Color x:Key="ThemeSurfaceForegroundDark">#F3F7FC</Color>
     <Color x:Key="ThemePrimaryLight">#0073E6</Color>
@@ -16,11 +16,11 @@
     <Color x:Key="ThemePrimaryForegroundLight">#F3F8FF</Color>
     <Color x:Key="ThemePrimaryForegroundDark">#071626</Color>
     <Color x:Key="ThemeSecondaryLight">#F1F5F9</Color>
-    <Color x:Key="ThemeSecondaryDark">#1B2636</Color>
+    <Color x:Key="ThemeSecondaryDark">#1E2F48</Color>
     <Color x:Key="ThemeSecondaryForegroundLight">#182436</Color>
     <Color x:Key="ThemeSecondaryForegroundDark">#F3F7FC</Color>
     <Color x:Key="ThemeMutedLight">#F1F5F9</Color>
-    <Color x:Key="ThemeMutedDark">#1B2636</Color>
+    <Color x:Key="ThemeMutedDark">#1E2F48</Color>
     <Color x:Key="ThemeMutedForegroundLight">#65758B</Color>
     <Color x:Key="ThemeMutedForegroundDark">#A9B6C7</Color>
     <Color x:Key="ThemeAccentLight">#A1BD00</Color>
@@ -34,9 +34,9 @@
     <Color x:Key="ThemeDestructiveForegroundLight">#FFFFFF</Color>
     <Color x:Key="ThemeDestructiveForegroundDark">#1A0808</Color>
     <Color x:Key="ThemeBorderLight">#DCE4EF</Color>
-    <Color x:Key="ThemeBorderDark">#29374A</Color>
+    <Color x:Key="ThemeBorderDark">#2A3F5E</Color>
     <Color x:Key="ThemeInputLight">#DCE4EF</Color>
-    <Color x:Key="ThemeInputDark">#29374A</Color>
+    <Color x:Key="ThemeInputDark">#1E2F48</Color>
     <Color x:Key="ThemeRingLight">#0073E6</Color>
     <Color x:Key="ThemeRingDark">#47A3FF</Color>
     <Color x:Key="ThemeOverlayLight">#990D1726</Color>

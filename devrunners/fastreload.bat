@@ -36,6 +36,13 @@ if errorlevel 1 goto :failed
 call "%~dp0checkinstallrequiredpackages.bat" --check-only
 if errorlevel 1 goto :failed
 
+"%SystemRoot%\System32\tasklist.exe" /FI "IMAGENAME eq EEE.exe" /NH | "%SystemRoot%\System32\findstr.exe" /i /c:"EEE.exe" >nul
+if not errorlevel 1 (
+	echo ERROR: EEE.exe is already running and may lock the Windows build output.
+	echo Close the existing app window, then start fast reload again.
+	goto :failed
+)
+
 pushd "%PROJECT_DIR%"
 if errorlevel 1 (
 	echo ERROR: Could not enter project directory "%PROJECT_DIR%".
@@ -48,8 +55,10 @@ if /i "%~1"=="--help" (
 	popd
 	goto :finished
 )
-echo Starting .NET hot reload for %FRAMEWORK%. Press Ctrl+C to stop.
-"%DOTNET%" watch --project "%PROJECT%" run --framework "%FRAMEWORK%" %*
+set "OUTPUT_DIR=%LOCALAPPDATA%\HealthClique\watch-artifacts"
+set "DOTNET_USE_POLLING_FILE_WATCHER=1"
+echo Starting .NET watch for %FRAMEWORK% with automatic restart on code changes. Press Ctrl+C to stop.
+"%DOTNET%" watch --no-hot-reload --project "%PROJECT%" --framework "%FRAMEWORK%" --artifacts-path "%OUTPUT_DIR%" run %*
 set "RESULT=%ERRORLEVEL%"
 popd
 if not "%RESULT%"=="0" echo .NET hot reload exited with code %RESULT%.

@@ -8,6 +8,7 @@ public partial class AppShell : Shell
 	public AppShell(IServiceProvider services)
 	{
 		InitializeComponent();
+		HomeShellContent.ContentTemplate = new DataTemplate(() => services.GetRequiredService<HomePage>());
 		Routing.RegisterRoute("store", typeof(StorePage));
 		Routing.RegisterRoute("product", typeof(ProductDetailsPage));
 		Routing.RegisterRoute("account", typeof(AccountPage));

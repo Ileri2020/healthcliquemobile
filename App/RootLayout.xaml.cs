@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows.Input;
@@ -28,7 +29,6 @@ public partial class RootLayout : ContentView
     public RootLayout()
     {
         SideNavigationItems = [];
-        CartItems = CommerceCartState.Shared?.Items ?? [];
         OpenCartCommand = new Command(() => IsCartOpen = true);
         CloseCartCommand = new Command(() => IsCartOpen = false);
         RemoveCartItemCommand = new Command<CommerceCartItem>(item =>
@@ -41,30 +41,33 @@ public partial class RootLayout : ContentView
         PageSidenav.Items = SideNavigationItems;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
-        CommerceCartState.Shared.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName is nameof(CommerceCartState.ItemCount) or nameof(CommerceCartState.TotalText))
-            {
-                OnPropertyChanged(nameof(CartButtonText));
-                OnPropertyChanged(nameof(CartTotalText));
-                OnPropertyChanged(nameof(HasCartItems));
-                OnPropertyChanged(nameof(IsCartEmpty));
-            }
-        };
+        if (CommerceCartState.Shared is { } cartState)
+            cartState.PropertyChanged += OnCartStatePropertyChanged;
         PageSidenav.NavigationFailed += (_, exception) => NavigationFailed?.Invoke(this, exception);
         PageFooter.NavigationRequested += async (_, path) => await NavigateToAsync(path);
         PageFooter.CategorySelected += (_, category) => CategorySelected?.Invoke(this, category);
         PageFooter.RequestFailed += (_, exception) => RequestFailed?.Invoke(this, exception);
     }
 
+    private void OnCartStatePropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(CommerceCartState.ItemCount) or nameof(CommerceCartState.TotalText))
+        {
+            OnPropertyChanged(nameof(CartButtonText));
+            OnPropertyChanged(nameof(CartTotalText));
+            OnPropertyChanged(nameof(HasCartItems));
+            OnPropertyChanged(nameof(IsCartEmpty));
+        }
+    }
+
     public View? PageContent { get => (View?)GetValue(PageContentProperty); set => SetValue(PageContentProperty, value); }
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
     public bool IsCartOpen { get => (bool)GetValue(IsCartOpenProperty); set => SetValue(IsCartOpenProperty, value); }
-    public ObservableCollection<CommerceCartItem> CartItems { get; } = CommerceCartState.Shared?.Items ?? [];
+    public ObservableCollection<CommerceCartItem> CartItems => CommerceCartState.Shared.Items;
     public string CartButtonText => $"Cart ({CommerceCartState.Shared?.ItemCount ?? 0})";
     public string CartTotalText => CommerceCartState.Shared?.TotalText ?? "₦0";
-    public bool HasCartItems => CartItems is not null && CartItems.Count > 0;
+    public bool HasCartItems => CommerceCartState.Shared.Items.Count > 0;
     public bool IsCartEmpty => !HasCartItems;
     public ICommand OpenCartCommand { get; }
     public ICommand CloseCartCommand { get; }

@@ -12,7 +12,10 @@ internal static class UtilityApi
     {
         CookieContainer = Cookies,
         UseCookies = true,
-    });
+    })
+    {
+        Timeout = TimeSpan.FromSeconds(8)
+    };
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public static Uri CreateUri(string baseUrl, string path)
@@ -118,6 +121,8 @@ internal static class UtilityApi
     public static async Task<CommerceChatUser?> GetSignedInUserAsync(string baseUrl, CancellationToken cancellationToken = default)
     {
         using var response = await HttpClient.GetAsync(CreateUri(baseUrl, "api/auth/session"), cancellationToken);
+        if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+            return null;
         if (!response.IsSuccessStatusCode)
             throw new HttpRequestException($"Unable to load the signed-in session ({(int)response.StatusCode}).", null, response.StatusCode);
 

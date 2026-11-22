@@ -12,6 +12,10 @@ public partial class HomePage : ContentPage
     private SnapPrescription? _prescriptionFlow;
     private SpecialOrderForm? _specialOrderFlow;
 
+    public HomePage() : this(new MainViewModel())
+    {
+    }
+
     public HomePage(MainViewModel viewModel)
     {
         InitializeComponent();
