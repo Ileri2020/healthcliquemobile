@@ -126,9 +126,9 @@ internal static class UtilityApi
         if (!response.IsSuccessStatusCode)
             throw new HttpRequestException($"Unable to load the signed-in session ({(int)response.StatusCode}).", null, response.StatusCode);
 
-        var session = await response.Content.ReadFromJsonAsync<AuthSession>(JsonOptions, cancellationToken)
-            ?? throw new JsonException("The sign-in service returned an invalid session.");
-        return string.IsNullOrWhiteSpace(session.User?.Id) ? null : session.User;
+        var session = await response.Content.ReadFromJsonAsync<AuthSession>(JsonOptions, cancellationToken);
+        var user = session?.User;
+        return string.IsNullOrWhiteSpace(user?.Id) ? null : user;
     }
 
     public static async Task SignOutAsync(string baseUrl, CancellationToken cancellationToken = default)

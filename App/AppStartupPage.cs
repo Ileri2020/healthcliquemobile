@@ -4,15 +4,16 @@ namespace EEE.ClientApp.Pages;
 
 public sealed class AppStartupPage : ContentPage
 {
-    private readonly AppShell _appShell;
+    private readonly Func<AppShell> _createShell;
     private readonly ActivityIndicator _activityIndicator;
     private readonly Label _statusLabel;
     private readonly Button _retryButton;
     private bool _isStarting;
 
-    public AppStartupPage(AppShell appShell)
+    public AppStartupPage(Func<AppShell> createShell)
     {
-        _appShell = appShell;
+        _createShell = createShell;
+        LogStartupStage("Startup page created");
         BackgroundColor = Color.FromArgb("#F8FAFC");
 
         _activityIndicator = new ActivityIndicator
@@ -81,20 +82,61 @@ public sealed class AppStartupPage : ContentPage
 
         try
         {
+            LogStartupStage("Resolving app shell");
             await Task.Yield();
             await Task.Delay(75);
 
             var window = Application.Current?.Windows
                 .FirstOrDefault(candidate => ReferenceEquals(candidate.Page, this))
                 ?? throw new InvalidOperationException("The startup page is not attached to an application window.");
-            window.Page = _appShell;
+            var shell = _createShell();
+            LogStartupStage("App shell created; attaching to window");
+            window.Page = shell;
+            LogStartupStage("App shell attached");
         }
         catch (Exception exception)
         {
+            LogStartupFailure(exception);
             _statusLabel.Text = $"HealthClique could not finish starting: {exception.Message}";
             _activityIndicator.IsRunning = false;
             _retryButton.IsVisible = true;
             _isStarting = false;
+        }
+    }
+
+    private static void LogStartupFailure(Exception exception)
+    {
+        try
+        {
+            var directory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "HealthClique");
+            Directory.CreateDirectory(directory);
+            File.AppendAllText(
+                Path.Combine(directory, "startup-crash.log"),
+                $"[{DateTimeOffset.Now:O}] {exception}\n---\n");
+        }
+        catch
+        {
+            // Diagnostics must not prevent the startup page from showing the error.
+        }
+    }
+
+    private static void LogStartupStage(string stage)
+    {
+        try
+        {
+            var directory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "HealthClique");
+            Directory.CreateDirectory(directory);
+            File.AppendAllText(
+                Path.Combine(directory, "startup-crash.log"),
+                $"[{DateTimeOffset.Now:O}] {stage}{Environment.NewLine}");
+        }
+        catch
+        {
+            // Diagnostics must not prevent startup.
         }
     }
 }

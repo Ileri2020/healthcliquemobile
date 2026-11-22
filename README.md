@@ -1,4 +1,4 @@
-# EEE
+# Health Clique
 
 A .NET MAUI application targeting Android and Windows desktop, using UraniumUI Material and CommunityToolkit.Mvvm.
 
@@ -11,7 +11,7 @@ A .NET MAUI application targeting Android and Windows desktop, using UraniumUI M
 
 ## Run on Windows
 
-In VS Code, run the **EEE: Run Windows** task. From a terminal in the project directory, run `dotnet run --framework net10.0-windows10.0.19041.0`.
+In VS Code, run the **HealthClique: Run Windows** task. From a terminal in the project directory, run `dotnet run --framework net10.0-windows10.0.19041.0`.
 
 ## Build
 

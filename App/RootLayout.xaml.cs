@@ -94,7 +94,7 @@ public partial class RootLayout : ContentView
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
-            NavigationFailed?.Invoke(this, exception);
+            CommerceSessionState.CurrentUser = null;
         }
     }
 
@@ -225,7 +225,7 @@ public partial class RootLayout : ContentView
         NavigationRequested?.Invoke(this, path);
         if (route.Length == 0 || route.Equals("home", StringComparison.OrdinalIgnoreCase))
         {
-            await NavigateShellAsync("home");
+            await NavigateShellAsync("//home");
             return;
         }
 

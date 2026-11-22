@@ -36,9 +36,9 @@ if errorlevel 1 goto :failed
 call "%~dp0checkinstallrequiredpackages.bat" --check-only
 if errorlevel 1 goto :failed
 
-"%SystemRoot%\System32\tasklist.exe" /FI "IMAGENAME eq EEE.exe" /NH | "%SystemRoot%\System32\findstr.exe" /i /c:"EEE.exe" >nul
+"%SystemRoot%\System32\tasklist.exe" /FI "IMAGENAME eq HealthClique.exe" /NH | "%SystemRoot%\System32\findstr.exe" /i /c:"HealthClique.exe" >nul
 if not errorlevel 1 (
-	echo ERROR: EEE.exe is already running and may lock the Windows build output.
+	echo ERROR: HealthClique.exe is already running and may lock the Windows build output.
 	echo Close the existing app window, then start fast reload again.
 	goto :failed
 )
