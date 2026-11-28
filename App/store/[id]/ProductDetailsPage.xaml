@@ -119,7 +119,10 @@
                     <ui:Button Text="Add to cart"
                                IsVisible="{Binding CanAddToCart, Source={x:Reference ProductRoot}}"
                                Command="{Binding AddToCartCommand, Source={x:Reference ProductRoot}}" />
-                    <ui:Button Grid.Column="1" Text="Order via WhatsApp" Variant="Outline"
+                    <ui:Button Grid.Column="{Binding WhatsAppButtonColumn, Source={x:Reference ProductRoot}}"
+                               Grid.ColumnSpan="{Binding WhatsAppButtonColumnSpan, Source={x:Reference ProductRoot}}"
+                               Text="{Binding WhatsAppButtonText, Source={x:Reference ProductRoot}}"
+                               Variant="Outline"
                                Command="{Binding WhatsAppCommand, Source={x:Reference ProductRoot}}" />
                 </Grid>
                 <utility:PriceFeedback ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"

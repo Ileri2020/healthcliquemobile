@@ -58,6 +58,9 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         || string.Equals(Product?.RegulatoryClassification, "prescription",
         StringComparison.OrdinalIgnoreCase);
     public bool CanAddToCart => Product is not null && !IsControlledMedicine;
+    public string WhatsAppButtonText => IsControlledMedicine ? "Consult via WhatsApp" : "Order via WhatsApp";
+    public int WhatsAppButtonColumn => CanAddToCart ? 1 : 0;
+    public int WhatsAppButtonColumnSpan => CanAddToCart ? 1 : 2;
     public bool HasBulkPrices => Product?.BulkPrices.Count > 0;
     public IReadOnlyList<string> BulkPriceNames => Product?.BulkPrices
         .Select(price => $"{price.Name} ({price.Quantity})")
@@ -202,8 +205,8 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         if (Product is null)
             return;
         var messageText = IsControlledMedicine
-            ? $"Hello, I'm interested in the prescription/controlled medicine {Product.Name}. Please guide me through the pharmacy verification and ordering process."
-            : $"Hello, I would like to order {Product.Name}.";
+            ? $"Hello, I'd like to consult on the controlled/prescription medicine: {Product.Name}. Please guide me on how to proceed."
+            : $"Hello, I would like to order: {Product.Name}.";
         var message = Uri.EscapeDataString(messageText);
         try
         {
@@ -236,6 +239,9 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(HasSingleImage));
         OnPropertyChanged(nameof(IsControlledMedicine));
         OnPropertyChanged(nameof(CanAddToCart));
+        OnPropertyChanged(nameof(WhatsAppButtonText));
+        OnPropertyChanged(nameof(WhatsAppButtonColumn));
+        OnPropertyChanged(nameof(WhatsAppButtonColumnSpan));
         OnPropertyChanged(nameof(HasBulkPrices));
         OnPropertyChanged(nameof(BulkPriceNames));
         OnPropertyChanged(nameof(BulkPriceText));
