@@ -3,18 +3,51 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="EEE.Components.Utility.Navbar"
              x:Name="Root">
-    <VerticalStackLayout Spacing="8"
-                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
-        <Grid ColumnDefinitions="Auto,*,Auto"
-              Padding="12,8"
-              ColumnSpacing="12">
-            <ContentView Content="{Binding SideNavigation, Source={x:Reference Root}}" VerticalOptions="Center" />
-            <ContentView Grid.Column="1" Content="{Binding BrandContent, Source={x:Reference Root}}" VerticalOptions="Center" />
-            <HorizontalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
-                <ContentView Content="{Binding NavigationContent, Source={x:Reference Root}}" />
-                <ContentView Content="{Binding ActionsContent, Source={x:Reference Root}}" />
-            </HorizontalStackLayout>
-        </Grid>
-        <ContentView Content="{Binding BannerContent, Source={x:Reference Root}}" />
-    </VerticalStackLayout>
+    <Border Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+            StrokeThickness="0,0,0,1"
+            Padding="0"
+            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
+        <VerticalStackLayout Spacing="0">
+            <Grid HeightRequest="56"
+                  Padding="16,8"
+                  ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Mobile Column 0: Side navigation trigger (Hamburger) -->
+                <ContentView Content="{Binding SideNavigation, Source={x:Reference Root}}"
+                             IsVisible="{Binding IsCompact, Source={x:Reference Root}}"
+                             VerticalOptions="Center" />
+
+                <!-- Desktop Column 0: Brand Content (Logo + Title) -->
+                <ContentView Content="{Binding BrandContent, Source={x:Reference Root}}"
+                             IsVisible="{Binding IsDesktop, Source={x:Reference Root}}"
+                             VerticalOptions="Center" />
+
+                <!-- Mobile Column 1: Brand Content centered -->
+                <ContentView Grid.Column="1"
+                             Content="{Binding BrandContent, Source={x:Reference Root}}"
+                             IsVisible="{Binding IsCompact, Source={x:Reference Root}}"
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center" />
+
+                <!-- Desktop Column 1: Navigation Content (Links) aligned right -->
+                <ContentView Grid.Column="1"
+                             Content="{Binding NavigationContent, Source={x:Reference Root}}"
+                             IsVisible="{Binding IsDesktop, Source={x:Reference Root}}"
+                             HorizontalOptions="End"
+                             VerticalOptions="Center" />
+
+                <!-- Column 2: Actions Content (Cart, etc.) -->
+                <ContentView Grid.Column="2"
+                             Content="{Binding ActionsContent, Source={x:Reference Root}}"
+                             VerticalOptions="Center" />
+            </Grid>
+
+            <ContentView Content="{Binding BannerContent, Source={x:Reference Root}}" />
+        </VerticalStackLayout>
+    </Border>
 </ContentView>

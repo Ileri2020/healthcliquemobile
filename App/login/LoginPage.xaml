@@ -4,7 +4,7 @@
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.ClientApp.Pages.LoginPage"
-             Title="Sign in"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RootLayout x:Name="PageLayout" CurrentPath="/login">
         <ScrollView>
@@ -16,6 +16,7 @@
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
                     <utility:Login x:Name="LoginForm" />
                 </Border>
+                <utility:GoogleSignIn x:Name="GoogleLogin" />
             </VerticalStackLayout>
         </ScrollView>
     </app:RootLayout>

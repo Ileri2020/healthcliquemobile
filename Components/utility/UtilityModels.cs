@@ -30,8 +30,3 @@ public sealed class ContactMessage
     public string EmailTo { get; set; } = string.Empty;
 }
 
-public enum LocalOperationMode
-{
-    Online,
-    Offline
-}

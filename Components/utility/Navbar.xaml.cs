@@ -12,6 +12,13 @@ public partial class Navbar : ContentView
         BindableProperty.Create(nameof(ActionsContent), typeof(View), typeof(Navbar));
     public static readonly BindableProperty BannerContentProperty =
         BindableProperty.Create(nameof(BannerContent), typeof(View), typeof(Navbar));
+    public static readonly BindableProperty IsCompactProperty =
+        BindableProperty.Create(nameof(IsCompact), typeof(bool), typeof(Navbar), false,
+            propertyChanged: (bindable, oldValue, newValue) =>
+            {
+                if (bindable is Navbar navbar)
+                    navbar.OnPropertyChanged(nameof(IsDesktop));
+            });
 
     public Navbar() => InitializeComponent();
 
@@ -20,4 +27,6 @@ public partial class Navbar : ContentView
     public View? NavigationContent { get => (View?)GetValue(NavigationContentProperty); set => SetValue(NavigationContentProperty, value); }
     public View? ActionsContent { get => (View?)GetValue(ActionsContentProperty); set => SetValue(ActionsContentProperty, value); }
     public View? BannerContent { get => (View?)GetValue(BannerContentProperty); set => SetValue(BannerContentProperty, value); }
+    public bool IsCompact { get => (bool)GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
+    public bool IsDesktop => !IsCompact;
 }

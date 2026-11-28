@@ -94,6 +94,28 @@ public partial class CartPage : ContentPage, IQueryAttributable
             return;
         }
 
+        if (IsAdminOrStaff())
+        {
+            var search = new SearchBar { Placeholder = "Search orders, status or customer" };
+            Workspace.Children.Add(search);
+            search.TextChanged += (_, args) =>
+            {
+                var query = args.NewTextValue?.Trim();
+                foreach (var child in Workspace.Children.ToList())
+                {
+                    if (child is not Border card)
+                        continue;
+                    if (card.Content is VerticalStackLayout content)
+                    {
+                        var matches = string.IsNullOrWhiteSpace(query)
+                            || content.Children.OfType<Label>().Any(label =>
+                                label.Text?.Contains(query, StringComparison.OrdinalIgnoreCase) == true);
+                        card.IsVisible = matches;
+                    }
+                }
+            };
+        }
+
         foreach (var order in carts.OrderByDescending(item => item.Payment is not null))
         {
             var description = $"{order.Name ?? "Order"} · {order.Status} · ₦{order.Total:N0}";
@@ -142,4 +164,8 @@ public partial class CartPage : ContentPage, IQueryAttributable
         button.Clicked += async (_, _) => await onClick();
         return button;
     }
+
+    private bool IsAdminOrStaff() =>
+        string.Equals(_user?.Role, "admin", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(_user?.Role, "staff", StringComparison.OrdinalIgnoreCase);
 }

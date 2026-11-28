@@ -40,20 +40,24 @@
                         </VerticalStackLayout>
                         <ui:Button Grid.Column="1" Text="Close" Variant="Ghost" Command="{Binding CloseCommand, Source={x:Reference Root}}" />
                     </Grid>
-                    <CollectionView Grid.Row="1"
-                                    ItemsSource="{Binding Items, Source={x:Reference Root}}"
-                                    SelectionMode="Single"
-                                    SelectionChanged="OnSelectionChanged">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate>
-                                <ui:Button Text="{Binding Title}"
-                                           Variant="Ghost"
-                                           Command="{Binding NavigateCommand, Source={x:Reference Root}}"
-                                           CommandParameter="{Binding .}"
-                                           HorizontalOptions="Fill" />
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+                    <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Default">
+                        <VerticalStackLayout Spacing="4"
+                                             BindableLayout.ItemsSource="{Binding Items, Source={x:Reference Root}}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Text="{Binding Title}"
+                                            Command="{Binding Command}"
+                                            HorizontalOptions="Fill"
+                                            FontFamily="OpenSansSemibold"
+                                            FontSize="14"
+                                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
+                                            BackgroundColor="Transparent"
+                                            Padding="14,10"
+                                            CornerRadius="6" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ScrollView>
                     <ContentView Grid.Row="2" Content="{Binding FooterContent, Source={x:Reference Root}}" />
                 </Grid>
             </Border>

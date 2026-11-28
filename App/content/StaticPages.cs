@@ -1,3 +1,5 @@
+using EEE.Components.Utility;
+
 namespace EEE.ClientApp.Pages;
 
 public abstract class StaticInfoPage : ContentPage
@@ -61,6 +63,16 @@ public abstract class StaticInfoPage : ContentPage
         _content.Children.Add(new EEE.Components.UI.Badge { Text = "HealthClique" });
         _content.Children.Add(new Button { Text = "Continue browsing" });
     }
+
+    protected void AddTermsAgreements(string userId)
+    {
+        var terms = new EEE.Components.Utility.TermsAgreements
+        {
+            ApiBaseUrl = PageLayout.ApiBaseUrl,
+            UserId = userId
+        };
+        _content.Children.Add(terms);
+    }
 }
 
 public sealed class AboutPage : StaticInfoPage
@@ -69,11 +81,16 @@ public sealed class AboutPage : StaticInfoPage
         "We believe access to safe, effective, and affordable medicines should be a standard. Healthclique Limited works to improve medicine access in Nigeria and underserved African communities.",
         ("Who we are", "Healthclique Limited is owned and managed by licensed pharmacists with expertise in pharmaceutical care, supply-chain management, and patient-centered service."),
         ("Our vision and promise", "We aim to become a trusted digital healthcare platform in Africa. From ordering to delivery, we work to provide a smooth, secure, and memorable experience."),
-        ("Who we serve", "Individuals and families, healthcare professionals, and organizations seeking reliable pharmaceutical products and supply."),
-        ("Quality and integrity", "We prioritize authentic medicines, fair pricing, secure supply chains, and compliance with applicable pharmaceutical regulations."),
-        ("Technology", "Our platform supports prescription requests, product discovery, order management, and access to pharmacy support. It does not replace professional medical care."))
+        ("Who we serve", "Individuals and families, licensed healthcare professionals, hospitals, clinics, pharmacies, and organizations seeking reliable pharmaceutical products."),
+        ("Quality and integrity", "We prioritize authentic medicines, fair pricing, secure supply chains, temperature-conscious handling, and compliance with applicable pharmaceutical regulations."),
+        ("Why choose HealthClique?", "Authentic products · Pharmacist support · Fast order coordination · Secure account handling · Transparent pricing"),
+        ("Technology", "Our platform supports prescription requests, product discovery, bulk ordering, order management, and access to pharmacy support. It does not replace professional medical care."),
+        ("Our commitment", "We are committed to responsible dispensing, privacy, accessibility, and long-term improvement of healthcare access across Nigeria and Africa."),
+        ("Contact", "Email healthcliquespecialties@gmail.com or call +234 818 876 2448 for pharmacy assistance."))
     {
         AddExternalLink("Contact HealthClique", "contact");
+        AddExternalLink("Follow us on Instagram", "https://www.instagram.com/healthclique_specialties?utm_source=qr");
+        AddExternalLink("Email HealthClique", "mailto:healthcliquespecialties@gmail.com");
     }
 }
 
@@ -113,8 +130,14 @@ public sealed class PrivacyPage : StaticInfoPage
         ("Sharing and retention", "Information may be shared with service providers, healthcare professionals, logistics partners, payment processors, or authorities where necessary. Data is retained only as long as needed for service and legal purposes."),
         ("Security and your choices", "We use appropriate safeguards, but no system can be guaranteed completely secure. Contact HealthClique to ask about your personal data or privacy rights."))
     {
-        AddExternalLink("View the full privacy policy", "privacy");
+        AddExternalLink("View the full privacy policy", "https://healthcliquecare.com/privacy");
         AddExternalLink("Contact privacy support", "contact");
+        Loaded += async (_, _) =>
+        {
+            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null)
+                AddTermsAgreements(user.Id);
+        };
     }
 }
 
@@ -127,8 +150,14 @@ public sealed class TermsPage : StaticInfoPage
         ("Orders and payments", "Orders are subject to product availability and regulatory clearance. Prices and estimated delivery timelines may change; payment processing is handled by approved providers."),
         ("Contact", "Contact HealthClique for questions about these terms, orders, or account use."))
     {
-        AddExternalLink("View the full terms", "terms");
+        AddExternalLink("View the full terms", "https://healthcliquecare.com/terms");
         AddExternalLink("Contact support", "contact");
+        Loaded += async (_, _) =>
+        {
+            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null)
+                AddTermsAgreements(user.Id);
+        };
     }
 }
 

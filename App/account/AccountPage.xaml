@@ -6,7 +6,7 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.ClientApp.Pages.AccountPage"
              x:Name="AccountRoot"
-             Title="My account"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RootLayout x:Name="PageLayout" CurrentPath="/account">
         <ScrollView>
@@ -45,12 +45,43 @@
                                 <HorizontalStackLayout Spacing="8">
                                     <utility:UserEdit x:Name="EditProfile"
                                                       ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+                                    <ui:Button Text="Export CSV"
+                                               Variant="Outline"
+                                               Command="{Binding ExportCsvCommand, Source={x:Reference AccountRoot}}" />
                                     <ui:Button Text="Sign out" Variant="Outline"
                                                Command="{Binding SignOutCommand, Source={x:Reference AccountRoot}}" />
                                 </HorizontalStackLayout>
                             </VerticalStackLayout>
                         </ui:Card.BodyContent>
                     </ui:Card>
+
+                    <utility:ProfileImage x:Name="ProfilePhoto"
+                                          ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
+                                          UserId="{Binding CurrentUser.Id, Source={x:Reference AccountRoot}}"
+                                          ImageUrl="{Binding CurrentUser.AvatarUrl, Source={x:Reference AccountRoot}}" />
+
+                    <Border IsVisible="{Binding IsAffiliate, Source={x:Reference AccountRoot}}"
+                            Padding="14"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                            StrokeShape="RoundRectangle 12">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Affiliate program" FontSize="18" FontAttributes="Bold" />
+                            <Label Text="{Binding AffiliateId, Source={x:Reference AccountRoot}}" />
+                            <Label Text="{Binding AffiliateLink, Source={x:Reference AccountRoot}}"
+                                   LineBreakMode="WordWrap"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                            <Label Text="{Binding CurrentUser.Affiliate.Earnings, StringFormat='Earnings: ₦{0:N0}', Source={x:Reference AccountRoot}}" />
+                            <ui:Button Text="Copy affiliate link"
+                                       Variant="Outline"
+                                       Command="{Binding CopyAffiliateLinkCommand, Source={x:Reference AccountRoot}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <utility:AffiliateDialog x:Name="AffiliateProgram"
+                                             ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
+                                             Name="{Binding CurrentUser.Name, Source={x:Reference AccountRoot}}"
+                                             Email="{Binding CurrentUser.Email, Source={x:Reference AccountRoot}}"
+                                             Phone="{Binding CurrentUser.Contact, Source={x:Reference AccountRoot}}"
+                                             IsVisible="{Binding IsNotAffiliate, Source={x:Reference AccountRoot}}" />
 
                     <utility:AccountUpgrade x:Name="UpgradeAccount"
                                             ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"

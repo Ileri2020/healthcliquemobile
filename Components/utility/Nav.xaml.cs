@@ -22,21 +22,6 @@ public partial class Nav : ContentView
     public ICommand NavigateCommand { get; }
     public event Action<object?, Exception>? NavigationFailed;
 
-    private async void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (e.CurrentSelection.FirstOrDefault() is not UtilityNavigationItem item)
-            return;
-
-        try
-        {
-            await NavigateAsync(item);
-        }
-        finally
-        {
-            ((CollectionView)sender!).SelectedItem = null;
-        }
-    }
-
     private async Task NavigateAsync(UtilityNavigationItem? item)
     {
         if (item is null)

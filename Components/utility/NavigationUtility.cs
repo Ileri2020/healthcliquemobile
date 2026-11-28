@@ -19,6 +19,9 @@ internal static class NavigationUtility
         if (Shell.Current is null)
             throw new InvalidOperationException("Shell navigation is unavailable. Add the page route to AppShell before using this navigation item.");
 
-        await Shell.Current.GoToAsync(item.Route);
+        var route = item.Route.StartsWith("//", StringComparison.Ordinal)
+            ? item.Route
+            : $"//{item.Route.TrimStart('/')}";
+        await Shell.Current.GoToAsync(route);
     }
 }

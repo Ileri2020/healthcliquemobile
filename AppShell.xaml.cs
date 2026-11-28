@@ -8,29 +8,36 @@ public partial class AppShell : Shell
 	public AppShell(IServiceProvider services)
 	{
 		InitializeComponent();
-		HomeShellContent.ContentTemplate = new DataTemplate(() => services.GetRequiredService<HomePage>());
-		Routing.RegisterRoute("store", typeof(StorePage));
-		Routing.RegisterRoute("product", typeof(ProductDetailsPage));
-		Routing.RegisterRoute("account", typeof(AccountPage));
-		Routing.RegisterRoute("sales", typeof(SalesPage));
-		Routing.RegisterRoute("stock", typeof(StockPage));
-		Routing.RegisterRoute("blog", typeof(BlogPage));
-		Routing.RegisterRoute("cart", typeof(CartPage));
-		Routing.RegisterRoute("contact", typeof(ContactPage));
-		Routing.RegisterRoute("count", typeof(CountPage));
-		Routing.RegisterRoute("expenses", typeof(ExpensesPage));
-		Routing.RegisterRoute("admin", typeof(AdminPage));
-		Routing.RegisterRoute("analytics", typeof(AnalyticsPage));
-		Routing.RegisterRoute("login", typeof(LoginPage));
-		Routing.RegisterRoute("signup", typeof(SignupPage));
-		Routing.RegisterRoute("staff", typeof(StaffPage));
-		Routing.RegisterRoute("vitals", typeof(VitalsPage));
-		Routing.RegisterRoute("sheet", typeof(SheetPage));
-		Routing.RegisterRoute("about", typeof(AboutPage));
-		Routing.RegisterRoute("help", typeof(HelpPage));
-		Routing.RegisterRoute("lunch", typeof(LunchPage));
-		Routing.RegisterRoute("privacy", typeof(PrivacyPage));
-		Routing.RegisterRoute("terms", typeof(TermsPage));
-		Routing.RegisterRoute("myui", typeof(MyUiPage));
+		SetPage<HomePage>(HomeShellContent, services);
+		SetPage<StorePage>(StoreShellContent, services);
+		SetPage<ProductDetailsPage>(ProductShellContent, services);
+		SetPage<AccountPage>(AccountShellContent, services);
+		SetPage<SalesPage>(SalesShellContent, services);
+		SetPage<StockPage>(StockShellContent, services);
+		SetPage<BlogPage>(BlogShellContent, services);
+		SetPage<CartPage>(CartShellContent, services);
+		SetPage<ContactPage>(ContactShellContent, services);
+		SetPage<CountPage>(CountShellContent, services);
+		SetPage<ExpensesPage>(ExpensesShellContent, services);
+		SetPage<AdminPage>(AdminShellContent, services);
+		SetPage<AnalyticsPage>(AnalyticsShellContent, services);
+		SetPage<LoginPage>(LoginShellContent, services);
+		SetPage<SignupPage>(SignupShellContent, services);
+		SetPage<StaffPage>(StaffShellContent, services);
+		SetPage<VitalsPage>(VitalsShellContent, services);
+		SetPage<SheetPage>(SheetShellContent, services);
+		SetPage<AboutPage>(AboutShellContent, services);
+		SetPage<HelpPage>(HelpShellContent, services);
+		SetPage<LunchPage>(LunchShellContent, services);
+		SetPage<PrivacyPage>(PrivacyShellContent, services);
+		SetPage<TermsPage>(TermsShellContent, services);
+		SetPage<MyUiPage>(MyUiShellContent, services);
+#if WINDOWS
+		SetPage<DesktopSyncPage>(SyncShellContent, services);
+#endif
 	}
+
+	private static void SetPage<TPage>(ShellContent shellContent, IServiceProvider services)
+		where TPage : Page =>
+		shellContent.ContentTemplate = new DataTemplate(() => services.GetRequiredService<TPage>());
 }

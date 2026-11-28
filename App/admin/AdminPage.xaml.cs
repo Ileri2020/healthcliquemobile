@@ -42,6 +42,21 @@ public partial class AdminPage : ContentPage
             foreach (var (title, route) in links)
                 Workspace.Children.Add(CreateButton(title, async () => await PageLayout.NavigateToAsync(route), outline: true));
 
+            Workspace.Children.Add(new Label
+            {
+                Text = "Database operations",
+                FontSize = 20,
+                FontAttributes = FontAttributes.Bold
+            });
+            Workspace.Children.Add(new Label
+            {
+                Text = "Use the data sheet for product, category, stock, brand, ingredient, concern, bulk-price, and user records.",
+            });
+            Workspace.Children.Add(CreateButton("Open database sheet", async () => await PageLayout.NavigateToAsync("/sheet")));
+
+            var dashboard = new Dashboard { ApiBaseUrl = PageLayout.ApiBaseUrl };
+            Workspace.Children.Add(dashboard);
+
             var users = new AdminUserManager { ApiBaseUrl = PageLayout.ApiBaseUrl, IsAdmin = true };
             users.OperationFailed += async (_, exception) =>
                 await DisplayAlertAsync("User management failed", exception.Message, "OK");

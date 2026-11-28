@@ -4,23 +4,33 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.Advert"
              x:Name="Root">
-    <VerticalStackLayout Spacing="12">
-        <CarouselView ItemsSource="{Binding ActiveAdverts, Source={x:Reference Root}}"
-                      IsVisible="{Binding HasActiveAdverts, Source={x:Reference Root}}"
-                      HeightRequest="72">
+    <VerticalStackLayout Spacing="8">
+        <Grid HeightRequest="30"
+              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}">
+            <CarouselView x:Name="AdvertCarousel"
+                          ItemsSource="{Binding ActiveAdverts, Source={x:Reference Root}}"
+                          IsVisible="{Binding HasActiveAdverts, Source={x:Reference Root}}"
+                          HeightRequest="30">
             <CarouselView.ItemTemplate>
                 <DataTemplate>
-                    <Border Padding="14" Stroke="{StaticResource ThemeTransparent}" StrokeShape="RoundRectangle 10"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}">
-                        <Label Text="{Binding Text}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource ThemeSecondaryForegroundLight}, Dark={StaticResource ThemeSecondaryForegroundDark}}" />
-                    </Border>
+                    <Label Text="{Binding Text}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemeSecondaryForegroundLight}, Dark={StaticResource ThemeSecondaryForegroundDark}}" />
                 </DataTemplate>
             </CarouselView.ItemTemplate>
-        </CarouselView>
-        <VerticalStackLayout IsVisible="{Binding IsAdmin, Source={x:Reference Root}}" Spacing="10">
+            </CarouselView>
+            <Label Text="Welcome to HealthClique!"
+                   IsVisible="{Binding HasNoActiveAdverts, Source={x:Reference Root}}"
+                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource ThemeSecondaryForegroundLight}, Dark={StaticResource ThemeSecondaryForegroundDark}}" />
+            <ui:Button Text="Edit adverts" Variant="Ghost"
+                       HorizontalOptions="End" HeightRequest="30" Padding="8,0"
+                       IsVisible="{Binding CanShowEditButton, Source={x:Reference Root}}"
+                       Command="{Binding OpenEditorCommand, Source={x:Reference Root}}" />
+        </Grid>
+        <VerticalStackLayout IsVisible="{Binding CanShowEditor, Source={x:Reference Root}}" Spacing="10" Padding="12">
             <Label Text="Advertisement messages" FontSize="20" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+            <ui:Button Text="Close editor" Variant="Outline" Command="{Binding CloseEditorCommand, Source={x:Reference Root}}" />
             <ui:Input Placeholder="New advertisement text" Text="{Binding NewText, Source={x:Reference Root}, Mode=TwoWay}" />
             <ui:Button Text="Add advertisement" Command="{Binding AddCommand, Source={x:Reference Root}}" IsEnabled="{Binding CanModify, Source={x:Reference Root}}" />
             <ui:Button Text="Refresh" Variant="Outline" Command="{Binding RefreshCommand, Source={x:Reference Root}}" IsEnabled="{Binding CanModify, Source={x:Reference Root}}" />
@@ -31,7 +41,8 @@
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 StrokeShape="RoundRectangle 10">
                             <VerticalStackLayout Spacing="8">
-                                <Label Text="{Binding Text}" TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <ui:Input Placeholder="Advertisement text" Text="{Binding Text, Mode=TwoWay}" />
+                                <ui:Input Placeholder="Order" Keyboard="Numeric" Text="{Binding Order, Mode=TwoWay}" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                     <ui:Button Text="Save" Variant="Outline"
                                                Command="{Binding Source={x:Reference Root}, Path=SaveCommand}"

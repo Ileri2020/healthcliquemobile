@@ -48,6 +48,9 @@ public static class MauiProgram
 		builder.Services.AddTransient<PrivacyPage>();
 		builder.Services.AddTransient<TermsPage>();
 		builder.Services.AddTransient<MyUiPage>();
+#if WINDOWS
+		builder.Services.AddTransient<DesktopSyncPage>();
+#endif
 
 #if DEBUG
 		builder.Logging.AddDebug();

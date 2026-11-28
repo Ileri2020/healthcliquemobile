@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Windows.Input;
 using EEE.Components.Utility;
 using EEE.ClientApp;
+using Microsoft.Maui.ApplicationModel;
 
 namespace EEE.ClientApp.Pages;
 
@@ -12,6 +13,8 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private string? _productId;
+    private bool _descriptionExpanded;
+    private int _selectedBulkPriceIndex;
 
     public ProductDetailsPage()
     {
@@ -19,23 +22,88 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         BindingContext = this;
         AddToCartCommand = new Command(async () => await AddToCartAsync());
         WhatsAppCommand = new Command(async () => await OpenWhatsAppAsync());
+        ToggleDescriptionCommand = new Command(() =>
+        {
+            _descriptionExpanded = !_descriptionExpanded;
+            NotifyProductChanged();
+        });
         SimilarProducts.ProductSelected += async (_, product) => await OpenProductAsync(product.Id);
         SimilarProducts.AddToCartRequested += (_, product) => CommerceCartState.Shared.Add(product);
+        Reviews.RequestFailed += async (_, exception) =>
+            await DisplayAlertAsync("Reviews unavailable", exception.Message, "OK");
         PageLayout.NavigationFailed += async (_, exception) =>
             await DisplayAlertAsync("Navigation unavailable", exception.Message, "OK");
+        Loaded += OnProductLoaded;
+        Unloaded += OnProductUnloaded;
     }
 
     public DiscoveryProduct? Product { get; private set; }
     public bool IsLoading { get; private set; }
     public bool HasStatus { get; private set; }
     public string StatusMessage { get; private set; } = string.Empty;
-    public string ProductPriceText => Product?.PriceText("visitor") ?? string.Empty;
+    public string ProductPriceText => Product?.PriceText(CommerceSessionState.CurrentUser?.Role ?? "visitor") ?? string.Empty;
     public string DescriptionText => string.IsNullOrWhiteSpace(Product?.Description)
         ? "No description available."
         : Product.Description;
+    public string CurrentUserId => CommerceSessionState.CurrentUser?.Id ?? string.Empty;
     public bool HasIngredients => Product?.ActiveIngredients.Count > 0;
+    public bool HasMultipleImages => Product?.Images.Length > 1;
+    public bool HasSingleImage => Product?.Images.Length == 1;
+    public bool HasLongDescription => !string.IsNullOrWhiteSpace(Product?.Description) && Product.Description.Length > 220;
+    public bool DescriptionExpanded => _descriptionExpanded;
+    public int DescriptionMaxLines => DescriptionExpanded ? 20 : 4;
+    public string DescriptionToggleText => DescriptionExpanded ? "Read less" : "Read more";
+    public bool IsControlledMedicine => string.Equals(Product?.RegulatoryClassification, "controlled",
+        StringComparison.OrdinalIgnoreCase)
+        || string.Equals(Product?.RegulatoryClassification, "prescription",
+        StringComparison.OrdinalIgnoreCase);
+    public bool CanAddToCart => Product is not null && !IsControlledMedicine;
+    public bool HasBulkPrices => Product?.BulkPrices.Count > 0;
+    public IReadOnlyList<string> BulkPriceNames => Product?.BulkPrices
+        .Select(price => $"{price.Name} ({price.Quantity})")
+        .ToList() ?? [];
+    public int SelectedBulkPriceIndex
+    {
+        get => _selectedBulkPriceIndex;
+        set
+        {
+            _selectedBulkPriceIndex = value;
+            OnPropertyChanged(nameof(BulkPriceText));
+        }
+    }
+    public string BulkPriceText
+    {
+        get
+        {
+            if (Product is null || Product.BulkPrices.Count == 0)
+                return string.Empty;
+            var index = Math.Clamp(SelectedBulkPriceIndex, 0, Product.BulkPrices.Count - 1);
+            var bulk = Product.BulkPrices[index];
+            return $"₦{bulk.Price:N0} · {bulk.Quantity} units";
+        }
+    }
     public ICommand AddToCartCommand { get; }
     public ICommand WhatsAppCommand { get; }
+    public ICommand ToggleDescriptionCommand { get; }
+
+    private void OnProductLoaded(object? sender, EventArgs args)
+    {
+        CommerceSessionState.CurrentUserChanged += OnCurrentUserChanged;
+        UpdateSessionBindings();
+    }
+
+    private void OnProductUnloaded(object? sender, EventArgs args) =>
+        CommerceSessionState.CurrentUserChanged -= OnCurrentUserChanged;
+
+    private void OnCurrentUserChanged() =>
+        MainThread.BeginInvokeOnMainThread(UpdateSessionBindings);
+
+    private void UpdateSessionBindings()
+    {
+        SimilarProducts.UserRole = CommerceSessionState.CurrentUser?.Role ?? "visitor";
+        OnPropertyChanged(nameof(CurrentUserId));
+        OnPropertyChanged(nameof(ProductPriceText));
+    }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
@@ -90,7 +158,42 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
     {
         if (Product is null)
             return;
-        CommerceCartState.Shared.Add(Product);
+        if (IsControlledMedicine)
+        {
+            await DisplayAlertAsync(
+                "Pharmacy verification required",
+                "This medicine cannot be added directly to your cart. Contact a pharmacy representative for assistance.",
+                "OK");
+            return;
+        }
+
+        if (SelectedBulkPriceIndex >= 0 && Product.BulkPrices.Count > SelectedBulkPriceIndex)
+        {
+            var bulk = Product.BulkPrices[SelectedBulkPriceIndex];
+            CommerceCartState.Shared.Add(new CommerceCartItem
+            {
+                ProductId = Product.Id,
+                Product = new CommerceProduct
+                {
+                    Id = Product.Id,
+                    Name = Product.Name,
+                    Description = Product.Description ?? string.Empty,
+                    Price = bulk.Price,
+                    Images = Product.Images,
+                    BulkPrices = Product.BulkPrices
+                },
+                Name = Product.Name,
+                ImageUrl = Product.ImageUrl,
+                Price = bulk.Price,
+                BulkPriceId = bulk.Id,
+                BulkName = bulk.Name,
+                Category = Product.Category?.Name ?? "Medical"
+            });
+        }
+        else
+        {
+            CommerceCartState.Shared.Add(Product);
+        }
         await DisplayAlertAsync("Added to cart", $"{Product.Name} was added to your cart.", "Continue");
     }
 
@@ -98,7 +201,10 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
     {
         if (Product is null)
             return;
-        var message = Uri.EscapeDataString($"Hello, I would like to order {Product.Name}.");
+        var messageText = IsControlledMedicine
+            ? $"Hello, I'm interested in the prescription/controlled medicine {Product.Name}. Please guide me through the pharmacy verification and ordering process."
+            : $"Hello, I would like to order {Product.Name}.";
+        var message = Uri.EscapeDataString(messageText);
         try
         {
             await Launcher.Default.OpenAsync($"https://wa.me/2348188762448?text={message}");
@@ -122,7 +228,17 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(Product));
         OnPropertyChanged(nameof(ProductPriceText));
         OnPropertyChanged(nameof(DescriptionText));
+        OnPropertyChanged(nameof(DescriptionMaxLines));
+        OnPropertyChanged(nameof(DescriptionToggleText));
+        OnPropertyChanged(nameof(HasLongDescription));
         OnPropertyChanged(nameof(HasIngredients));
+        OnPropertyChanged(nameof(HasMultipleImages));
+        OnPropertyChanged(nameof(HasSingleImage));
+        OnPropertyChanged(nameof(IsControlledMedicine));
+        OnPropertyChanged(nameof(CanAddToCart));
+        OnPropertyChanged(nameof(HasBulkPrices));
+        OnPropertyChanged(nameof(BulkPriceNames));
+        OnPropertyChanged(nameof(BulkPriceText));
         OnPropertyChanged(nameof(IsLoading));
         OnPropertyChanged(nameof(HasStatus));
         OnPropertyChanged(nameof(StatusMessage));

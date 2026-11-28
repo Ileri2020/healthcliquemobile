@@ -107,7 +107,17 @@ public sealed class CommerceChatUser
     public bool AcceptedTerms { get; set; }
     public bool AcceptedPrivacy { get; set; }
     public bool AcceptedReturns { get; set; }
+    public bool IsAffiliate { get; set; }
+    public CommerceAffiliate? Affiliate { get; set; }
     public List<CommerceShippingAddress> Addresses { get; set; } = [];
+}
+
+public sealed class CommerceAffiliate
+{
+    public string Id { get; set; } = string.Empty;
+    public string AffiliateId { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public double Earnings { get; set; }
 }
 
 public static class CommerceSessionState

@@ -15,6 +15,7 @@ public partial class Social : ContentView
 
     public ObservableCollection<SocialLink> Items { get => (ObservableCollection<SocialLink>)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
     public event Action<object?, Exception>? OpenFailed;
+    public event Action<object?, string>? NavigationRequested;
 
     private async void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
@@ -23,6 +24,12 @@ public partial class Social : ContentView
 
         try
         {
+            if (link.Uri.StartsWith("/", StringComparison.Ordinal) && !link.Uri.StartsWith("//", StringComparison.Ordinal))
+            {
+                NavigationRequested?.Invoke(this, link.Uri);
+                return;
+            }
+
             if (!Uri.TryCreate(link.Uri, UriKind.Absolute, out var uri)
                 || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeMailto))
                 throw new InvalidOperationException($"Social link '{link.Name}' must use an https, http, or mailto URI.");

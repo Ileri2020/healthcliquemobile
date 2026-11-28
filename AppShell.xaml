@@ -5,11 +5,34 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:pages="clr-namespace:EEE.ClientApp.Pages"
     xmlns:local="clr-namespace:EEE"
+    Shell.NavBarIsVisible="False"
+    Shell.FlyoutBehavior="Disabled"
     Title="HealthClique">
 
-    <ShellContent
-        x:Name="HomeShellContent"
-        Title="Home"
-        Route="home" />
+    <ShellContent x:Name="HomeShellContent" Route="home" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="StoreShellContent" Route="store" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="ProductShellContent" Route="product" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="AccountShellContent" Route="account" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="SalesShellContent" Route="sales" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="StockShellContent" Route="stock" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="BlogShellContent" Route="blog" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="CartShellContent" Route="cart" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="ContactShellContent" Route="contact" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="CountShellContent" Route="count" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="ExpensesShellContent" Route="expenses" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="AdminShellContent" Route="admin" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="AnalyticsShellContent" Route="analytics" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="LoginShellContent" Route="login" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="SignupShellContent" Route="signup" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="StaffShellContent" Route="staff" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="VitalsShellContent" Route="vitals" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="SheetShellContent" Route="sheet" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="AboutShellContent" Route="about" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="HelpShellContent" Route="help" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="LunchShellContent" Route="lunch" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="PrivacyShellContent" Route="privacy" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="TermsShellContent" Route="terms" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="MyUiShellContent" Route="myui" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="SyncShellContent" Route="sync" Shell.FlyoutItemIsVisible="False" />
 
 </Shell>

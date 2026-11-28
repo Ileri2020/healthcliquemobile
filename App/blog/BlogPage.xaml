@@ -4,7 +4,7 @@
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.ClientApp.Pages.BlogPage"
-             Title="Clinical Insights"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RootLayout x:Name="PageLayout" CurrentPath="/blog">
         <ScrollView>
@@ -15,9 +15,11 @@
                 <Label Text="Pharmaceutical updates, clinical research, and healthcare wellness strategies."
                        HorizontalTextAlignment="Center"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-                <HorizontalStackLayout x:Name="CategoryButtons" Spacing="8" />
+                <ScrollView Orientation="Horizontal" HeightRequest="48">
+                    <HorizontalStackLayout x:Name="CategoryButtons" Spacing="8" />
+                </ScrollView>
                 <utility:PostButton x:Name="PostPublisher" />
-                <utility:Posts x:Name="PostList" Category="General" HeightRequest="680" />
+                <utility:Posts x:Name="PostList" Category="General" />
             </VerticalStackLayout>
         </ScrollView>
     </app:RootLayout>

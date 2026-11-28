@@ -32,6 +32,7 @@ public partial class Hero : ContentView
     public Hero()
     {
         InitializeComponent();
+        HasHeroImage = !string.IsNullOrWhiteSpace(HeroImageUrl);
         NavigateCommand = new Command<string>(path =>
         {
             if (!string.IsNullOrWhiteSpace(path))

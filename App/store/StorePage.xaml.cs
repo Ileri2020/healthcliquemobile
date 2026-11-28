@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using EEE.Components.Utility;
 using EEE.ClientApp;
+using Microsoft.Maui.ApplicationModel;
 
 namespace EEE.ClientApp.Pages;
 
@@ -27,10 +28,33 @@ public partial class StorePage : ContentPage, IQueryAttributable
         SpecialOrderForm.AddToCartRequested += (_, item) => CommerceCartState.Shared.Add(item);
         PageLayout.NavigationFailed += async (_, exception) =>
             await DisplayAlertAsync("Navigation unavailable", exception.Message, "OK");
+        Loaded += OnStoreLoaded;
+        Unloaded += OnStoreUnloaded;
     }
 
     public ICommand ContactCommand { get; }
     public ICommand OpenSpecialOrderCommand { get; }
+
+    private void OnStoreLoaded(object? sender, EventArgs args)
+    {
+        CommerceSessionState.CurrentUserChanged += OnCurrentUserChanged;
+        UpdateSessionBindings();
+    }
+
+    private void OnStoreUnloaded(object? sender, EventArgs args) =>
+        CommerceSessionState.CurrentUserChanged -= OnCurrentUserChanged;
+
+    private void OnCurrentUserChanged() =>
+        MainThread.BeginInvokeOnMainThread(UpdateSessionBindings);
+
+    private void UpdateSessionBindings()
+    {
+        var user = CommerceSessionState.CurrentUser;
+        var role = user?.Role ?? "visitor";
+        StoreSearch.UserRole = role;
+        StoreProducts.UserRole = role;
+        StoreProducts.IsAdmin = string.Equals(role, "admin", StringComparison.OrdinalIgnoreCase);
+    }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {

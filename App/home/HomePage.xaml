@@ -2,39 +2,58 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:EEE.ClientApp"
-             xmlns:ui="clr-namespace:EEE.Components.UI"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.ClientApp.Pages.HomePage"
              x:Name="HomeRoot"
-             Title="Home"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
 
     <app:RootLayout x:Name="PageLayout" CurrentPath="/home">
         <Grid>
-            <ScrollView x:Name="HomeScroll">
-                <VerticalStackLayout Spacing="12" Padding="0,0,0,88">
+            <ScrollView x:Name="HomeScroll" VerticalScrollBarVisibility="Default">
+                <VerticalStackLayout Spacing="24" Padding="0,0,0,96">
                     <utility:Hero x:Name="HomeHero"
                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                   UserRole="visitor"
                                   IsAuthenticated="False" />
-                    <VerticalStackLayout x:Name="DeferredSections" Padding="16" Spacing="12">
-                        <Label Text="Welcome to HealthClique"
-                               FontSize="20"
-                               FontAttributes="Bold"
-                               TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                        <ActivityIndicator IsRunning="True"
-                                           Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                        <Label Text="Loading your store..."
-                               HorizontalTextAlignment="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-                    </VerticalStackLayout>
+
+                    <utility:CommonMedications x:Name="HomeCommonMedications"
+                                               ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+
+                    <utility:HeavilyDiscountedCarousel x:Name="HomeDiscounted"
+                                                       ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+
+                    <utility:PartnerBrands x:Name="HomePartnerBrands"
+                                           ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+
+                    <utility:ConcernGrid x:Name="HomeConcerns" />
+
+                    <utility:FeaturedCategories x:Name="HomeCategories"
+                                                ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+
+                    <utility:FeaturedIngredients x:Name="HomeIngredients"
+                                                 ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+
+                    <utility:FeaturedProducts x:Name="HomeProducts"
+                                              ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+
+                    <utility:Features x:Name="HomeFeatures" />
                 </VerticalStackLayout>
             </ScrollView>
-            <ui:Button Text="Contact"
-                       HorizontalOptions="End"
-                       VerticalOptions="End"
-                       Margin="16"
-                       Command="{Binding ContactCommand, Source={x:Reference HomeRoot}}" />
+
+            <!-- Fixed Contact Button (matching web app bottom-6 left-6) -->
+            <Button Text="💬"
+                    SemanticProperties.Description="Contact"
+                    CornerRadius="28"
+                    WidthRequest="56"
+                    HeightRequest="56"
+                    FontSize="22"
+                    Padding="0"
+                    HorizontalOptions="Start"
+                    VerticalOptions="End"
+                    Margin="24"
+                    Style="{StaticResource ThemeButtonPrimary}"
+                    Command="{Binding ContactCommand, Source={x:Reference HomeRoot}}" />
         </Grid>
     </app:RootLayout>
 </ContentPage>

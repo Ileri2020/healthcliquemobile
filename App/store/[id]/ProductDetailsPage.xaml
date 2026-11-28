@@ -11,13 +11,31 @@
     <app:RootLayout x:Name="PageLayout" CurrentPath="/products">
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="18">
+                <utility:GlobalSearch ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
+                                      Placeholder="Search medicines and healthcare products" />
                 <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference ProductRoot}}"
                                    IsVisible="{Binding IsLoading, Source={x:Reference ProductRoot}}"
                                    Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                 <Label Text="{Binding StatusMessage, Source={x:Reference ProductRoot}}"
                        IsVisible="{Binding HasStatus, Source={x:Reference ProductRoot}}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-                <Border Padding="16"
+                <CarouselView ItemsSource="{Binding Product.Images, Source={x:Reference ProductRoot}}"
+                              HeightRequest="320"
+                              Loop="True"
+                              IsVisible="{Binding HasMultipleImages, Source={x:Reference ProductRoot}}">
+                    <CarouselView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="10"
+                                    Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                    StrokeShape="RoundRectangle 18"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                                <Image Source="{Binding .}" HeightRequest="300" Aspect="AspectFit" />
+                            </Border>
+                        </DataTemplate>
+                    </CarouselView.ItemTemplate>
+                </CarouselView>
+                <Border IsVisible="{Binding HasSingleImage, Source={x:Reference ProductRoot}}"
+                        Padding="16"
                         Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                         StrokeShape="RoundRectangle 18"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
@@ -35,7 +53,29 @@
                            FontSize="25" FontAttributes="Bold"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                     <Label Text="{Binding DescriptionText, Source={x:Reference ProductRoot}}"
+                           MaxLines="{Binding DescriptionMaxLines, Source={x:Reference ProductRoot}}"
+                           LineBreakMode="TailTruncation"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                    <ui:Button Text="{Binding DescriptionToggleText, Source={x:Reference ProductRoot}}"
+                               Variant="Ghost"
+                               IsVisible="{Binding HasLongDescription, Source={x:Reference ProductRoot}}"
+                               Command="{Binding ToggleDescriptionCommand, Source={x:Reference ProductRoot}}" />
+                </VerticalStackLayout>
+                <Border IsVisible="{Binding IsControlledMedicine, Source={x:Reference ProductRoot}}"
+                        Padding="12"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}"
+                        StrokeShape="RoundRectangle 10">
+                    <Label Text="This medicine is controlled or prescription-only. Ordering requires verification by a pharmacy representative."
+                           FontAttributes="Bold" />
+                </Border>
+                <VerticalStackLayout Spacing="6" IsVisible="{Binding HasBulkPrices, Source={x:Reference ProductRoot}}">
+                    <Label Text="Choose pack size" FontAttributes="Bold" />
+                    <Picker ItemsSource="{Binding BulkPriceNames, Source={x:Reference ProductRoot}}"
+                            SelectedIndex="{Binding SelectedBulkPriceIndex, Source={x:Reference ProductRoot}}" />
+                    <Label Text="{Binding BulkPriceText, Source={x:Reference ProductRoot}}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                 </VerticalStackLayout>
                 <Border Padding="14"
                         StrokeThickness="0"
@@ -76,14 +116,24 @@
                     </FlexLayout>
                 </VerticalStackLayout>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                    <ui:Button Text="Add to cart" Command="{Binding AddToCartCommand, Source={x:Reference ProductRoot}}" />
+                    <ui:Button Text="Add to cart"
+                               IsVisible="{Binding CanAddToCart, Source={x:Reference ProductRoot}}"
+                               Command="{Binding AddToCartCommand, Source={x:Reference ProductRoot}}" />
                     <ui:Button Grid.Column="1" Text="Order via WhatsApp" Variant="Outline"
                                Command="{Binding WhatsAppCommand, Source={x:Reference ProductRoot}}" />
                 </Grid>
+                <utility:PriceFeedback ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
+                                       ProductId="{Binding Product.Id, Source={x:Reference ProductRoot}}"
+                                       ProductName="{Binding Product.Name, Source={x:Reference ProductRoot}}"
+                                       UserId="{Binding CurrentUserId, Source={x:Reference ProductRoot}}" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                     <ui:Card Title="Authenticity guaranteed" Subtitle="Genuine products from trusted suppliers." />
                     <ui:Card Grid.Column="1" Title="Fast delivery" Subtitle="Delivery options at checkout." />
                 </Grid>
+                <utility:ProductReviews x:Name="Reviews"
+                                        ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
+                                        ProductId="{Binding Product.Id, Source={x:Reference ProductRoot}}"
+                                        UserId="{Binding CurrentUserId, Source={x:Reference ProductRoot}}" />
                 <utility:Similar x:Name="SimilarProducts"
                                  Title="Similar Products"
                                  UserRole="visitor" />

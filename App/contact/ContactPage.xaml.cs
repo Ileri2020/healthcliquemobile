@@ -7,6 +7,16 @@ public partial class ContactPage : ContentPage
     public ContactPage()
     {
         InitializeComponent();
+        ContactSocialLinks.Items.Add(new SocialLink { Name = "LinkedIn", Uri = "https://www.linkedin.com/in/ololade-adepoju-0501b9284", IconText = "in" });
+        ContactSocialLinks.Items.Add(new SocialLink { Name = "Facebook", Uri = "https://www.facebook.com/profile.php?id=100075397718948", IconText = "f" });
+        ContactSocialLinks.Items.Add(new SocialLink { Name = "WhatsApp", Uri = "https://wa.link/24rg59", IconText = "WA" });
+        ContactSocialLinks.Items.Add(new SocialLink { Name = "Instagram", Uri = "https://www.instagram.com/adepoju1481?igsh=cTI4dGFzODgyd3Jy", IconText = "IG" });
+        ContactSocialLinks.Items.Add(new SocialLink { Name = "Email", Uri = "mailto:adepojuololade2020@gmail.com?subject=Hello%20from%20your%20resume", IconText = "@" });
+        ContactSocialLinks.Items.Add(new SocialLink { Name = "Upwork", Uri = "https://www.upwork.com/freelancers/~017d60f162181ee100", IconText = "UP" });
+        ContactSocialLinks.Items.Add(new SocialLink { Name = "Admin", Uri = "/admin", IconText = "A" });
+        ContactSocialLinks.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
+        ContactSocialLinks.OpenFailed += async (_, exception) =>
+            await DisplayAlertAsync("Link unavailable", exception.Message, "OK");
         ContactMessageForm.EndpointUrl = UtilityApi.CreateUri(PageLayout.ApiBaseUrl, "api/data/notification").ToString();
         ContactMessageForm.SubmissionFailed += async (_, exception) =>
             await DisplayAlertAsync("Message could not be sent", exception.Message, "OK");

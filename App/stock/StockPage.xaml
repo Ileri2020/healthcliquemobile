@@ -4,7 +4,7 @@
              xmlns:app="clr-namespace:EEE.ClientApp"
              x:Class="EEE.ClientApp.Pages.StockPage"
              x:Name="StockRoot"
-             Title="Stock"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RootLayout x:Name="PageLayout" CurrentPath="/stock">
         <ScrollView>

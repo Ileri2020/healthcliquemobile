@@ -4,7 +4,7 @@
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.ClientApp.Pages.ContactPage"
-             Title="Contact"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RootLayout x:Name="PageLayout" CurrentPath="/contact">
         <ScrollView>
@@ -13,6 +13,21 @@
                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                 <Label Text="Send our team a message or chat with a pharmacist. Contact messages are sent securely to the HealthClique service."
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                <Border Padding="16"
+                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                        StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Healthclique Limited" FontAttributes="Bold" FontSize="18" />
+                        <Label Text="Pharmacy support and medicine sourcing" />
+                        <Label Text="healthcliquespecialties@gmail.com" />
+                        <Label Text="+234 818 876 2448" />
+                        <Label Text="Nigeria" />
+                    </VerticalStackLayout>
+                </Border>
+                <Label Text="Connect with us" FontSize="20" FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                <utility:Social x:Name="ContactSocialLinks" />
                 <utility:ContactForm x:Name="ContactMessageForm" />
                 <Label Text="Chat with our team" FontSize="24" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />

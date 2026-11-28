@@ -12,8 +12,23 @@ public partial class BlogPage : ContentPage
         foreach (var category in Categories)
         {
             var button = new Button { Text = category, Padding = new Thickness(12, 8) };
-            button.Clicked += (_, _) => PostList.Category = category;
+            button.Clicked += (_, _) =>
+            {
+                PostList.Category = category;
+                foreach (var child in CategoryButtons.Children)
+                {
+                    if (child is Button categoryButton)
+                        categoryButton.BackgroundColor = Colors.Transparent;
+                }
+                button.BackgroundColor = Color.FromArgb("#176B57");
+                button.TextColor = Colors.White;
+            };
             CategoryButtons.Children.Add(button);
+        }
+        if (CategoryButtons.Children.FirstOrDefault() is Button generalButton)
+        {
+            generalButton.BackgroundColor = Color.FromArgb("#176B57");
+            generalButton.TextColor = Colors.White;
         }
 
         PostPublisher.ApiBaseUrl = PageLayout.ApiBaseUrl;
