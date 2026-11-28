@@ -2,9 +2,10 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="EEE.Components.UI.Drawer"
-             x:Name="Root">
-    <Grid IsVisible="{Binding IsOpen, Source={x:Reference Root}}"
-          ZIndex="100"
+             x:Name="Root"
+             IsVisible="False"
+             InputTransparent="True">
+    <Grid ZIndex="100"
           BackgroundColor="{AppThemeBinding Light={StaticResource ThemeOverlayLight}, Dark={StaticResource ThemeOverlayDark}}">
         <Button Text="" BackgroundColor="{StaticResource ThemeTransparent}" Clicked="OnBackdropClicked" />
         <Border x:Name="DrawerPanel"

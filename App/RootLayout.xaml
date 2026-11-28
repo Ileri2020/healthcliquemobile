@@ -71,7 +71,8 @@
             <!-- Drawer (Mobile Sidenav Sheet) spanning Grid.RowSpan="2" -->
             <Grid Grid.Row="0" Grid.RowSpan="2"
                   x:Name="DrawerOverlay"
-                  IsVisible="{Binding IsDrawerOpen, Source={x:Reference Root}}"
+                  IsVisible="False"
+                  InputTransparent="True"
                   ZIndex="99">
                 <!-- Dim backdrop overlay -->
                 <BoxView BackgroundColor="{AppThemeBinding Light={StaticResource ThemeOverlayLight}, Dark={StaticResource ThemeOverlayDark}}"
@@ -145,9 +146,12 @@
             </Grid>
 
             <!-- Cart Dialog Overlay spanning Grid.RowSpan="2" -->
-            <ui:Dialog Grid.Row="0" Grid.RowSpan="2"
+            <ui:Dialog x:Name="CartDialog"
+                       Grid.Row="0" Grid.RowSpan="2"
                        Title="Your Cart"
-                       IsOpen="{Binding IsCartOpen, Source={x:Reference Root}}">
+                       IsOpen="{Binding IsCartOpen, Source={x:Reference Root}}"
+                       IsVisible="False"
+                       InputTransparent="True">
                 <ui:Dialog.BodyContent>
                     <VerticalStackLayout Spacing="12">
                         <Label Text="Your cart is empty."

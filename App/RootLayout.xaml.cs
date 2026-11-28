@@ -26,9 +26,19 @@ public partial class RootLayout : ContentView
                 }
             });
     public static readonly BindableProperty IsCartOpenProperty =
-        BindableProperty.Create(nameof(IsCartOpen), typeof(bool), typeof(RootLayout), false);
+        BindableProperty.Create(nameof(IsCartOpen), typeof(bool), typeof(RootLayout), false,
+            propertyChanged: (bindable, oldValue, newValue) =>
+            {
+                if (bindable is RootLayout layout && newValue is bool isOpen)
+                    layout.UpdateCartDialogState(isOpen);
+            });
     public static readonly BindableProperty IsDrawerOpenProperty =
-        BindableProperty.Create(nameof(IsDrawerOpen), typeof(bool), typeof(RootLayout), false);
+        BindableProperty.Create(nameof(IsDrawerOpen), typeof(bool), typeof(RootLayout), false,
+            propertyChanged: (bindable, oldValue, newValue) =>
+            {
+                if (bindable is RootLayout layout && newValue is bool isOpen)
+                    layout.UpdateDrawerState(isOpen);
+            });
     public static readonly BindableProperty IsCompactLayoutProperty =
         BindableProperty.Create(nameof(IsCompactLayout), typeof(bool), typeof(RootLayout), false,
             propertyChanged: (bindable, oldValue, newValue) =>
@@ -66,6 +76,8 @@ public partial class RootLayout : ContentView
         });
 
         InitializeComponent();
+        UpdateDrawerState(false);
+        UpdateCartDialogState(false);
         _pageFooter = new Footer { ApiBaseUrl = ApiBaseUrl, CurrentPath = CurrentPath };
         PageAdvert.OperationFailed += (_, exception) => RequestFailed?.Invoke(this, exception);
         PageNav.Items = DesktopNavItems;
@@ -122,7 +134,7 @@ public partial class RootLayout : ContentView
     public ObservableCollection<CommerceCartItem> CartItems => CommerceCartState.Shared.Items;
     public string CartButtonText => $"Cart ({CommerceCartState.Shared?.ItemCount ?? 0})";
     public string CartTotalText => CommerceCartState.Shared?.TotalText ?? "₦0";
-    public bool HasCartItems => CommerceCartState.Shared.Items.Count > 0;
+    public bool HasCartItems => CommerceCartState.Shared.Items is { Count: > 0 };
     public bool IsCartEmpty => !HasCartItems;
 
     public ICommand OpenCartCommand { get; }
@@ -175,6 +187,25 @@ public partial class RootLayout : ContentView
             UpdateNavigationItems();
             OnPropertyChanged(nameof(IsAdminUser));
         });
+
+    private void UpdateDrawerState(bool isOpen)
+    {
+        if (DrawerOverlay is not null)
+        {
+            DrawerOverlay.IsVisible = isOpen;
+            DrawerOverlay.InputTransparent = !isOpen;
+        }
+    }
+
+    private void UpdateCartDialogState(bool isOpen)
+    {
+        if (CartDialog is not null)
+        {
+            CartDialog.IsOpen = isOpen;
+            CartDialog.IsVisible = isOpen;
+            CartDialog.InputTransparent = !isOpen;
+        }
+    }
 
     private void UpdateChromeContext()
     {

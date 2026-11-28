@@ -13,7 +13,7 @@
             </ContentView.GestureRecognizers>
         </ContentView>
         <Border Grid.Row="1"
-                IsVisible="{Binding IsOpen, Source={x:Reference Root}}"
+                IsVisible="{Binding IsOpen, Source={x:Reference Root}, FallbackValue=False}"
                 Padding="16"
                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                 StrokeShape="RoundRectangle 10"

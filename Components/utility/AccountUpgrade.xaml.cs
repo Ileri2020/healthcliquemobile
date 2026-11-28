@@ -13,7 +13,12 @@ public partial class AccountUpgrade : ContentView
     public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(AccountUpgrade), string.Empty);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(AccountUpgrade), string.Empty, propertyChanged: OnRoleChanged);
     public static readonly BindableProperty IsCustomerProperty = BindableProperty.Create(nameof(IsCustomer), typeof(bool), typeof(AccountUpgrade), false);
-    public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(AccountUpgrade), false);
+    public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(AccountUpgrade), false,
+        propertyChanged: (bindable, oldValue, newValue) =>
+        {
+            if (bindable is AccountUpgrade dialog && newValue is bool isOpen)
+                dialog.UpdateOverlay(isOpen);
+        });
     public static readonly BindableProperty RoleProperty = BindableProperty.Create(nameof(Role), typeof(string), typeof(AccountUpgrade), string.Empty, propertyChanged: OnRoleChanged);
     public static readonly BindableProperty IsRoleStepProperty = BindableProperty.Create(nameof(IsRoleStep), typeof(bool), typeof(AccountUpgrade), true);
     public static readonly BindableProperty IsFormStepProperty = BindableProperty.Create(nameof(IsFormStep), typeof(bool), typeof(AccountUpgrade), false);
@@ -36,6 +41,7 @@ public partial class AccountUpgrade : ContentView
     public AccountUpgrade()
     {
         InitializeComponent();
+        UpdateOverlay(false);
         ProfessionalTypes = ["pharmacist", "doctor", "nurse"];
         OpenCommand = new Command(() => IsOpen = true);
         CloseCommand = new Command(Close);
@@ -44,6 +50,15 @@ public partial class AccountUpgrade : ContentView
         BackCommand = new Command(() => SetStep(1));
         SubmitCommand = new Command(async () => await SubmitAsync(), () => CanSubmit);
         UpdateRoleState();
+    }
+
+    private void UpdateOverlay(bool isOpen)
+    {
+        if (OverlayGrid is not null)
+        {
+            OverlayGrid.IsVisible = isOpen;
+            OverlayGrid.InputTransparent = !isOpen;
+        }
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }

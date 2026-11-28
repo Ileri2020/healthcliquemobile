@@ -8,7 +8,9 @@
         <ui:Button Text="{Binding MenuText, Source={x:Reference Root}}"
                    Variant="Ghost"
                    Command="{Binding ToggleCommand, Source={x:Reference Root}}" />
-        <Grid IsVisible="{Binding IsOpen, Source={x:Reference Root}}"
+        <Grid x:Name="OverlayGrid"
+              IsVisible="False"
+              InputTransparent="True"
               ZIndex="100"
               BackgroundColor="{AppThemeBinding Light={StaticResource ThemeOverlayLight}, Dark={StaticResource ThemeOverlayDark}}">
             <BoxView BackgroundColor="{AppThemeBinding Light={StaticResource ThemeOverlayLight}, Dark={StaticResource ThemeOverlayDark}}">

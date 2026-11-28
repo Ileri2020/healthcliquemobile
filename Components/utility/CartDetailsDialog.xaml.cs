@@ -11,7 +11,12 @@ public partial class CartDetailsDialog : ContentView
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(CartDetailsDialog), string.Empty);
     public static readonly BindableProperty CartProperty = BindableProperty.Create(nameof(Cart), typeof(CommerceCart), typeof(CartDetailsDialog), null, propertyChanged: OnCartChanged);
     public static readonly BindableProperty TriggerTextProperty = BindableProperty.Create(nameof(TriggerText), typeof(string), typeof(CartDetailsDialog), "Order details");
-    public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(CartDetailsDialog), false);
+    public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(CartDetailsDialog), false,
+        propertyChanged: (bindable, oldValue, newValue) =>
+        {
+            if (bindable is CartDetailsDialog dialog && newValue is bool isOpen)
+                dialog.UpdateOverlay(isOpen);
+        });
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(CartDetailsDialog), false, propertyChanged: OnLoadingChanged);
     public static readonly BindableProperty CanSendEmailProperty = BindableProperty.Create(nameof(CanSendEmail), typeof(bool), typeof(CartDetailsDialog), true);
     public static readonly BindableProperty CanConfirmProperty = BindableProperty.Create(nameof(CanConfirm), typeof(bool), typeof(CartDetailsDialog), false);
@@ -26,11 +31,21 @@ public partial class CartDetailsDialog : ContentView
     public CartDetailsDialog()
     {
         InitializeComponent();
+        UpdateOverlay(false);
         OpenCommand = new Command(() => IsOpen = true);
         CloseCommand = new Command(() => IsOpen = false);
         SendEmailCommand = new Command(async () => await SendEmailAsync(), () => CanSendEmail);
         ConfirmPaymentCommand = new Command(async () => await ConfirmPaymentAsync());
         RefreshCartSummary();
+    }
+
+    private void UpdateOverlay(bool isOpen)
+    {
+        if (OverlayGrid is not null)
+        {
+            OverlayGrid.IsVisible = isOpen;
+            OverlayGrid.InputTransparent = !isOpen;
+        }
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }

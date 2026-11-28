@@ -10,7 +10,9 @@
                    IsVisible="{Binding IsCustomer, Source={x:Reference Root}}"
                    Command="{Binding OpenCommand, Source={x:Reference Root}}"
                    HorizontalOptions="Fill" />
-        <Grid IsVisible="{Binding IsOpen, Source={x:Reference Root}}"
+        <Grid x:Name="OverlayGrid"
+              IsVisible="False"
+              InputTransparent="True"
               ZIndex="100"
               BackgroundColor="{AppThemeBinding Light={StaticResource ThemeOverlayLight}, Dark={StaticResource ThemeOverlayDark}}">
             <Button Text="" BackgroundColor="{StaticResource ThemeTransparent}" Command="{Binding CloseCommand, Source={x:Reference Root}}" />

@@ -51,7 +51,7 @@ public partial class SnapPrescription : ContentView
     public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public bool HasImage => _imageFile is not null;
-    public bool HasGroups => Groups.Count > 0;
+    public bool HasGroups => Groups is { Count: > 0 };
     public string IdentifyText => IsLoading ? "Identifying..." : "Identify Products";
     public ObservableCollection<PrescriptionMatchGroupView> Groups { get; } = [];
     public ICommand OpenCommand { get; }

@@ -12,7 +12,12 @@ public partial class Sidenav : ContentView
     public static readonly BindableProperty MenuTextProperty =
         BindableProperty.Create(nameof(MenuText), typeof(string), typeof(Sidenav), "Menu");
     public static readonly BindableProperty IsOpenProperty =
-        BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(Sidenav), false, BindingMode.TwoWay);
+        BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(Sidenav), false, BindingMode.TwoWay,
+            propertyChanged: (bindable, oldValue, newValue) =>
+            {
+                if (bindable is Sidenav nav && newValue is bool isOpen)
+                    nav.UpdateOverlay(isOpen);
+            });
     public static readonly BindableProperty PanelWidthProperty =
         BindableProperty.Create(nameof(PanelWidth), typeof(double), typeof(Sidenav), 320d);
     public static readonly BindableProperty FooterContentProperty =
@@ -21,10 +26,20 @@ public partial class Sidenav : ContentView
     public Sidenav()
     {
         InitializeComponent();
+        UpdateOverlay(false);
         Items = [];
         ToggleCommand = new Command(() => IsOpen = !IsOpen);
         CloseCommand = new Command(() => IsOpen = false);
         NavigateCommand = new Command<UtilityNavigationItem>(async item => await NavigateAsync(item));
+    }
+
+    private void UpdateOverlay(bool isOpen)
+    {
+        if (OverlayGrid is not null)
+        {
+            OverlayGrid.IsVisible = isOpen;
+            OverlayGrid.InputTransparent = !isOpen;
+        }
     }
 
     public ObservableCollection<UtilityNavigationItem> Items { get => (ObservableCollection<UtilityNavigationItem>)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }

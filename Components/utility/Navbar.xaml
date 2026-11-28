@@ -17,22 +17,13 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Mobile Column 0: Side navigation trigger (Hamburger) -->
-                <ContentView Content="{Binding SideNavigation, Source={x:Reference Root}}"
-                             IsVisible="{Binding IsCompact, Source={x:Reference Root}}"
-                             VerticalOptions="Center" />
-
-                <!-- Desktop Column 0: Brand Content (Logo + Title) -->
-                <ContentView Content="{Binding BrandContent, Source={x:Reference Root}}"
-                             IsVisible="{Binding IsDesktop, Source={x:Reference Root}}"
-                             VerticalOptions="Center" />
-
-                <!-- Mobile Column 1: Brand Content centered -->
-                <ContentView Grid.Column="1"
-                             Content="{Binding BrandContent, Source={x:Reference Root}}"
-                             IsVisible="{Binding IsCompact, Source={x:Reference Root}}"
-                             HorizontalOptions="Center"
-                             VerticalOptions="Center" />
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <ContentView Content="{Binding SideNavigation, Source={x:Reference Root}}"
+                                 IsVisible="{Binding IsCompact, Source={x:Reference Root}}"
+                                 VerticalOptions="Center" />
+                    <ContentView Content="{Binding BrandContent, Source={x:Reference Root}}"
+                                 VerticalOptions="Center" />
+                </HorizontalStackLayout>
 
                 <!-- Desktop Column 1: Navigation Content (Links) aligned right -->
                 <ContentView Grid.Column="1"

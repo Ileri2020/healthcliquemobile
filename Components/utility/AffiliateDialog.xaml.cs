@@ -10,7 +10,12 @@ public partial class AffiliateDialog : ContentView
     public static readonly BindableProperty TriggerTextProperty = BindableProperty.Create(nameof(TriggerText), typeof(string), typeof(AffiliateDialog), "Become an Affiliate");
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(AffiliateDialog), "Join Our Affiliate Program");
     public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description), typeof(string), typeof(AffiliateDialog), "Share Health Clique with your community and earn rewards.");
-    public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(AffiliateDialog), false);
+    public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(AffiliateDialog), false,
+        propertyChanged: (bindable, oldValue, newValue) =>
+        {
+            if (bindable is AffiliateDialog dialog && newValue is bool isOpen)
+                dialog.UpdateOverlay(isOpen);
+        });
     public static readonly BindableProperty NameProperty = BindableProperty.Create(nameof(Name), typeof(string), typeof(AffiliateDialog), string.Empty);
     public static readonly BindableProperty EmailProperty = BindableProperty.Create(nameof(Email), typeof(string), typeof(AffiliateDialog), string.Empty);
     public static readonly BindableProperty PhoneProperty = BindableProperty.Create(nameof(Phone), typeof(string), typeof(AffiliateDialog), string.Empty);
@@ -24,9 +29,19 @@ public partial class AffiliateDialog : ContentView
     public AffiliateDialog()
     {
         InitializeComponent();
+        UpdateOverlay(false);
         OpenCommand = new Command(() => IsOpen = true);
         CloseCommand = new Command(() => IsOpen = false);
         SubmitCommand = new Command(async () => await SubmitAsync(), () => CanSubmit);
+    }
+
+    private void UpdateOverlay(bool isOpen)
+    {
+        if (OverlayGrid is not null)
+        {
+            OverlayGrid.IsVisible = isOpen;
+            OverlayGrid.InputTransparent = !isOpen;
+        }
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }

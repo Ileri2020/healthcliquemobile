@@ -8,7 +8,15 @@ public enum DrawerPosition
 
 public partial class Drawer : ContentView
 {
-    public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(Drawer), false, BindingMode.TwoWay);
+    public static readonly BindableProperty IsOpenProperty =
+        BindableProperty.Create(
+            nameof(IsOpen),
+            typeof(bool),
+            typeof(Drawer),
+            false,
+            BindingMode.TwoWay,
+            propertyChanged: OnIsOpenChanged);
+
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Drawer), string.Empty);
     public static readonly BindableProperty BodyContentProperty = BindableProperty.Create(nameof(BodyContent), typeof(View), typeof(Drawer));
     public static readonly BindableProperty DrawerWidthProperty = BindableProperty.Create(nameof(DrawerWidth), typeof(double), typeof(Drawer), 320d);
@@ -18,6 +26,7 @@ public partial class Drawer : ContentView
     {
         InitializeComponent();
         UpdatePosition();
+        UpdateVisibility(false);
     }
 
     public bool IsOpen { get => (bool)GetValue(IsOpenProperty); set => SetValue(IsOpenProperty, value); }
@@ -27,6 +36,20 @@ public partial class Drawer : ContentView
     public DrawerPosition Position { get => (DrawerPosition)GetValue(PositionProperty); set => SetValue(PositionProperty, value); }
 
     public event EventHandler? Dismissed;
+
+    private static void OnIsOpenChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is Drawer drawer && newValue is bool isOpen)
+        {
+            drawer.UpdateVisibility(isOpen);
+        }
+    }
+
+    private void UpdateVisibility(bool isOpen)
+    {
+        IsVisible = isOpen;
+        InputTransparent = !isOpen;
+    }
 
     private static void OnPositionChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((Drawer)bindable).UpdatePosition();
