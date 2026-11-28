@@ -12,6 +12,7 @@
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="18">
                 <utility:GlobalSearch ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
+                                      UseOnlineData="True"
                                       Placeholder="Search medicines and healthcare products" />
                 <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference ProductRoot}}"
                                    IsVisible="{Binding IsLoading, Source={x:Reference ProductRoot}}"

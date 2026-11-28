@@ -135,7 +135,8 @@ public partial class FeaturedProducts : ContentView
     private async Task<T> FetchAsync<T>(string path)
     {
         var uri = UtilityApi.CreateUri(ApiBaseUrl, path);
-        using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
+        using var response = await UtilityApi.SendAsync(
+            HttpMethod.Get, uri, (object?)null, useLocalData: false);
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
             ?? throw new JsonException($"API returned an invalid response for {path}.");
     }

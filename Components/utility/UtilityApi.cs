@@ -66,17 +66,21 @@ internal static class UtilityApi
         HttpMethod method,
         Uri uri,
         T? body,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool useLocalData = true)
     {
         using var request = new HttpRequestMessage(method, uri);
         if (body is not null)
             request.Content = JsonContent.Create(body);
 
 #if WINDOWS
+        var isCatalog = IsCatalogProductQuery(uri);
+        var forceOnline = !useLocalData || isCatalog;
+
         var requestBody = method == HttpMethod.Get || request.Content is null
             ? null
             : await request.Content.ReadAsStringAsync(cancellationToken);
-        if (method == HttpMethod.Get)
+        if (method == HttpMethod.Get && !forceOnline)
         {
             var localData = await GetLocalDatabaseResponseAsync(uri);
             if (localData is not null)
@@ -99,6 +103,9 @@ internal static class UtilityApi
         catch (Exception exception) when (exception is HttpRequestException
             || exception is TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
+            if (forceOnline)
+                throw;
+
             if (method == HttpMethod.Get)
             {
                 var cached = await DesktopSyncDatabase.GetApiResponseAsync(GetDesktopCacheKey(uri));
@@ -135,6 +142,7 @@ internal static class UtilityApi
                 await PersistSuccessfulMutationAsync(method, uri, response, cancellationToken);
 
             if (method == HttpMethod.Get
+                && !forceOnline
                 && response.Content.Headers.ContentType?.MediaType is string mediaType
                 && (mediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase)
                     || mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase)))
@@ -336,8 +344,23 @@ internal static class UtilityApi
         return $"{userId}|{uri.AbsoluteUri}";
     }
 
+    private static bool IsCatalogProductQuery(Uri uri)
+    {
+        if (!uri.AbsolutePath.EndsWith("/api/dbhandler", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var query = ParseQuery(uri.Query);
+        var model = query.GetValueOrDefault("model");
+        return string.Equals(model, "product", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(model, "featuredProduct", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(model, "heavilyDiscountedProduct", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static async Task<string?> GetLocalDatabaseResponseAsync(Uri uri)
     {
+        if (IsCatalogProductQuery(uri))
+            return null;
+
         if (!uri.AbsolutePath.EndsWith("/api/dbhandler", StringComparison.OrdinalIgnoreCase))
             return null;
 
@@ -350,6 +373,10 @@ internal static class UtilityApi
             "likes" => "like",
             _ => requestedModel,
         };
+        if (string.Equals(modelName, "product", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(modelName, "featuredProduct", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(modelName, "heavilyDiscountedProduct", StringComparison.OrdinalIgnoreCase))
+            return null;
         if (!await DesktopSyncDatabase.HasModelSnapshotAsync(modelName))
             return null;
         var supportedQuery = new HashSet<string>(StringComparer.Ordinal)

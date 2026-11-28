@@ -208,7 +208,8 @@ public partial class Stocks : ContentView
 
     private async Task<T> FetchAsync<T>(string path)
     {
-        using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null);
+        using var response = await UtilityApi.SendAsync(
+            HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null, useLocalData: false);
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
             ?? throw new JsonException($"The product endpoint returned an empty response for '{path}'.");
     }

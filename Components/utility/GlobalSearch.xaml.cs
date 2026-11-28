@@ -12,6 +12,7 @@ public partial class GlobalSearch : ContentView
     private CancellationTokenSource? _searchCancellation;
     private List<DiscoveryProduct> _allProducts = [];
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(GlobalSearch), string.Empty, propertyChanged: OnApiBaseUrlChanged);
+    public static readonly BindableProperty UseOnlineDataProperty = BindableProperty.Create(nameof(UseOnlineData), typeof(bool), typeof(GlobalSearch), false, propertyChanged: OnDataSourceChanged);
     public static readonly BindableProperty PlaceholderProperty = BindableProperty.Create(nameof(Placeholder), typeof(string), typeof(GlobalSearch), "Search products...");
     public static readonly BindableProperty ClassNameProperty = BindableProperty.Create(nameof(ClassName), typeof(string), typeof(GlobalSearch), string.Empty);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(GlobalSearch), "customer", propertyChanged: OnFilterChanged);
@@ -38,6 +39,7 @@ public partial class GlobalSearch : ContentView
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
+    public bool UseOnlineData { get => (bool)GetValue(UseOnlineDataProperty); set => SetValue(UseOnlineDataProperty, value); }
     public string Placeholder { get => (string)GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
     public string ClassName { get => (string)GetValue(ClassNameProperty); set => SetValue(ClassNameProperty, value); }
     public string UserRole { get => (string)GetValue(UserRoleProperty); set => SetValue(UserRoleProperty, value); }
@@ -61,6 +63,13 @@ public partial class GlobalSearch : ContentView
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
         _ = ((GlobalSearch)bindable).LoadProductsAsync();
 
+    private static void OnDataSourceChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var control = (GlobalSearch)bindable;
+        if (control.IsLoaded)
+            _ = control.LoadProductsAsync();
+    }
+
     private static void OnSearchTextChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var control = (GlobalSearch)bindable;
@@ -83,7 +92,8 @@ public partial class GlobalSearch : ContentView
         try
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&include=category,brand,stock,activeIngredients&limit=100");
-            using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
+            using var response = await UtilityApi.SendAsync(
+                HttpMethod.Get, uri, (object?)null, useLocalData: !UseOnlineData);
             _allProducts = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
                 ?? throw new JsonException("Product search returned an invalid response.");
             Categories.Clear();
@@ -146,7 +156,8 @@ public partial class GlobalSearch : ContentView
             if (SelectedBrand != "All")
                 path += $"&brand={Uri.EscapeDataString(SelectedBrand)}";
             var uri = UtilityApi.CreateUri(ApiBaseUrl, path);
-            using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null, cancellationToken);
+            using var response = await UtilityApi.SendAsync(
+                HttpMethod.Get, uri, (object?)null, cancellationToken, useLocalData: !UseOnlineData);
             var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions, cancellationToken)
                 ?? throw new JsonException("Product search returned an invalid response.");
             Results.Clear();

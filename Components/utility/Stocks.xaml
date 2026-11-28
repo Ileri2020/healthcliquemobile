@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
+             xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.Stocks"
              x:Name="Root">
     <VerticalStackLayout Padding="14" Spacing="12">
@@ -30,27 +31,14 @@
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
         <CollectionView ItemsSource="{Binding Products, Source={x:Reference Root}}" SelectionMode="None">
             <CollectionView.ItemsLayout>
-                <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="8" VerticalItemSpacing="8" />
+                <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="10" VerticalItemSpacing="10" />
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <ui:Card CardPadding="8">
-                        <ui:Card.BodyContent>
-                            <VerticalStackLayout Spacing="6">
-                                <Image Source="{Binding ImageUrl}" HeightRequest="130" Aspect="AspectFit" />
-                                <Label Text="{Binding Name}" FontAttributes="Bold" MaxLines="2" LineBreakMode="TailTruncation"
-                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                                <Label Text="{Binding PriceText}" FontAttributes="Bold"
-                                       TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                                <ui:Button Text="View product" Variant="Outline"
-                                           Command="{Binding Source={x:Reference Root}, Path=SelectProductCommand}"
-                                           CommandParameter="{Binding .}" />
-                                <ui:Button Text="Add to cart"
-                                           Command="{Binding Source={x:Reference Root}, Path=AddToCartCommand}"
-                                           CommandParameter="{Binding .}" />
-                            </VerticalStackLayout>
-                        </ui:Card.BodyContent>
-                    </ui:Card>
+                    <utility:ProductCard Product="{Binding Product}"
+                                         ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
+                                         UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"
+                                         IsAdmin="{Binding Source={x:Reference Root}, Path=IsAdmin}" />
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

@@ -297,6 +297,9 @@ public partial class RootLayout : ContentView
             AddDesktopNavigation("/stock/products", "Products");
             AddDesktopNavigation("/expenses", "Expenses");
             AddDesktopNavigation("/inventory/analytics", "Analytics");
+#if WINDOWS
+            AddDesktopNavigation("/sync", "Database sync");
+#endif
 
             // Drawer in inventory mode
             AddSideNavigation("/stock", "Stock");
@@ -315,14 +318,14 @@ public partial class RootLayout : ContentView
             AddSideNavigation("/inventory/analytics", "Inventory analytics");
             AddSideNavigation("/home", "Home");
             AddSideNavigation("/account", "My account");
+#if WINDOWS
+            AddSideNavigation("/sync", "Database sync");
+#endif
             if (isAdmin)
             {
                 AddSideNavigation("/admin", "Administration");
                 AddSideNavigation("/admin/analytics", "Store analytics");
                 AddSideNavigation("/sheet", "Data sheet");
-#if WINDOWS
-                AddSideNavigation("/sync", "Database sync");
-#endif
             }
             return;
         }
@@ -334,6 +337,9 @@ public partial class RootLayout : ContentView
         AddDesktopNavigation("/contact", "Contact");
         AddDesktopNavigation("/blog", "Blog");
         AddDesktopNavigation("/account", "Account");
+#if WINDOWS
+        AddDesktopNavigation("/sync", "Database sync");
+#endif
 
         // Mobile drawer (complete list)
         AddSideNavigation("/home", "Home");
@@ -349,6 +355,9 @@ public partial class RootLayout : ContentView
         AddSideNavigation("/privacy", "Privacy");
         AddSideNavigation("/terms", "Terms");
         AddSideNavigation("/myui", "UI gallery");
+#if WINDOWS
+        AddSideNavigation("/sync", "Database sync");
+#endif
 
         if (CommerceSessionState.CurrentUser is null)
         {
@@ -378,9 +387,6 @@ public partial class RootLayout : ContentView
             AddSideNavigation("/admin", "Administration");
             AddSideNavigation("/admin/analytics", "Store analytics");
             AddSideNavigation("/sheet", "Data sheet");
-#if WINDOWS
-            AddSideNavigation("/sync", "Database sync");
-#endif
         }
     }
 

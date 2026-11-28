@@ -28,6 +28,7 @@
                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             <utility:GlobalSearch x:Name="HeroSearch"
                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference Root}}"
+                                  UseOnlineData="True"
                                   UserRole="{Binding UserRole, Source={x:Reference Root}}"
                                   Placeholder="Search medications, brands or ingredients..." />
             <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center">

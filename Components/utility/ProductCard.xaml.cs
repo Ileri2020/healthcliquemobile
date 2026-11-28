@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Windows.Input;
+using EEE.ClientApp;
 
 namespace EEE.Components.Utility;
 
@@ -25,15 +26,22 @@ public partial class ProductCard : ContentView
         AddToCartCommand = new Command(() =>
         {
             if (Product is not null)
+            {
+                CommerceCartState.Shared?.Add(Product);
                 AddToCartRequested?.Invoke(this, Product);
+            }
         });
         WishlistCommand = new Command(async () => await ToggleWishlistAsync(), () => Product is not null);
-        DetailsCommand = new Command(() =>
+        DetailsCommand = new Command(async () =>
         {
             if (Product is null)
                 return;
             IsDetailsOpen = true;
             ProductSelected?.Invoke(this, Product);
+            if (Shell.Current is not null && !string.IsNullOrWhiteSpace(Product.Id))
+            {
+                await Shell.Current.GoToAsync($"product?id={Uri.EscapeDataString(Product.Id)}");
+            }
         });
         DeleteCommand = new Command(async () => await DeleteAsync(), () => IsAdmin && Product is not null);
     }

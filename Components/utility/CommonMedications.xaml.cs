@@ -61,8 +61,10 @@ public partial class CommonMedications : ContentView
         {
             var productUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&include=category&minimal=true&limit=50&requirePrice=true&requireImages=true");
             var featuredUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=featuredProduct&minimal=true&limit=50");
-            using var productsResponse = await UtilityApi.SendAsync(HttpMethod.Get, productUri, (object?)null);
-            using var featuredResponse = await UtilityApi.SendAsync(HttpMethod.Get, featuredUri, (object?)null);
+            using var productsResponse = await UtilityApi.SendAsync(
+                HttpMethod.Get, productUri, (object?)null, useLocalData: false);
+            using var featuredResponse = await UtilityApi.SendAsync(
+                HttpMethod.Get, featuredUri, (object?)null, useLocalData: false);
             var products = await productsResponse.Content.ReadFromJsonAsync<List<CommerceProduct>>(JsonOptions)
                 ?? throw new JsonException("Product API returned an invalid response.");
             var featured = await featuredResponse.Content.ReadFromJsonAsync<List<CommerceFeaturedProduct>>(JsonOptions)

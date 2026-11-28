@@ -66,7 +66,8 @@ public partial class ProductReviews : ContentView
         try
         {
             var path = $"api/dbhandler?model=product&id={Uri.EscapeDataString(ProductId)}";
-            using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null);
+            using var response = await UtilityApi.SendAsync(
+                HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null, useLocalData: false);
             var product = await response.Content.ReadFromJsonAsync<CommunityReviewProduct>(JsonOptions)
                 ?? throw new JsonException("The product endpoint returned an empty response.");
             Reviews.Clear();

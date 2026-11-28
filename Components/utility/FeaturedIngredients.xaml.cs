@@ -49,7 +49,8 @@ public partial class FeaturedIngredients : ContentView
         try
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&include=activeIngredients&minimal=true&limit=500");
-            using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
+            using var response = await UtilityApi.SendAsync(
+                HttpMethod.Get, uri, (object?)null, useLocalData: false);
             var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
                 ?? throw new JsonException("Ingredient source API returned an invalid response.");
             var grouped = products

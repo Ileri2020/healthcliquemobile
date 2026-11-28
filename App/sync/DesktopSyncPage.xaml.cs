@@ -63,6 +63,10 @@ public partial class DesktopSyncPage : ContentPage
         "inventory", "inventorySale", "inventoryStock", "vitalReading", "productShelf",
         "shelf", "stockCount", "stockCountLine", "expense", "expenseItem",
     };
+    private static readonly HashSet<string> PublicModels = new(StringComparer.Ordinal)
+    {
+        "category", "product", "bulkPrice", "featuredProduct", "brand", "activeIngredient", "healthConcern",
+    };
     private readonly ObservableCollection<DesktopSyncModel> _models = [];
     private bool _isLoaded;
 
@@ -84,19 +88,16 @@ public partial class DesktopSyncPage : ContentPage
     {
         Workspace.Children.Clear();
         AddLabel("Desktop database sync", 26, true);
-        AddLabel("Compare local records with the HealthClique server. Each database object is synchronized independently; conflicting edits require a choice.");
+        AddLabel("Compare local records with the HealthClique server. Public catalog data is available to everyone; sensitive records and remote changes remain protected.");
 
 #if !WINDOWS
         AddLabel("Database synchronization is available in the Windows desktop app only.");
         return;
 #else
         var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-        if (user is null || (user.Role != "admin" && user.Role != "staff"))
-        {
-            AddLabel("Sign in as staff or an administrator to access database synchronization.");
-            return;
-        }
-
+        var role = user?.Role?.ToLowerInvariant();
+        var isAdmin = role == "admin";
+        var isStaff = role == "staff";
         var refresh = new Button { Text = "Refresh comparison status" };
         refresh.Clicked += async (_, _) => await LoadAsync();
         Workspace.Children.Add(refresh);
@@ -112,8 +113,13 @@ public partial class DesktopSyncPage : ContentPage
         {
             AddLabel($"Could not load the server's synchronization catalog: {exception.Message}", 14, false, true);
             _models.Clear();
-            foreach (var model in OfflineCatalog.Where(model => user.Role == "admin" || StaffModels.Contains(model.Name)))
-                _models.Add(new DesktopSyncModel(model.Name, model.Label, model.CanWrite));
+            foreach (var model in OfflineCatalog.Where(model =>
+                         isAdmin || PublicModels.Contains(model.Name) || (isStaff && StaffModels.Contains(model.Name))))
+            {
+                var canWrite = model.CanWrite
+                    && (isAdmin || (isStaff && StaffModels.Contains(model.Name)));
+                _models.Add(new DesktopSyncModel(model.Name, model.Label, canWrite));
+            }
         }
 
         if (_models.Count == 0)
@@ -466,7 +472,7 @@ public partial class DesktopSyncPage : ContentPage
     private async Task<T> FetchAsync<T>(string path)
     {
         using var response = await UtilityApi.SendAsync(HttpMethod.Get,
-            UtilityApi.CreateUri(PageLayout.ApiBaseUrl, path), (object?)null);
+            UtilityApi.CreateUri(PageLayout.ApiBaseUrl, path), (object?)null, useLocalData: false);
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
             ?? throw new JsonException($"The desktop sync endpoint returned an empty response for '{path}'.");
     }

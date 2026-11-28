@@ -127,7 +127,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         {
             var path = $"api/dbhandler?model=product&id={Uri.EscapeDataString(productId)}";
             using var response = await UtilityApi.SendAsync(HttpMethod.Get,
-                UtilityApi.CreateUri(PageLayout.ApiBaseUrl, path), (object?)null);
+                UtilityApi.CreateUri(PageLayout.ApiBaseUrl, path), (object?)null, useLocalData: false);
             Product = await response.Content.ReadFromJsonAsync<DiscoveryProduct>(JsonOptions)
                 ?? throw new JsonException("The product endpoint returned an empty response.");
 
@@ -136,7 +136,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
                 ? "api/dbhandler?model=product&include=category,brand,stock,activeIngredients&limit=50"
                 : $"api/dbhandler?model=product&categoryId={Uri.EscapeDataString(categoryId)}&include=category,brand,stock,activeIngredients&limit=50";
             using var similarResponse = await UtilityApi.SendAsync(HttpMethod.Get,
-                UtilityApi.CreateUri(PageLayout.ApiBaseUrl, similarPath), (object?)null);
+                UtilityApi.CreateUri(PageLayout.ApiBaseUrl, similarPath), (object?)null, useLocalData: false);
             var similarProducts = await similarResponse.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
                 ?? throw new JsonException("The similar products endpoint returned an empty response.");
             SimilarProducts.Products = similarProducts
