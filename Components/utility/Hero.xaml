@@ -57,15 +57,15 @@
             </VerticalStackLayout>
 
             <!-- Trust badges row (Clock + HeartPulse equivalent) -->
-            <FlexLayout Wrap="Wrap" Direction="Row" Gap="16">
-                <HorizontalStackLayout Spacing="6">
+            <FlexLayout Wrap="Wrap" Direction="Row">
+                <HorizontalStackLayout Spacing="6" Margin="0,0,16,8">
                     <Label Text="🕐" FontSize="16"
                            TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                     <Label Text="Doorstep Delivery (1-4 hrs)" FontSize="14"
                            VerticalOptions="Center"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                 </HorizontalStackLayout>
-                <HorizontalStackLayout Spacing="6">
+                <HorizontalStackLayout Spacing="6" Margin="0,0,16,8">
                     <Label Text="💗" FontSize="16"
                            TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                     <ui:Button Text="Talk to a Pharmacist" Variant="Ghost"

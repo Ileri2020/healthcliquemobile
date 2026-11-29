@@ -5,9 +5,6 @@ public partial class AboutPage : ContentPage
     // Growth chart data (Jan–Jul, prescriptions processed)
     private static readonly int[] ChartValues = [400, 600, 1000, 1400, 2500, 4000, 7200];
 
-    // Countup targets
-    private static readonly (int Target, Label Control)[]? _stats = null;
-
     public AboutPage()
     {
         InitializeComponent();
