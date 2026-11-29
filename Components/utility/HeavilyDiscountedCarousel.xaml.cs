@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace EEE.Components.Utility;
 
-public partial class HeavilyDiscountedCarousel : ContentView
+public partial class HeavilyDiscountedCarousel : DeferredContentView
 {
     private const int ProductOptionPageSize = 8;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -20,7 +20,7 @@ public partial class HeavilyDiscountedCarousel : ContentView
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty);
     public static readonly BindableProperty HasDisplayItemsProperty = BindableProperty.Create(nameof(HasDisplayItems), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
-    public static readonly BindableProperty ShouldShowProperty = BindableProperty.Create(nameof(ShouldShow), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
+    public static readonly BindableProperty ShouldShowProperty = BindableProperty.Create(nameof(ShouldShow), typeof(bool), typeof(HeavilyDiscountedCarousel), true);
     public static readonly BindableProperty ShowEmptyMessageProperty = BindableProperty.Create(nameof(ShowEmptyMessage), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
     public static readonly BindableProperty IsProfessionalProperty = BindableProperty.Create(nameof(IsProfessional), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
@@ -132,6 +132,8 @@ public partial class HeavilyDiscountedCarousel : ContentView
     private static void OnSourceChanged(BindableObject bindable, object oldValue, object newValue) =>
         _ = ((HeavilyDiscountedCarousel)bindable).LoadAsync();
 
+    protected override void OnLoadEnabled() => _ = LoadAsync();
+
     private static void OnProductSearchChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var control = (HeavilyDiscountedCarousel)bindable;
@@ -141,7 +143,7 @@ public partial class HeavilyDiscountedCarousel : ContentView
 
     private async Task LoadAsync()
     {
-        if (IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
             return;
         UpdateRoleFlags();
         IsLoading = true;

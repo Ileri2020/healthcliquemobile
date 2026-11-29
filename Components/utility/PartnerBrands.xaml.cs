@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace EEE.Components.Utility;
 
-public partial class PartnerBrands : ContentView
+public partial class PartnerBrands : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private PartnerBrand? _editingBrand;
@@ -66,9 +66,11 @@ public partial class PartnerBrands : ContentView
     private static void OnAdminChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((PartnerBrands)bindable).UpdateCommands();
 
+    protected override void OnLoadEnabled() => _ = LoadAsync();
+
     private async Task LoadAsync()
     {
-        if (IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
             return;
         IsLoading = true;
         HasStatus = false;

@@ -7,7 +7,7 @@ using System.Windows.Input;
 
 namespace EEE.Components.Utility;
 
-public partial class FeaturedProducts : ContentView
+public partial class FeaturedProducts : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly Dictionary<string, string> _featuredIds = [];
@@ -17,6 +17,12 @@ public partial class FeaturedProducts : ContentView
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedProducts), false, propertyChanged: OnLoadingChanged);
     public static readonly BindableProperty HasFeaturedProperty = BindableProperty.Create(nameof(HasFeatured), typeof(bool), typeof(FeaturedProducts), false);
     public static readonly BindableProperty HasOralCareProperty = BindableProperty.Create(nameof(HasOralCare), typeof(bool), typeof(FeaturedProducts), false);
+    public static readonly BindableProperty IsOralCareVisibleProperty = BindableProperty.Create(nameof(IsOralCareVisible), typeof(bool), typeof(FeaturedProducts), true);
+    public static readonly BindableProperty IsLoadingBrandsProperty = BindableProperty.Create(nameof(IsLoadingBrands), typeof(bool), typeof(FeaturedProducts), false);
+    public static readonly BindableProperty IsLoadingOralCareProperty = BindableProperty.Create(nameof(IsLoadingOralCare), typeof(bool), typeof(FeaturedProducts), false);
+    public static readonly BindableProperty HasLoadedFeaturedProperty = BindableProperty.Create(nameof(HasLoadedFeatured), typeof(bool), typeof(FeaturedProducts), false);
+    public static readonly BindableProperty HasLoadedBrandsProperty = BindableProperty.Create(nameof(HasLoadedBrands), typeof(bool), typeof(FeaturedProducts), false);
+    public static readonly BindableProperty HasLoadedOralCareProperty = BindableProperty.Create(nameof(HasLoadedOralCare), typeof(bool), typeof(FeaturedProducts), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(FeaturedProducts), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(FeaturedProducts), string.Empty);
 
@@ -26,7 +32,7 @@ public partial class FeaturedProducts : ContentView
         OralCareProducts = [];
         BrandGroups = [];
         InitializeComponent();
-        RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
+        RefreshCommand = new Command(async () => await RefreshAsync(), () => !IsLoading);
         AddToCartCommand = new Command<DiscoveryProduct>(product =>
         {
             if (product is not null)
@@ -47,11 +53,19 @@ public partial class FeaturedProducts : ContentView
     public bool IsLoading { get => (bool)GetValue(IsLoadingProperty); private set => SetValue(IsLoadingProperty, value); }
     public bool HasFeatured { get => (bool)GetValue(HasFeaturedProperty); private set => SetValue(HasFeaturedProperty, value); }
     public bool HasOralCare { get => (bool)GetValue(HasOralCareProperty); private set => SetValue(HasOralCareProperty, value); }
+    public bool IsOralCareVisible { get => (bool)GetValue(IsOralCareVisibleProperty); private set => SetValue(IsOralCareVisibleProperty, value); }
+    public bool IsLoadingBrands { get => (bool)GetValue(IsLoadingBrandsProperty); private set => SetValue(IsLoadingBrandsProperty, value); }
+    public bool IsLoadingOralCare { get => (bool)GetValue(IsLoadingOralCareProperty); private set => SetValue(IsLoadingOralCareProperty, value); }
+    public bool HasLoadedFeatured { get => (bool)GetValue(HasLoadedFeaturedProperty); private set => SetValue(HasLoadedFeaturedProperty, value); }
+    public bool HasLoadedBrands { get => (bool)GetValue(HasLoadedBrandsProperty); private set => SetValue(HasLoadedBrandsProperty, value); }
+    public bool HasLoadedOralCare { get => (bool)GetValue(HasLoadedOralCareProperty); private set => SetValue(HasLoadedOralCareProperty, value); }
     public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public ObservableCollection<ProductCardView> FeaturedProductItems { get; }
     public ObservableCollection<ProductCardView> OralCareProducts { get; }
     public ObservableCollection<BrandProductGroup> BrandGroups { get; }
+    public VisualElement BrandGroupsActivationRegion => BrandGroupsRegion;
+    public VisualElement OralCareActivationRegion => OralCareRegion;
     public ICommand RefreshCommand { get; }
     public ICommand AddToCartCommand { get; }
     public ICommand ToggleFeaturedCommand { get; }
@@ -61,7 +75,9 @@ public partial class FeaturedProducts : ContentView
     public event Action<object?, Exception>? RequestFailed;
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((FeaturedProducts)bindable).LoadAsync();
+        _ = ((FeaturedProducts)bindable).LoadAsync(force: true);
+
+    protected override void OnLoadEnabled() => _ = LoadAsync();
 
     private static void OnAdminChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((FeaturedProducts)bindable).UpdateCommands();
@@ -75,30 +91,30 @@ public partial class FeaturedProducts : ContentView
         (ToggleFeaturedCommand as Command<DiscoveryProduct>)?.ChangeCanExecute();
     }
 
-    private async Task LoadAsync()
+    public void EnsureBrandsLoaded() => _ = LoadBrandsAsync();
+
+    public void EnsureOralCareLoaded() => _ = LoadOralCareAsync();
+
+    private async Task RefreshAsync()
     {
-        if (IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        await LoadAsync(force: true);
+        if (HasLoadedBrands)
+            await LoadBrandsAsync(force: true);
+        if (HasLoadedOralCare)
+            await LoadOralCareAsync(force: true);
+    }
+
+    private async Task LoadAsync(bool force = false)
+    {
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl)
+            || (!force && HasLoadedFeatured))
             return;
         IsLoading = true;
         HasStatus = false;
         try
         {
-            var featuredTask = FetchAsync<List<DiscoveryFeaturedProduct>>("api/dbhandler?model=featuredProduct&card=true&minimal=true&limit=15");
-            var brandsTask = FetchAsync<List<PartnerBrand>>("api/dbhandler?model=brand&limit=200");
-            var oralCareTask = FetchAsync<List<DiscoveryProduct>>(
-                "api/dbhandler?model=product&card=true&include=category,stock&minimal=true&limit=10");
-            await Task.WhenAll(featuredTask, brandsTask, oralCareTask);
-            var brands = (await brandsTask)
-                .Where(brand => brand.Products > 0)
-                .OrderByDescending(brand => brand.Products)
-                .ThenBy(brand => brand.Name, StringComparer.OrdinalIgnoreCase)
-                .Take(6)
-                .ToArray();
-            var brandTasks = brands.Select(brand => FetchAsync<List<DiscoveryProduct>>(
-                $"api/dbhandler?model=product&card=true&brand={Uri.EscapeDataString(brand.Name)}&minimal=true&include=category,brand,stock&limit=6")).ToArray();
-            await Task.WhenAll(brandTasks);
-
-            var featured = await featuredTask;
+            var featured = await FetchAsync<List<DiscoveryFeaturedProduct>>(
+                "api/dbhandler?model=featuredProduct&card=true&minimal=true&limit=15");
             if (featured.Count == 0)
             {
                 var fallback = await FetchAsync<List<DiscoveryProduct>>("api/dbhandler?model=product&card=true&minimal=true&include=category,stock&limit=10");
@@ -113,21 +129,6 @@ public partial class FeaturedProducts : ContentView
                 FeaturedProductItems.Add(new ProductCardView(item.Product!, UserRole, !string.IsNullOrWhiteSpace(item.Id)));
             }
             HasFeatured = FeaturedProductItems.Count > 0;
-
-            BrandGroups.Clear();
-            for (var index = 0; index < brands.Length; index++)
-            {
-                var products = await brandTasks[index];
-                BrandGroups.Add(new BrandProductGroup(brands[index].Name, products.Take(6).Select(product =>
-                    new ProductCardView(product, UserRole, _featuredIds.TryGetValue(product.Id, out var id) && !string.IsNullOrWhiteSpace(id)))));
-            }
-
-            var oralCare = await oralCareTask;
-            OralCareProducts.Clear();
-            foreach (var product in oralCare.Where(product => product.Category?.Name.Contains("oral", StringComparison.OrdinalIgnoreCase) == true
-                                                              || product.Category?.Name.Contains("dental", StringComparison.OrdinalIgnoreCase) == true).Take(10))
-                OralCareProducts.Add(new ProductCardView(product, UserRole, _featuredIds.TryGetValue(product.Id, out var id) && !string.IsNullOrWhiteSpace(id)));
-            HasOralCare = OralCareProducts.Count > 0;
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
@@ -136,7 +137,78 @@ public partial class FeaturedProducts : ContentView
         finally
         {
             IsLoading = false;
+            HasLoadedFeatured = true;
             UpdateCommands();
+        }
+    }
+
+    private async Task LoadBrandsAsync(bool force = false)
+    {
+        if (!IsLoadEnabled || IsLoadingBrands || string.IsNullOrWhiteSpace(ApiBaseUrl)
+            || (!force && HasLoadedBrands))
+            return;
+
+        IsLoadingBrands = true;
+        try
+        {
+            var brands = (await FetchAsync<List<PartnerBrand>>("api/dbhandler?model=brand&limit=200"))
+                .Where(brand => brand.Products > 0)
+                .OrderByDescending(brand => brand.Products)
+                .ThenBy(brand => brand.Name, StringComparer.OrdinalIgnoreCase)
+                .Take(6)
+                .ToArray();
+            var brandTasks = brands.Select(brand => FetchAsync<List<DiscoveryProduct>>(
+                $"api/dbhandler?model=product&card=true&brand={Uri.EscapeDataString(brand.Name)}&minimal=true&include=category,brand,stock&limit=6")).ToArray();
+            await Task.WhenAll(brandTasks);
+
+            BrandGroups.Clear();
+            for (var index = 0; index < brands.Length; index++)
+            {
+                var products = await brandTasks[index];
+                BrandGroups.Add(new BrandProductGroup(brands[index].Name, products.Take(6).Select(product =>
+                    new ProductCardView(product, UserRole, _featuredIds.TryGetValue(product.Id, out var id) && !string.IsNullOrWhiteSpace(id)))));
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+        {
+            SetError(exception);
+        }
+        finally
+        {
+            IsLoadingBrands = false;
+            HasLoadedBrands = true;
+        }
+    }
+
+    private async Task LoadOralCareAsync(bool force = false)
+    {
+        if (!IsLoadEnabled || IsLoadingOralCare || string.IsNullOrWhiteSpace(ApiBaseUrl)
+            || (!force && HasLoadedOralCare))
+            return;
+
+        IsLoadingOralCare = true;
+        IsOralCareVisible = true;
+        var completed = false;
+        try
+        {
+            var oralCare = await FetchAsync<List<DiscoveryProduct>>(
+                "api/dbhandler?model=product&card=true&include=category,stock&minimal=true&limit=10");
+            OralCareProducts.Clear();
+            foreach (var product in oralCare.Where(product => product.Category?.Name.Contains("oral", StringComparison.OrdinalIgnoreCase) == true
+                                                              || product.Category?.Name.Contains("dental", StringComparison.OrdinalIgnoreCase) == true).Take(10))
+                OralCareProducts.Add(new ProductCardView(product, UserRole, _featuredIds.TryGetValue(product.Id, out var id) && !string.IsNullOrWhiteSpace(id)));
+            HasOralCare = OralCareProducts.Count > 0;
+            completed = true;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+        {
+            SetError(exception);
+        }
+        finally
+        {
+            IsLoadingOralCare = false;
+            HasLoadedOralCare = true;
+            IsOralCareVisible = !completed || HasOralCare;
         }
     }
 

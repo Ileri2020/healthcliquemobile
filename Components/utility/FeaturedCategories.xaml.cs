@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace EEE.Components.Utility;
 
-public partial class FeaturedCategories : ContentView
+public partial class FeaturedCategories : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private FileResult? _imageFile;
@@ -91,6 +91,8 @@ public partial class FeaturedCategories : ContentView
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
         _ = ((FeaturedCategories)bindable).LoadAsync();
 
+    protected override void OnLoadEnabled() => _ = LoadAsync();
+
     private static void OnAdminChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((FeaturedCategories)bindable).UpdateCommands();
 
@@ -103,7 +105,7 @@ public partial class FeaturedCategories : ContentView
 
     private async Task LoadAsync()
     {
-        if (IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
             return;
         IsLoading = true;
         HasStatus = false;

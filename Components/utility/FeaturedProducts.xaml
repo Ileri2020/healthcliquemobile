@@ -41,9 +41,12 @@
                 </ui:AutoPlayCarousel.ItemTemplate>
             </ui:AutoPlayCarousel>
         </VerticalStackLayout>
-        <VerticalStackLayout Spacing="10">
+        <VerticalStackLayout x:Name="BrandGroupsRegion" Spacing="10">
             <Label Text="Top Brands" FontSize="21" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+            <ActivityIndicator IsRunning="{Binding IsLoadingBrands, Source={x:Reference Root}}"
+                               IsVisible="{Binding IsLoadingBrands, Source={x:Reference Root}}"
+                               Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
             <VerticalStackLayout Spacing="10"
                                  BindableLayout.ItemsSource="{Binding BrandGroups, Source={x:Reference Root}}">
                 <BindableLayout.ItemTemplate>
@@ -73,10 +76,15 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
         </VerticalStackLayout>
-        <VerticalStackLayout Spacing="8" IsVisible="{Binding HasOralCare, Source={x:Reference Root}}">
+        <VerticalStackLayout x:Name="OralCareRegion" Spacing="8"
+                             IsVisible="{Binding IsOralCareVisible, Source={x:Reference Root}}">
             <Label Text="Dental &amp; Oral Care" FontSize="21" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+            <ActivityIndicator IsRunning="{Binding IsLoadingOralCare, Source={x:Reference Root}}"
+                               IsVisible="{Binding IsLoadingOralCare, Source={x:Reference Root}}"
+                               Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
             <ui:AutoPlayCarousel ItemsSource="{Binding OralCareProducts, Source={x:Reference Root}}"
+                                 IsVisible="{Binding HasOralCare, Source={x:Reference Root}}"
                                  HeightRequest="460"
                                  AutoPlayIntervalSeconds="3.2"
                                  HorizontalScrollBarVisibility="Never">

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows.Input;
 using EEE.Components.Utility;
 using EEE.ViewModels;
@@ -8,7 +9,9 @@ namespace EEE.ClientApp.Pages;
 
 public partial class HomePage : ContentPage
 {
-    private string _lastUserRole = "visitor";
+    private readonly HashSet<DeferredContentView> _activatedHomeSections = [];
+    private readonly HashSet<VisualElement> _activatedHomeSubsections = [];
+    private DeferredContentView[] _deferredHomeSections = [];
 
     public HomePage() : this(new MainViewModel())
     {
@@ -18,6 +21,15 @@ public partial class HomePage : ContentPage
     {
         InitializeComponent();
         BindingContext = viewModel;
+        _deferredHomeSections =
+        [
+            HomeCommonMedications,
+            HomeDiscounted,
+            HomePartnerBrands,
+            HomeCategories,
+            HomeIngredients,
+            HomeProducts
+        ];
         ContactCommand = new Command(async () => await PageLayout.NavigateToAsync("/contact"));
 
         HomeHero.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
@@ -60,11 +72,126 @@ public partial class HomePage : ContentPage
     private void OnHomeLoaded(object? sender, EventArgs args)
     {
         CommerceSessionState.CurrentUserChanged += OnCurrentUserChanged;
+        HomeScroll.Scrolled += OnHomeScrolled;
+        HomeScroll.SizeChanged += OnHomeLayoutChanged;
+        HomeContent.SizeChanged += OnHomeLayoutChanged;
+        HomeProducts.PropertyChanged += OnHomeProductsPropertyChanged;
         UpdateSessionBindings();
+        ActivateNearbySections();
     }
 
-    private void OnHomeUnloaded(object? sender, EventArgs args) =>
+    private void OnHomeUnloaded(object? sender, EventArgs args)
+    {
         CommerceSessionState.CurrentUserChanged -= OnCurrentUserChanged;
+        HomeScroll.Scrolled -= OnHomeScrolled;
+        HomeScroll.SizeChanged -= OnHomeLayoutChanged;
+        HomeContent.SizeChanged -= OnHomeLayoutChanged;
+        HomeProducts.PropertyChanged -= OnHomeProductsPropertyChanged;
+    }
+
+    private void OnHomeScrolled(object? sender, ScrolledEventArgs args) =>
+        ActivateNearbySections();
+
+    private void OnHomeLayoutChanged(object? sender, EventArgs args) =>
+        ActivateNearbySections();
+
+    private void ActivateNearbySections()
+    {
+        var viewportHeight = HomeScroll.Height;
+        if (viewportHeight <= 0)
+            return;
+
+        var scrollTop = HomeScroll.ScrollY;
+        var prefetchDistance = Math.Clamp(viewportHeight * 0.3, 180, 360);
+        var activationTop = Math.Max(0, scrollTop - prefetchDistance);
+        var activationBottom = scrollTop + viewportHeight + prefetchDistance;
+
+        foreach (var section in _deferredHomeSections)
+        {
+            if (_activatedHomeSections.Contains(section)
+                || !section.IsVisible
+                || section.Bounds.Height <= 0)
+                continue;
+
+            var sectionTop = GetVerticalOffset(section, HomeContent);
+            if (sectionTop is null)
+                continue;
+            var sectionBottom = sectionTop.Value + section.Bounds.Height;
+            if (sectionBottom < activationTop || sectionTop.Value > activationBottom)
+                continue;
+
+            _activatedHomeSections.Add(section);
+            section.IsLoadEnabled = true;
+        }
+
+        if (!HomeProducts.IsLoadEnabled || !HomeProducts.HasLoadedFeatured)
+            return;
+
+        ActivateSubsection(
+            HomeProducts.BrandGroupsActivationRegion,
+            HomeProducts.HasLoadedBrands,
+            HomeProducts.EnsureBrandsLoaded,
+            activationTop,
+            activationBottom);
+
+        if (HomeProducts.HasLoadedBrands)
+        {
+            ActivateSubsection(
+                HomeProducts.OralCareActivationRegion,
+                HomeProducts.HasLoadedOralCare,
+                HomeProducts.EnsureOralCareLoaded,
+                activationTop,
+                activationBottom);
+        }
+    }
+
+    private void ActivateSubsection(
+        VisualElement section,
+        bool alreadyLoaded,
+        Action activate,
+        double activationTop,
+        double activationBottom)
+    {
+        if (alreadyLoaded || _activatedHomeSubsections.Contains(section) || !section.IsVisible)
+            return;
+
+        var sectionTop = GetVerticalOffset(section, HomeContent);
+        if (sectionTop is null || section.Bounds.Height <= 0)
+            return;
+
+        var sectionBottom = sectionTop.Value + section.Bounds.Height;
+        if (sectionBottom < activationTop || sectionTop.Value > activationBottom)
+            return;
+
+        _activatedHomeSubsections.Add(section);
+        activate();
+    }
+
+    private static double? GetVerticalOffset(VisualElement element, VisualElement ancestor)
+    {
+        var offset = 0d;
+        Element? current = element;
+        while (current is VisualElement visual && !ReferenceEquals(visual, ancestor))
+        {
+            offset += visual.Bounds.Y;
+            current = visual.Parent;
+        }
+
+        return ReferenceEquals(current, ancestor) ? offset : null;
+    }
+
+    private void OnHomeProductsPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(FeaturedProducts.HasLoadedFeatured)
+            or nameof(FeaturedProducts.HasLoadedBrands))
+        {
+            HomeProducts.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(50), () =>
+            {
+                if (IsLoaded)
+                    ActivateNearbySections();
+            });
+        }
+    }
 
     private void OnCurrentUserChanged() =>
         MainThread.BeginInvokeOnMainThread(UpdateSessionBindings);
@@ -73,9 +200,6 @@ public partial class HomePage : ContentPage
     {
         var user = CommerceSessionState.CurrentUser;
         var role = user?.Role ?? "visitor";
-        var roleChanged = !string.Equals(_lastUserRole, role, StringComparison.OrdinalIgnoreCase);
-        _lastUserRole = role;
-
         var isAdmin = string.Equals(role, "admin", StringComparison.OrdinalIgnoreCase);
 
         HomeHero.UserRole = role;
@@ -90,8 +214,6 @@ public partial class HomePage : ContentPage
 
         HomeProducts.UserRole = role;
         HomeProducts.IsAdmin = isAdmin;
-        if (roleChanged)
-            HomeProducts.RefreshCommand.Execute(null);
     }
 
     private async Task OpenStoreAsync(string query) =>

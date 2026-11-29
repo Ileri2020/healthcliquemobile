@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace EEE.Components.Utility;
 
-public partial class FeaturedIngredients : ContentView
+public partial class FeaturedIngredients : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(FeaturedIngredients), string.Empty, propertyChanged: OnApiBaseUrlChanged);
@@ -40,9 +40,11 @@ public partial class FeaturedIngredients : ContentView
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
         _ = ((FeaturedIngredients)bindable).LoadAsync();
 
+    protected override void OnLoadEnabled() => _ = LoadAsync();
+
     private async Task LoadAsync()
     {
-        if (IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
             return;
         IsLoading = true;
         HasStatus = false;
@@ -51,23 +53,29 @@ public partial class FeaturedIngredients : ContentView
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&card=true&include=activeIngredients&minimal=true&limit=200");
             using var response = await UtilityApi.SendAsync(
                 HttpMethod.Get, uri, (object?)null, useLocalData: false);
-            var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
-                ?? throw new JsonException("Ingredient source API returned an invalid response.");
-            var grouped = products
-                .SelectMany(product => product.ActiveIngredients
-                    .Select(ingredient => new { Name = ingredient.Name.Trim(), product.ImageUrl }))
-                .Where(item => item.Name.Length >= 3)
-                .GroupBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(group => new DiscoveryIngredientGroup
-                {
-                    Name = group.Key,
-                    ProductCount = group.Count(),
-                    Images = group.Select(item => item.ImageUrl).Where(image => !string.IsNullOrWhiteSpace(image)).Distinct().Take(3).ToArray()
-                })
-                .OrderByDescending(group => group.ProductCount)
-                .ThenBy(group => group.Name)
-                .Take(24)
-                .ToArray();
+            var payload = await response.Content.ReadAsStringAsync();
+            var grouped = await Task.Run(() =>
+            {
+                var products = JsonSerializer.Deserialize<List<DiscoveryProduct>>(payload, JsonOptions)
+                    ?? throw new JsonException("Ingredient source API returned an invalid response.");
+                return products
+                    .Where(product => product is not null)
+                    .SelectMany(product => (product.ActiveIngredients ?? [])
+                        .Where(ingredient => ingredient is not null && !string.IsNullOrWhiteSpace(ingredient.Name))
+                        .Select(ingredient => new { Name = ingredient.Name.Trim(), product.ImageUrl }))
+                    .Where(item => item.Name.Length >= 3)
+                    .GroupBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+                    .Select(group => new DiscoveryIngredientGroup
+                    {
+                        Name = group.Key,
+                        ProductCount = group.Count(),
+                        Images = group.Select(item => item.ImageUrl).Where(image => !string.IsNullOrWhiteSpace(image)).Distinct().Take(3).ToArray()
+                    })
+                    .OrderByDescending(group => group.ProductCount)
+                    .ThenBy(group => group.Name)
+                    .Take(24)
+                    .ToArray();
+            });
             Ingredients.Clear();
             foreach (var ingredient in grouped)
                 Ingredients.Add(new IngredientCardView(ingredient));

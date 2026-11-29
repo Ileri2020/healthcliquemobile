@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace EEE.Components.Utility;
 
-public partial class CommonMedications : ContentView
+public partial class CommonMedications : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly Dictionary<string, string> _featuredIds = [];
@@ -54,9 +54,11 @@ public partial class CommonMedications : ContentView
     private void UpdateCommandAvailability() =>
         (ToggleFeaturedCommand as Command<CommerceProduct>)?.ChangeCanExecute();
 
+    protected override void OnLoadEnabled() => _ = LoadAsync();
+
     private async Task LoadAsync()
     {
-        if (IsLoading)
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
             return;
         IsLoading = true;
         HasStatus = false;
@@ -64,10 +66,12 @@ public partial class CommonMedications : ContentView
         {
             var productUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&card=true&include=category&minimal=true&limit=15&requirePrice=true&requireImages=true");
             var featuredUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=featuredProduct&card=true&minimal=true&limit=15");
-            using var productsResponse = await UtilityApi.SendAsync(
+            var productsTask = UtilityApi.SendAsync(
                 HttpMethod.Get, productUri, (object?)null, useLocalData: false);
-            using var featuredResponse = await UtilityApi.SendAsync(
+            var featuredTask = UtilityApi.SendAsync(
                 HttpMethod.Get, featuredUri, (object?)null, useLocalData: false);
+            using var productsResponse = await productsTask;
+            using var featuredResponse = await featuredTask;
             var products = await productsResponse.Content.ReadFromJsonAsync<List<CommerceProduct>>(JsonOptions)
                 ?? throw new JsonException("Product API returned an invalid response.");
             var featured = await featuredResponse.Content.ReadFromJsonAsync<List<CommerceFeaturedProduct>>(JsonOptions)

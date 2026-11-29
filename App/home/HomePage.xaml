@@ -11,7 +11,8 @@
     <app:RootLayout x:Name="PageLayout" CurrentPath="/home">
         <Grid>
             <ScrollView x:Name="HomeScroll" VerticalScrollBarVisibility="Default">
-                <VerticalStackLayout Spacing="24" Padding="0,0,0,96"
+                <VerticalStackLayout x:Name="HomeContent"
+                                     Spacing="24" Padding="0,0,0,96"
                                      MaximumWidthRequest="1280"
                                      HorizontalOptions="Center">
                     <utility:Hero x:Name="HomeHero"
@@ -20,23 +21,29 @@
                                   IsAuthenticated="False" />
 
                     <utility:CommonMedications x:Name="HomeCommonMedications"
+                                               IsLoadEnabled="False"
                                                ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
 
                     <utility:HeavilyDiscountedCarousel x:Name="HomeDiscounted"
+                                                       IsLoadEnabled="False"
                                                        ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
 
                     <utility:PartnerBrands x:Name="HomePartnerBrands"
+                                           IsLoadEnabled="False"
                                            ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
 
                     <utility:ConcernGrid x:Name="HomeConcerns" />
 
                     <utility:FeaturedCategories x:Name="HomeCategories"
+                                                IsLoadEnabled="False"
                                                 ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
 
                     <utility:FeaturedIngredients x:Name="HomeIngredients"
+                                                 IsLoadEnabled="False"
                                                  ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
 
                     <utility:FeaturedProducts x:Name="HomeProducts"
+                                              IsLoadEnabled="False"
                                               ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
 
                     <utility:Features x:Name="HomeFeatures" />
