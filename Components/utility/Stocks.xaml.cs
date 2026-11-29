@@ -27,11 +27,12 @@ public partial class Stocks : ContentView
     public static readonly BindableProperty CurrentPageProperty = BindableProperty.Create(nameof(CurrentPage), typeof(int), typeof(Stocks), 1);
     public static readonly BindableProperty TotalProductsProperty = BindableProperty.Create(nameof(TotalProducts), typeof(int), typeof(Stocks), 0);
     public static readonly BindableProperty CardWidthProperty = BindableProperty.Create(nameof(CardWidth), typeof(double), typeof(Stocks), 320d);
+    public static readonly BindableProperty CardImageHeightProperty = BindableProperty.Create(nameof(CardImageHeight), typeof(double), typeof(Stocks), 190d);
 
     public Stocks()
     {
-        InitializeComponent();
         Products = [];
+        InitializeComponent();
         RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
         ApplyFiltersCommand = new Command(async () => await ApplyFiltersAsync(), () => !IsLoading);
         PreviousCommand = new Command(async () =>
@@ -79,6 +80,7 @@ public partial class Stocks : ContentView
     public int CurrentPage { get => (int)GetValue(CurrentPageProperty); private set => SetValue(CurrentPageProperty, value); }
     public int TotalProducts { get => (int)GetValue(TotalProductsProperty); private set => SetValue(TotalProductsProperty, value); }
     public double CardWidth { get => (double)GetValue(CardWidthProperty); private set => SetValue(CardWidthProperty, value); }
+    public double CardImageHeight { get => (double)GetValue(CardImageHeightProperty); private set => SetValue(CardImageHeightProperty, value); }
     public bool CanGoPrevious => CurrentPage > 1;
     public bool CanGoNext => CurrentPage < TotalPages;
     public int TotalPages => Math.Max(1, (int)Math.Ceiling((double)TotalProducts / PageSize));
@@ -102,10 +104,14 @@ public partial class Stocks : ContentView
         if (width <= 0)
             return;
 
-        var availableWidth = Math.Max(0, width - 28);
-        var cardWidth = width < 640 ? availableWidth : Math.Max(280, (availableWidth - 10) / 2);
+        var columns = width >= 1120 ? 4 : width >= 900 ? 3 : width >= 680 ? 2 : 1;
+        var availableWidth = Math.Max(1, width - 28);
+        var cardWidth = Math.Max(1, (availableWidth - (columns - 1) * 12) / columns);
+        var imageHeight = Math.Min(270, Math.Max(180, cardWidth - 24));
         if (Math.Abs(CardWidth - cardWidth) > 1)
             CardWidth = cardWidth;
+        if (Math.Abs(CardImageHeight - imageHeight) > 1)
+            CardImageHeight = imageHeight;
     }
 
     public async Task ApplyFiltersAsync()
@@ -131,10 +137,7 @@ public partial class Stocks : ContentView
         UpdateCommands();
         try
         {
-            if (IsFeatured || IsDiscounted)
-                await LoadFilteredPageAsync();
-            else
-                await LoadPageAsync();
+            await LoadPageAsync();
             OnPropertyChanged(nameof(PageText));
             OnPropertyChanged(nameof(CanGoPrevious));
             OnPropertyChanged(nameof(CanGoNext));
@@ -163,41 +166,20 @@ public partial class Stocks : ContentView
 
     private async Task LoadPageAsync()
     {
-        var path = BuildProductPath(true);
+        var path = BuildProductPath();
         var result = await FetchAsync<StockPageResponse>(path);
         TotalProducts = result.Total;
         SetProducts(result.Data);
     }
 
-    private async Task LoadFilteredPageAsync()
-    {
-        var products = await FetchAsync<List<DiscoveryProduct>>(BuildProductPath(false, 5000));
-        IEnumerable<DiscoveryProduct> filtered = products;
-        if (IsFeatured)
-        {
-            var featured = await FetchAsync<List<DiscoveryFeaturedProduct>>("api/dbhandler?model=featuredProduct&minimal=true&limit=5000");
-            var ids = featured.Select(item => item.ProductId).ToHashSet(StringComparer.Ordinal);
-            filtered = filtered.Where(product => ids.Contains(product.Id));
-        }
-        if (IsDiscounted)
-        {
-            var discounted = await FetchAsync<List<DiscountedProductReference>>("api/heavily-discounted?admin=false");
-            var ids = discounted.Select(item => item.ProductId).ToHashSet(StringComparer.Ordinal);
-            filtered = filtered.Where(product => ids.Contains(product.Id));
-        }
-
-        var filteredProducts = filtered.ToList();
-        TotalProducts = filteredProducts.Count;
-        SetProducts(filteredProducts.Skip((CurrentPage - 1) * PageSize).Take(PageSize));
-    }
-
-    private string BuildProductPath(bool pagination, int? limit = null)
+    private string BuildProductPath()
     {
         var parameters = new List<string>
         {
             "model=product",
+            "card=true",
             "include=category,brand,stock",
-            $"limit={limit ?? PageSize}"
+            $"limit={PageSize}"
         };
         if (!string.IsNullOrWhiteSpace(BrandFilter))
             parameters.Add($"brand={Uri.EscapeDataString(BrandFilter.Trim())}");
@@ -207,16 +189,17 @@ public partial class Stocks : ContentView
             parameters.Add($"concern={Uri.EscapeDataString(ConcernFilter.Trim())}");
         if (!string.IsNullOrWhiteSpace(SearchFilter))
             parameters.Add($"query={Uri.EscapeDataString(SearchFilter.Trim())}");
+        if (IsFeatured)
+            parameters.Add("featured=true");
+        if (IsDiscounted)
+            parameters.Add("discounted=true");
         if (!IsAdmin)
         {
             parameters.Add("requireImages=true");
             parameters.Add("requirePrice=true");
         }
-        if (pagination)
-        {
-            parameters.Add("pagination=true");
-            parameters.Add($"offset={(CurrentPage - 1) * PageSize}");
-        }
+        parameters.Add("pagination=true");
+        parameters.Add($"offset={(CurrentPage - 1) * PageSize}");
         return "api/dbhandler?" + string.Join("&", parameters);
     }
 
@@ -257,10 +240,6 @@ public partial class Stocks : ContentView
         public int Total { get; set; }
     }
 
-    private sealed class DiscountedProductReference
-    {
-        public string ProductId { get; set; } = string.Empty;
-    }
 }
 
 public sealed class StockProductView

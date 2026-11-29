@@ -16,6 +16,7 @@ public partial class ProductCard : ContentView
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(ProductCard), false, propertyChanged: OnAdminChanged);
     public static readonly BindableProperty IsInWishlistProperty = BindableProperty.Create(nameof(IsInWishlist), typeof(bool), typeof(ProductCard), false, BindingMode.TwoWay, propertyChanged: OnDisplayChanged);
     public static readonly BindableProperty DiscountProperty = BindableProperty.Create(nameof(Discount), typeof(double), typeof(ProductCard), 0d, propertyChanged: OnDisplayChanged);
+    public static readonly BindableProperty ImageHeightRequestProperty = BindableProperty.Create(nameof(ImageHeightRequest), typeof(double), typeof(ProductCard), 190d);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(ProductCard), false);
     public static readonly BindableProperty IsDetailsOpenProperty = BindableProperty.Create(nameof(IsDetailsOpen), typeof(bool), typeof(ProductCard), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(ProductCard), string.Empty);
@@ -53,6 +54,7 @@ public partial class ProductCard : ContentView
     public bool IsAdmin { get => (bool)GetValue(IsAdminProperty); set => SetValue(IsAdminProperty, value); }
     public bool IsInWishlist { get => (bool)GetValue(IsInWishlistProperty); set => SetValue(IsInWishlistProperty, value); }
     public double Discount { get => (double)GetValue(DiscountProperty); set => SetValue(DiscountProperty, value); }
+    public double ImageHeightRequest { get => (double)GetValue(ImageHeightRequestProperty); set => SetValue(ImageHeightRequestProperty, value); }
     public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
     public bool IsDetailsOpen { get => (bool)GetValue(IsDetailsOpenProperty); set => SetValue(IsDetailsOpenProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }

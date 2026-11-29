@@ -157,8 +157,8 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
 
             var categoryId = Product.Category?.Id;
             var similarPath = categoryId is null
-                ? "api/dbhandler?model=product&include=category,brand,stock,activeIngredients&limit=50"
-                : $"api/dbhandler?model=product&categoryId={Uri.EscapeDataString(categoryId)}&include=category,brand,stock,activeIngredients&limit=50";
+                ? "api/dbhandler?model=product&card=true&include=category,brand,stock&limit=50"
+                : $"api/dbhandler?model=product&card=true&categoryId={Uri.EscapeDataString(categoryId)}&include=category,brand,stock&limit=50";
             using var similarResponse = await UtilityApi.SendAsync(HttpMethod.Get,
                 UtilityApi.CreateUri(PageLayout.ApiBaseUrl, similarPath), (object?)null, useLocalData: false);
             var similarProducts = await similarResponse.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)

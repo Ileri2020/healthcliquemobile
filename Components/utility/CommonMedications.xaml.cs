@@ -18,8 +18,8 @@ public partial class CommonMedications : ContentView
 
     public CommonMedications()
     {
-        InitializeComponent();
         Products = [];
+        InitializeComponent();
         RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
         AddToCartCommand = new Command<CommerceProduct>(AddToCart);
         ToggleFeaturedCommand = new Command<CommerceProduct>(async product => await ToggleFeaturedAsync(product), product => IsAdmin && !IsLoading);
@@ -62,8 +62,8 @@ public partial class CommonMedications : ContentView
         HasStatus = false;
         try
         {
-            var productUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&include=category&minimal=true&limit=50&requirePrice=true&requireImages=true");
-            var featuredUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=featuredProduct&minimal=true&limit=50");
+            var productUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&card=true&include=category&minimal=true&limit=15&requirePrice=true&requireImages=true");
+            var featuredUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=featuredProduct&card=true&minimal=true&limit=15");
             using var productsResponse = await UtilityApi.SendAsync(
                 HttpMethod.Get, productUri, (object?)null, useLocalData: false);
             using var featuredResponse = await UtilityApi.SendAsync(

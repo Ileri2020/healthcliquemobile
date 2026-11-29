@@ -22,10 +22,10 @@ public partial class FeaturedProducts : ContentView
 
     public FeaturedProducts()
     {
-        InitializeComponent();
         FeaturedProductItems = [];
         OralCareProducts = [];
         BrandGroups = [];
+        InitializeComponent();
         RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
         AddToCartCommand = new Command<DiscoveryProduct>(product =>
         {
@@ -83,10 +83,10 @@ public partial class FeaturedProducts : ContentView
         HasStatus = false;
         try
         {
-            var featuredTask = FetchAsync<List<DiscoveryFeaturedProduct>>("api/dbhandler?model=featuredProduct&minimal=true&limit=15");
+            var featuredTask = FetchAsync<List<DiscoveryFeaturedProduct>>("api/dbhandler?model=featuredProduct&card=true&minimal=true&limit=15");
             var brandsTask = FetchAsync<List<PartnerBrand>>("api/dbhandler?model=brand&limit=200");
             var oralCareTask = FetchAsync<List<DiscoveryProduct>>(
-                "api/dbhandler?model=product&include=category,stock&minimal=true&limit=10");
+                "api/dbhandler?model=product&card=true&include=category,stock&minimal=true&limit=10");
             await Task.WhenAll(featuredTask, brandsTask, oralCareTask);
             var brands = (await brandsTask)
                 .Where(brand => brand.Products > 0)
@@ -95,13 +95,13 @@ public partial class FeaturedProducts : ContentView
                 .Take(6)
                 .ToArray();
             var brandTasks = brands.Select(brand => FetchAsync<List<DiscoveryProduct>>(
-                $"api/dbhandler?model=product&brand={Uri.EscapeDataString(brand.Name)}&minimal=true&include=category,brand,stock&limit=6")).ToArray();
+                $"api/dbhandler?model=product&card=true&brand={Uri.EscapeDataString(brand.Name)}&minimal=true&include=category,brand,stock&limit=6")).ToArray();
             await Task.WhenAll(brandTasks);
 
             var featured = await featuredTask;
             if (featured.Count == 0)
             {
-                var fallback = await FetchAsync<List<DiscoveryProduct>>("api/dbhandler?model=product&minimal=true&include=category,stock&limit=10");
+                var fallback = await FetchAsync<List<DiscoveryProduct>>("api/dbhandler?model=product&card=true&minimal=true&include=category,stock&limit=10");
                 featured = fallback.Select(product => new DiscoveryFeaturedProduct { Id = string.Empty, ProductId = product.Id, Product = product }).ToList();
             }
 

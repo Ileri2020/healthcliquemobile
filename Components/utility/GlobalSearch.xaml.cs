@@ -10,7 +10,6 @@ public partial class GlobalSearch : ContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private CancellationTokenSource? _searchCancellation;
-    private List<DiscoveryProduct> _allProducts = [];
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(GlobalSearch), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty UseOnlineDataProperty = BindableProperty.Create(nameof(UseOnlineData), typeof(bool), typeof(GlobalSearch), false, propertyChanged: OnDataSourceChanged);
     public static readonly BindableProperty PlaceholderProperty = BindableProperty.Create(nameof(Placeholder), typeof(string), typeof(GlobalSearch), "Search products...");
@@ -28,14 +27,14 @@ public partial class GlobalSearch : ContentView
 
     public GlobalSearch()
     {
-        InitializeComponent();
         Categories = ["All"];
         Brands = ["All"];
         PriceRanges = ["All", "Under ₦5,000", "₦5,000–₦20,000", "Over ₦20,000"];
         Results = [];
+        InitializeComponent();
         SearchCommand = new Command(async () => await SearchAsync());
         SelectProductCommand = new Command<DiscoveryProduct>(SelectProduct);
-        Loaded += async (_, _) => await LoadProductsAsync();
+        Loaded += async (_, _) => await LoadFiltersAsync();
         Unloaded += (_, _) => _searchCancellation?.Cancel();
     }
 
@@ -71,13 +70,13 @@ public partial class GlobalSearch : ContentView
     }
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((GlobalSearch)bindable).LoadProductsAsync();
+        _ = ((GlobalSearch)bindable).LoadFiltersAsync();
 
     private static void OnDataSourceChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var control = (GlobalSearch)bindable;
         if (control.IsLoaded)
-            _ = control.LoadProductsAsync();
+            _ = control.LoadFiltersAsync();
     }
 
     private static void OnSearchTextChanged(BindableObject bindable, object oldValue, object newValue)
@@ -94,26 +93,33 @@ public partial class GlobalSearch : ContentView
             _ = control.SearchAsync();
     }
 
-    private async Task LoadProductsAsync()
+    private async Task LoadFiltersAsync()
     {
         if (string.IsNullOrWhiteSpace(ApiBaseUrl) || IsLoading)
             return;
         IsLoading = true;
         try
         {
-            var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&include=category,brand,stock,activeIngredients&limit=100");
-            using var response = await UtilityApi.SendAsync(
-                HttpMethod.Get, uri, (object?)null, useLocalData: !UseOnlineData);
-            _allProducts = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
-                ?? throw new JsonException("Product search returned an invalid response.");
+            var categoriesUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=category&limit=200");
+            var brandsUri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=brand&limit=200");
+            var categoriesTask = UtilityApi.SendAsync(
+                HttpMethod.Get, categoriesUri, (object?)null, useLocalData: !UseOnlineData);
+            var brandsTask = UtilityApi.SendAsync(
+                HttpMethod.Get, brandsUri, (object?)null, useLocalData: !UseOnlineData);
+            using var categoriesResponse = await categoriesTask;
+            using var brandsResponse = await brandsTask;
+            var categories = await categoriesResponse.Content.ReadFromJsonAsync<List<DiscoveryCategory>>(JsonOptions)
+                ?? throw new JsonException("Category search filter returned an invalid response.");
+            var brands = await brandsResponse.Content.ReadFromJsonAsync<List<DiscoveryBrand>>(JsonOptions)
+                ?? throw new JsonException("Brand search filter returned an invalid response.");
             Categories.Clear();
             Categories.Add("All");
-            foreach (var category in _allProducts.Select(item => item.Category?.Name).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name))
-                Categories.Add(category!);
+            foreach (var category in categories.Select(item => item.Name).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name))
+                Categories.Add(category);
             Brands.Clear();
             Brands.Add("All");
-            foreach (var brand in _allProducts.Select(item => item.Brand?.Name).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name))
-                Brands.Add(brand!);
+            foreach (var brand in brands.Select(item => item.Name).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name))
+                Brands.Add(brand);
             if (!string.IsNullOrWhiteSpace(SearchText))
                 await SearchAsync();
         }
@@ -153,12 +159,17 @@ public partial class GlobalSearch : ContentView
             Results.Clear();
             return;
         }
+        if (query.Length == 0)
+        {
+            Results.Clear();
+            return;
+        }
 
         IsLoading = true;
         HasStatus = false;
         try
         {
-            var path = "api/dbhandler?model=product&include=category,brand,stock,activeIngredients&limit=100";
+            var path = "api/dbhandler?model=product&card=true&include=category,brand,stock&limit=8";
             if (query.Length >= 3)
                 path += $"&query={Uri.EscapeDataString(query)}";
             if (SelectedCategory != "All")

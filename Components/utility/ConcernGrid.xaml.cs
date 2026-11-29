@@ -9,7 +9,6 @@ public partial class ConcernGrid : ContentView
 
     public ConcernGrid()
     {
-        InitializeComponent();
         Concerns =
         [
             new() { Name = "Pain Relief", Category = "Pain Relief", IconText = "+" },
@@ -21,6 +20,7 @@ public partial class ConcernGrid : ContentView
             new() { Name = "Her Health", Category = "Her Health", IconText = "◎" },
             new() { Name = "Mental Wellness", Category = "Stress & Sleep", IconText = "〰" }
         ];
+        InitializeComponent();
         SelectCommand = new Command<CommerceConcern>(SelectConcern);
     }
 

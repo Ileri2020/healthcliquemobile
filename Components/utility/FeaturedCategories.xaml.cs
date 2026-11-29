@@ -28,9 +28,9 @@ public partial class FeaturedCategories : ContentView
 
     public FeaturedCategories()
     {
-        InitializeComponent();
         Categories = [];
         VisibleCategories = [];
+        InitializeComponent();
         RefreshCommand = new Command(async () => await LoadAsync());
         NewCommand = new Command(BeginCreate, () => IsAdmin && !IsLoading);
         EditCommand = new Command<DiscoveryCategory>(BeginEdit, category => IsAdmin && category is not null && !IsLoading);

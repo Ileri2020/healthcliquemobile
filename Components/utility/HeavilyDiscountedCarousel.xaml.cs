@@ -8,8 +8,9 @@ namespace EEE.Components.Utility;
 
 public partial class HeavilyDiscountedCarousel : ContentView
 {
+    private const int ProductOptionPageSize = 8;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private List<DiscoveryProduct> _products = [];
+    private CancellationTokenSource? _productOptionsSearch;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, propertyChanged: OnSourceChanged);
     public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, propertyChanged: OnSourceChanged);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(HeavilyDiscountedCarousel), "visitor", propertyChanged: OnSourceChanged);
@@ -30,34 +31,49 @@ public partial class HeavilyDiscountedCarousel : ContentView
 
     public HeavilyDiscountedCarousel()
     {
-        InitializeComponent();
         Items = [];
         RowOne = [];
         RowTwo = [];
         ProductOptions = [];
         MySubmissions = [];
+        InitializeComponent();
         RefreshCommand = new Command(async () => await LoadAsync());
         NavigateCommand = new Command<string>(path =>
         {
             if (!string.IsNullOrWhiteSpace(path))
                 NavigationRequested?.Invoke(this, path);
         });
-        OpenManageCommand = new Command(() => IsManageOpen = true);
-        CloseManageCommand = new Command(() => IsManageOpen = false);
+        OpenManageCommand = new Command(async () =>
+        {
+            IsManageOpen = true;
+            CurrentProductPage = 1;
+            await LoadProductOptionsAsync();
+        });
+        CloseManageCommand = new Command(() =>
+        {
+            IsManageOpen = false;
+            _productOptionsSearch?.Cancel();
+        });
         AddProductCommand = new Command<DiscoveryProduct>(async product =>
         {
             if (product is not null)
                 await AddProductAsync(product);
         });
-        PreviousProductsCommand = new Command(() =>
+        PreviousProductsCommand = new Command(async () =>
         {
-            CurrentProductPage = Math.Max(1, CurrentProductPage - 1);
-            RefreshProductOptions();
+            if (CanGoPrevious)
+            {
+                CurrentProductPage--;
+                await LoadProductOptionsAsync();
+            }
         }, () => CanGoPrevious);
-        NextProductsCommand = new Command(() =>
+        NextProductsCommand = new Command(async () =>
         {
-            CurrentProductPage++;
-            RefreshProductOptions();
+            if (CanGoNext)
+            {
+                CurrentProductPage++;
+                await LoadProductOptionsAsync();
+            }
         }, () => CanGoNext);
         ApproveCommand = new Command<HeavilyDiscountedProduct>(async item =>
         {
@@ -120,7 +136,7 @@ public partial class HeavilyDiscountedCarousel : ContentView
     {
         var control = (HeavilyDiscountedCarousel)bindable;
         control.CurrentProductPage = 1;
-        control.RefreshProductOptions();
+        _ = control.DebouncedProductOptionsSearchAsync();
     }
 
     private async Task LoadAsync()
@@ -133,16 +149,11 @@ public partial class HeavilyDiscountedCarousel : ContentView
         HasStatus = false;
         try
         {
-            var itemsTask = FetchAsync<List<HeavilyDiscountedProduct>>("api/heavily-discounted");
-            var productsTask = FetchAsync<List<DiscoveryProduct>>("api/dbhandler?model=product&minimal=true");
-            await Task.WhenAll(itemsTask, productsTask);
-            var items = await itemsTask;
-            _products = await productsTask;
+            var items = await FetchAsync<List<HeavilyDiscountedProduct>>("api/heavily-discounted");
             Items.Clear();
             foreach (var item in items)
                 Items.Add(item);
             RefreshRows();
-            RefreshProductOptions();
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
@@ -152,18 +163,20 @@ public partial class HeavilyDiscountedCarousel : ContentView
         {
             IsLoading = false;
             RefreshRows();
-            RefreshProductOptions();
+            if (IsManageOpen)
+                await LoadProductOptionsAsync();
         }
     }
 
-    private async Task<T> FetchAsync<T>(string path)
+    private async Task<T> FetchAsync<T>(string path, CancellationToken cancellationToken = default)
     {
         using var response = await UtilityApi.SendAsync(
             HttpMethod.Get,
             UtilityApi.CreateUri(ApiBaseUrl, path),
             (object?)null,
+            cancellationToken,
             useLocalData: false);
-        return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
+        return await response.Content.ReadFromJsonAsync<T>(JsonOptions, cancellationToken)
             ?? throw new JsonException($"API returned an invalid response for {path}.");
     }
 
@@ -195,21 +208,57 @@ public partial class HeavilyDiscountedCarousel : ContentView
         ShouldShow = IsLoading || cards.Count > 0 || IsProfessional;
     }
 
-    private void RefreshProductOptions()
+    private async Task DebouncedProductOptionsSearchAsync()
     {
-        var matches = _products
-            .Where(product => product.Name.Contains(ProductSearch.Trim(), StringComparison.OrdinalIgnoreCase))
-            .ToList();
-        var pageCount = Math.Max(1, (int)Math.Ceiling(matches.Count / 8d));
-        CurrentProductPage = Math.Clamp(CurrentProductPage, 1, pageCount);
-        ProductPageText = $"{CurrentProductPage} / {pageCount}";
-        CanGoPrevious = CurrentProductPage > 1;
-        CanGoNext = CurrentProductPage < pageCount;
-        ProductOptions.Clear();
-        foreach (var product in matches.Skip((CurrentProductPage - 1) * 8).Take(8))
-            ProductOptions.Add(new HeavilyDiscountedProductOption(product, Items.Any(item => item.ProductId == product.Id)));
-        (PreviousProductsCommand as Command)?.ChangeCanExecute();
-        (NextProductsCommand as Command)?.ChangeCanExecute();
+        _productOptionsSearch?.Cancel();
+        _productOptionsSearch?.Dispose();
+        _productOptionsSearch = new CancellationTokenSource();
+        var cancellationToken = _productOptionsSearch.Token;
+        try
+        {
+            await Task.Delay(300, cancellationToken);
+            await LoadProductOptionsAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private async Task LoadProductOptionsAsync(CancellationToken cancellationToken = default)
+    {
+        if (!IsManageOpen || !IsProfessional || string.IsNullOrWhiteSpace(ApiBaseUrl))
+            return;
+
+        var path = $"api/dbhandler?model=product&picker=true&pagination=true&limit={ProductOptionPageSize}&offset={(CurrentProductPage - 1) * ProductOptionPageSize}";
+        if (!string.IsNullOrWhiteSpace(ProductSearch))
+            path += $"&query={Uri.EscapeDataString(ProductSearch.Trim())}";
+        try
+        {
+            var page = await FetchAsync<ProductOptionPage>(path, cancellationToken);
+            var pageCount = Math.Max(1, (int)Math.Ceiling(page.Total / (double)ProductOptionPageSize));
+            if (CurrentProductPage > pageCount)
+            {
+                CurrentProductPage = pageCount;
+                await LoadProductOptionsAsync(cancellationToken);
+                return;
+            }
+
+            ProductPageText = $"{CurrentProductPage} / {pageCount}";
+            CanGoPrevious = CurrentProductPage > 1;
+            CanGoNext = CurrentProductPage < pageCount;
+            ProductOptions.Clear();
+            foreach (var product in page.Data)
+                ProductOptions.Add(new HeavilyDiscountedProductOption(product, Items.Any(item => item.ProductId == product.Id)));
+            (PreviousProductsCommand as Command)?.ChangeCanExecute();
+            (NextProductsCommand as Command)?.ChangeCanExecute();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+        {
+            SetError(exception);
+        }
     }
 
     private async Task AddProductAsync(DiscoveryProduct product)
@@ -296,5 +345,11 @@ public partial class HeavilyDiscountedCarousel : ContentView
         StatusMessage = exception.Message;
         HasStatus = true;
         RequestFailed?.Invoke(this, exception);
+    }
+
+    private sealed class ProductOptionPage
+    {
+        public List<DiscoveryProduct> Data { get; set; } = [];
+        public int Total { get; set; }
     }
 }

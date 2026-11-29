@@ -16,8 +16,8 @@ public partial class FeaturedIngredients : ContentView
 
     public FeaturedIngredients()
     {
-        InitializeComponent();
         Ingredients = [];
+        InitializeComponent();
         RefreshCommand = new Command(async () => await LoadAsync());
         SelectCommand = new Command<DiscoveryIngredientGroup>(ingredient =>
         {
@@ -48,7 +48,7 @@ public partial class FeaturedIngredients : ContentView
         HasStatus = false;
         try
         {
-            var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&include=activeIngredients&minimal=true&limit=500");
+            var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&card=true&include=activeIngredients&minimal=true&limit=200");
             using var response = await UtilityApi.SendAsync(
                 HttpMethod.Get, uri, (object?)null, useLocalData: false);
             var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)

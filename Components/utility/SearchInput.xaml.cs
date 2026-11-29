@@ -59,7 +59,7 @@ public partial class SearchInput : ContentView
         (SearchCommand as Command)?.ChangeCanExecute();
         try
         {
-            var path = $"api/dbhandler?model=product&minimal=true&limit=20&query={Uri.EscapeDataString(SearchText.Trim())}";
+            var path = $"api/dbhandler?model=product&card=true&include=category,brand,stock&minimal=true&limit=20&query={Uri.EscapeDataString(SearchText.Trim())}";
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null);
             var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
                 ?? throw new JsonException("The product search endpoint returned an empty response.");

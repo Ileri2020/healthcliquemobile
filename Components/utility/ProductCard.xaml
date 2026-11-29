@@ -5,33 +5,35 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.ProductCard"
              x:Name="Root">
-    <Grid HeightRequest="430">
-        <ui:Card>
+    <Grid>
+        <ui:Card CardPadding="8">
             <ui:Card.BodyContent>
                 <VerticalStackLayout Spacing="8">
-                    <Grid HeightRequest="190">
+                    <Grid HeightRequest="{Binding ImageHeightRequest, Source={x:Reference Root}}">
                         <Image Source="{Binding ProductImageUrl, Source={x:Reference Root}}" Aspect="AspectFill" />
-                        <ui:Button Text="{Binding WishlistButtonText, Source={x:Reference Root}}" Variant="Outline"
+                        <ui:Button Text="View" Variant="Outline"
                                    HorizontalOptions="End" VerticalOptions="Start" Margin="6"
+                                   Command="{Binding DetailsCommand, Source={x:Reference Root}}" />
+                        <ui:Button Text="{Binding WishlistButtonText, Source={x:Reference Root}}" Variant="Outline"
+                                   HorizontalOptions="End" VerticalOptions="End" Margin="6"
                                    Command="{Binding WishlistCommand, Source={x:Reference Root}}" />
                         <Label Text="{Binding CategoryName, Source={x:Reference Root}}" Padding="7,3"
                                HorizontalOptions="Start" VerticalOptions="End" Margin="8"
                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                     </Grid>
-                    <Label Text="{Binding Product.Name, Source={x:Reference Root}}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation"
+                    <Label Text="{Binding Product.Name, Source={x:Reference Root}}" FontSize="16" FontAttributes="Bold"
+                           MaxLines="2" HeightRequest="44" LineBreakMode="TailTruncation"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                     <Label Text="{Binding PriceText, Source={x:Reference Root}}" FontAttributes="Bold"
                            TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                     <Label Text="{Binding RatingText, Source={x:Reference Root}}" FontSize="12"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
-                    <HorizontalStackLayout Spacing="8">
-                        <ui:Button Text="Add to cart" Command="{Binding AddToCartCommand, Source={x:Reference Root}}" />
-                        <ui:Button Text="Details" Variant="Outline" Command="{Binding DetailsCommand, Source={x:Reference Root}}" />
-                        <ui:Button Text="Delete" Variant="Destructive"
-                                   IsVisible="{Binding IsAdmin, Source={x:Reference Root}}"
-                                   Command="{Binding DeleteCommand, Source={x:Reference Root}}" />
-                    </HorizontalStackLayout>
+                    <ui:Button Text="Add to cart" HorizontalOptions="Fill"
+                               Command="{Binding AddToCartCommand, Source={x:Reference Root}}" />
+                    <ui:Button Text="Delete" Variant="Destructive"
+                               IsVisible="{Binding IsAdmin, Source={x:Reference Root}}"
+                               Command="{Binding DeleteCommand, Source={x:Reference Root}}" />
                     <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
                 </VerticalStackLayout>

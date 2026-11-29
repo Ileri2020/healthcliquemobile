@@ -36,6 +36,7 @@
             <BindableLayout.ItemTemplate>
                 <DataTemplate>
                     <utility:ProductCard WidthRequest="{Binding Source={x:Reference Root}, Path=CardWidth}"
+                                         ImageHeightRequest="{Binding Source={x:Reference Root}, Path=CardImageHeight}"
                                          Product="{Binding Product}"
                                          ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                          UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"

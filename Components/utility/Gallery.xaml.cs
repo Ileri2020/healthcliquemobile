@@ -47,7 +47,7 @@ public partial class Gallery : ContentView
         HasStatus = false;
         try
         {
-            var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&include=category,stock&minimal=true&limit=50&requireImages=true");
+            var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&card=true&include=category,stock&minimal=true&limit=50&requireImages=true");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
             var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
                 ?? throw new JsonException("Product catalogue API returned an invalid response.");
