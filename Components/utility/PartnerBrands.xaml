@@ -24,11 +24,16 @@
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <ScrollView Orientation="Horizontal" HeightRequest="300" HorizontalScrollBarVisibility="Never">
-            <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Brands, Source={x:Reference Root}}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate>
-                        <ui:Card WidthRequest="200" Title="{Binding Name}">
+        <ui:AutoPlayCarousel ItemsSource="{Binding Brands, Source={x:Reference Root}}"
+                             HeightRequest="300"
+                             AutoPlayIntervalSeconds="3"
+                             HorizontalScrollBarVisibility="Never">
+            <ui:AutoPlayCarousel.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+            </ui:AutoPlayCarousel.ItemsLayout>
+            <ui:AutoPlayCarousel.ItemTemplate>
+                <DataTemplate>
+                        <ui:Card WidthRequest="200" MaximumWidthRequest="220" MaximumHeightRequest="280" Title="{Binding Name}">
                             <ui:Card.BodyContent>
                                 <VerticalStackLayout Spacing="8">
                                     <ui:Button Text="View products" Variant="Ghost"
@@ -45,10 +50,9 @@
                                 </VerticalStackLayout>
                             </ui:Card.BodyContent>
                         </ui:Card>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </HorizontalStackLayout>
-        </ScrollView>
+                </DataTemplate>
+            </ui:AutoPlayCarousel.ItemTemplate>
+        </ui:AutoPlayCarousel>
         <Label Text="No pharmaceutical companies added yet." IsVisible="{Binding IsEmpty, Source={x:Reference Root}}"
                HorizontalTextAlignment="Center" Padding="12"
                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />

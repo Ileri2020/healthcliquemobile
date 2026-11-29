@@ -18,11 +18,15 @@
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <ScrollView Orientation="Horizontal" HeightRequest="390" HorizontalScrollBarVisibility="Never">
-            <HorizontalStackLayout Spacing="10"
-                                   BindableLayout.ItemsSource="{Binding Products, Source={x:Reference Root}}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate>
+        <ui:AutoPlayCarousel ItemsSource="{Binding Products, Source={x:Reference Root}}"
+                             HeightRequest="390"
+                             AutoPlayIntervalSeconds="3.5"
+                             HorizontalScrollBarVisibility="Never">
+            <ui:AutoPlayCarousel.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+            </ui:AutoPlayCarousel.ItemsLayout>
+            <ui:AutoPlayCarousel.ItemTemplate>
+                <DataTemplate>
                     <Border WidthRequest="210" HeightRequest="360" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 14"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
@@ -45,9 +49,8 @@
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </HorizontalStackLayout>
-        </ScrollView>
+                </DataTemplate>
+            </ui:AutoPlayCarousel.ItemTemplate>
+        </ui:AutoPlayCarousel>
     </VerticalStackLayout>
 </ContentView>

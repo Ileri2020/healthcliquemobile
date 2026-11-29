@@ -4,12 +4,24 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.SpecialOrderForm"
              x:Name="Root">
-    <VerticalStackLayout Spacing="12">
-        <ui:Button Text="{Binding TriggerText, Source={x:Reference Root}}"
-                   IsVisible="{Binding ShowTrigger, Source={x:Reference Root}}"
-                   Variant="Outline"
-                   Command="{Binding OpenCommand, Source={x:Reference Root}}" />
-        <ui:Dialog IsOpen="{Binding IsOpen, Source={x:Reference Root}, Mode=TwoWay}" Title="Special Order Request">
+    <Grid>
+        <Grid.Triggers>
+            <DataTrigger TargetType="Grid" Binding="{Binding IsOpen, Source={x:Reference Root}}" Value="False">
+                <Setter Property="InputTransparent" Value="True" />
+            </DataTrigger>
+            <DataTrigger TargetType="Grid" Binding="{Binding IsOpen, Source={x:Reference Root}}" Value="True">
+                <Setter Property="InputTransparent" Value="False" />
+            </DataTrigger>
+        </Grid.Triggers>
+        <VerticalStackLayout Spacing="12">
+            <ui:Button Text="{Binding TriggerText, Source={x:Reference Root}}"
+                       IsVisible="{Binding ShowTrigger, Source={x:Reference Root}}"
+                       Variant="Outline"
+                       Command="{Binding OpenCommand, Source={x:Reference Root}}" />
+            <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
+                   TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
+        </VerticalStackLayout>
+        <ui:Dialog ZIndex="100" IsOpen="{Binding IsOpen, Source={x:Reference Root}, Mode=TwoWay}" Title="Special Order Request">
             <ui:Dialog.BodyContent>
                 <ScrollView>
                     <VerticalStackLayout Spacing="12">
@@ -46,7 +58,5 @@
                 </HorizontalStackLayout>
             </ui:Dialog.FooterContent>
         </ui:Dialog>
-        <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
-               TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-    </VerticalStackLayout>
+    </Grid>
 </ContentView>

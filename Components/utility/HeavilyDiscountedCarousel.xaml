@@ -31,15 +31,17 @@
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <CollectionView ItemsSource="{Binding RowOne, Source={x:Reference Root}}"
-                        IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
-                        HeightRequest="340">
-            <CollectionView.ItemsLayout>
+        <ui:AutoPlayCarousel ItemsSource="{Binding RowOne, Source={x:Reference Root}}"
+                             IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
+                             HeightRequest="340"
+                             AutoPlayIntervalSeconds="3.5"
+                             HorizontalScrollBarVisibility="Never">
+            <ui:AutoPlayCarousel.ItemsLayout>
                 <LinearItemsLayout Orientation="Horizontal" ItemSpacing="16" />
-            </CollectionView.ItemsLayout>
-            <CollectionView.ItemTemplate>
+            </ui:AutoPlayCarousel.ItemsLayout>
+            <ui:AutoPlayCarousel.ItemTemplate>
                 <DataTemplate>
-                    <Grid WidthRequest="260">
+                    <Grid WidthRequest="260" MaximumWidthRequest="280" MaximumHeightRequest="340">
                         <ui:Card Title="{Binding Name}" Subtitle="{Binding PriceText}">
                             <ui:Card.BodyContent>
                                 <VerticalStackLayout Spacing="6">
@@ -69,17 +71,20 @@
                         </ui:Card>
                     </Grid>
                 </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-        <CollectionView ItemsSource="{Binding RowTwo, Source={x:Reference Root}}"
-                        IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
-                        HeightRequest="340">
-            <CollectionView.ItemsLayout>
+            </ui:AutoPlayCarousel.ItemTemplate>
+        </ui:AutoPlayCarousel>
+        <ui:AutoPlayCarousel ItemsSource="{Binding RowTwo, Source={x:Reference Root}}"
+                             IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
+                             HeightRequest="340"
+                             AutoPlayIntervalSeconds="3.5"
+                             AutoPlayReverse="True"
+                             HorizontalScrollBarVisibility="Never">
+            <ui:AutoPlayCarousel.ItemsLayout>
                 <LinearItemsLayout Orientation="Horizontal" ItemSpacing="16" />
-            </CollectionView.ItemsLayout>
-            <CollectionView.ItemTemplate>
+            </ui:AutoPlayCarousel.ItemsLayout>
+            <ui:AutoPlayCarousel.ItemTemplate>
                 <DataTemplate>
-                    <Grid WidthRequest="260">
+                    <Grid WidthRequest="260" MaximumWidthRequest="280" MaximumHeightRequest="340">
                         <ui:Card Title="{Binding Name}" Subtitle="{Binding PriceText}">
                             <ui:Card.BodyContent>
                                 <VerticalStackLayout Spacing="6">
@@ -108,8 +113,8 @@
                         </ui:Card>
                     </Grid>
                 </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+            </ui:AutoPlayCarousel.ItemTemplate>
+        </ui:AutoPlayCarousel>
         <Label Text="No products in flash deal currently. Professionals can add products above."
                IsVisible="{Binding ShowEmptyMessage, Source={x:Reference Root}}"
                HorizontalTextAlignment="Center" FontAttributes="Italic"

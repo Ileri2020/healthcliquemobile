@@ -23,20 +23,23 @@
         <VerticalStackLayout Spacing="8" IsVisible="{Binding HasFeatured, Source={x:Reference Root}}">
             <Label Text="Top picks" FontSize="21" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-            <ScrollView Orientation="Horizontal" HeightRequest="460" HorizontalScrollBarVisibility="Never">
-                <HorizontalStackLayout Spacing="12"
-                                       BindableLayout.ItemsSource="{Binding FeaturedProductItems, Source={x:Reference Root}}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
+            <ui:AutoPlayCarousel ItemsSource="{Binding FeaturedProductItems, Source={x:Reference Root}}"
+                                 HeightRequest="460"
+                                 AutoPlayIntervalSeconds="3.2"
+                                 HorizontalScrollBarVisibility="Never">
+                <ui:AutoPlayCarousel.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                </ui:AutoPlayCarousel.ItemsLayout>
+                <ui:AutoPlayCarousel.ItemTemplate>
+                    <DataTemplate>
                         <utility:ProductCard WidthRequest="210"
                                              Product="{Binding Product}"
                                              ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                              UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"
                                              IsAdmin="{Binding Source={x:Reference Root}, Path=IsAdmin}" />
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </HorizontalStackLayout>
-            </ScrollView>
+                    </DataTemplate>
+                </ui:AutoPlayCarousel.ItemTemplate>
+            </ui:AutoPlayCarousel>
         </VerticalStackLayout>
         <VerticalStackLayout Spacing="10">
             <Label Text="Top Brands" FontSize="21" FontAttributes="Bold"
@@ -48,20 +51,23 @@
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                            <ScrollView Orientation="Horizontal" HeightRequest="460" HorizontalScrollBarVisibility="Never">
-                                <HorizontalStackLayout Spacing="10"
-                                                       BindableLayout.ItemsSource="{Binding Products}">
-                                    <BindableLayout.ItemTemplate>
-                                        <DataTemplate>
+                            <ui:AutoPlayCarousel ItemsSource="{Binding Products}"
+                                                 HeightRequest="460"
+                                                 AutoPlayIntervalSeconds="3.2"
+                                                 HorizontalScrollBarVisibility="Never">
+                                <ui:AutoPlayCarousel.ItemsLayout>
+                                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                                </ui:AutoPlayCarousel.ItemsLayout>
+                                <ui:AutoPlayCarousel.ItemTemplate>
+                                    <DataTemplate>
                                         <utility:ProductCard WidthRequest="200"
                                                              Product="{Binding Product}"
                                                              ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                                              UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"
                                                              IsAdmin="{Binding Source={x:Reference Root}, Path=IsAdmin}" />
-                                        </DataTemplate>
-                                    </BindableLayout.ItemTemplate>
-                                </HorizontalStackLayout>
-                            </ScrollView>
+                                    </DataTemplate>
+                                </ui:AutoPlayCarousel.ItemTemplate>
+                            </ui:AutoPlayCarousel>
                         </VerticalStackLayout>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
@@ -70,20 +76,23 @@
         <VerticalStackLayout Spacing="8" IsVisible="{Binding HasOralCare, Source={x:Reference Root}}">
             <Label Text="Dental &amp; Oral Care" FontSize="21" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-            <ScrollView Orientation="Horizontal" HeightRequest="460" HorizontalScrollBarVisibility="Never">
-                <HorizontalStackLayout Spacing="12"
-                                       BindableLayout.ItemsSource="{Binding OralCareProducts, Source={x:Reference Root}}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate>
+            <ui:AutoPlayCarousel ItemsSource="{Binding OralCareProducts, Source={x:Reference Root}}"
+                                 HeightRequest="460"
+                                 AutoPlayIntervalSeconds="3.2"
+                                 HorizontalScrollBarVisibility="Never">
+                <ui:AutoPlayCarousel.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                </ui:AutoPlayCarousel.ItemsLayout>
+                <ui:AutoPlayCarousel.ItemTemplate>
+                    <DataTemplate>
                         <utility:ProductCard WidthRequest="210"
                                              Product="{Binding Product}"
                                              ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                              UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"
                                              IsAdmin="{Binding Source={x:Reference Root}, Path=IsAdmin}" />
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </HorizontalStackLayout>
-            </ScrollView>
+                    </DataTemplate>
+                </ui:AutoPlayCarousel.ItemTemplate>
+            </ui:AutoPlayCarousel>
         </VerticalStackLayout>
     </VerticalStackLayout>
 </ContentView>

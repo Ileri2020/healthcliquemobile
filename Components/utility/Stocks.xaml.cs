@@ -10,10 +10,12 @@ public partial class Stocks : ContentView
 {
     private const int PageSize = 30;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private bool _reloadRequested;
+    private string? _inFlightRequest;
+    private string? _queuedRequest;
+    private string? _lastSuccessfulRequest;
 
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(Stocks), string.Empty, propertyChanged: OnApiChanged);
-    public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(Stocks), "customer", propertyChanged: OnApiChanged);
+    public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(Stocks), "customer");
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(Stocks), false, propertyChanged: OnApiChanged);
     public static readonly BindableProperty CategoryFilterProperty = BindableProperty.Create(nameof(CategoryFilter), typeof(string), typeof(Stocks), string.Empty);
     public static readonly BindableProperty ConcernFilterProperty = BindableProperty.Create(nameof(ConcernFilter), typeof(string), typeof(Stocks), string.Empty);
@@ -28,12 +30,16 @@ public partial class Stocks : ContentView
     public static readonly BindableProperty TotalProductsProperty = BindableProperty.Create(nameof(TotalProducts), typeof(int), typeof(Stocks), 0);
     public static readonly BindableProperty CardWidthProperty = BindableProperty.Create(nameof(CardWidth), typeof(double), typeof(Stocks), 320d);
     public static readonly BindableProperty CardImageHeightProperty = BindableProperty.Create(nameof(CardImageHeight), typeof(double), typeof(Stocks), 190d);
+    public static readonly BindableProperty ColumnCountProperty = BindableProperty.Create(nameof(ColumnCount), typeof(int), typeof(Stocks), 1);
+    public static readonly BindableProperty HeaderContentProperty = BindableProperty.Create(nameof(HeaderContent), typeof(View), typeof(Stocks));
+    public static readonly BindableProperty HasLoadedProperty = BindableProperty.Create(nameof(HasLoaded), typeof(bool), typeof(Stocks), false);
+    public static readonly BindableProperty IsFilterDialogOpenProperty = BindableProperty.Create(nameof(IsFilterDialogOpen), typeof(bool), typeof(Stocks), false);
 
     public Stocks()
     {
         Products = [];
         InitializeComponent();
-        RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
+        RefreshCommand = new Command(async () => await LoadAsync(force: true), () => !IsLoading);
         ApplyFiltersCommand = new Command(async () => await ApplyFiltersAsync(), () => !IsLoading);
         PreviousCommand = new Command(async () =>
         {
@@ -62,6 +68,12 @@ public partial class Stocks : ContentView
                 ProductSelected?.Invoke(this, item.Product);
         });
         AddProductCommand = new Command(() => AddProductRequested?.Invoke(this, EventArgs.Empty), () => IsAdmin);
+        OpenFiltersCommand = new Command(() => IsFilterDialogOpen = true);
+        ClearFiltersCommand = new Command(async () =>
+        {
+            ClearFilters();
+            await ApplyFiltersAsync();
+        });
         Loaded += async (_, _) => await LoadAsync();
     }
 
@@ -81,6 +93,10 @@ public partial class Stocks : ContentView
     public int TotalProducts { get => (int)GetValue(TotalProductsProperty); private set => SetValue(TotalProductsProperty, value); }
     public double CardWidth { get => (double)GetValue(CardWidthProperty); private set => SetValue(CardWidthProperty, value); }
     public double CardImageHeight { get => (double)GetValue(CardImageHeightProperty); private set => SetValue(CardImageHeightProperty, value); }
+    public int ColumnCount { get => (int)GetValue(ColumnCountProperty); private set => SetValue(ColumnCountProperty, value); }
+    public View? HeaderContent { get => (View?)GetValue(HeaderContentProperty); set => SetValue(HeaderContentProperty, value); }
+    public bool HasLoaded { get => (bool)GetValue(HasLoadedProperty); private set => SetValue(HasLoadedProperty, value); }
+    public bool IsFilterDialogOpen { get => (bool)GetValue(IsFilterDialogOpenProperty); set => SetValue(IsFilterDialogOpenProperty, value); }
     public bool CanGoPrevious => CurrentPage > 1;
     public bool CanGoNext => CurrentPage < TotalPages;
     public int TotalPages => Math.Max(1, (int)Math.Ceiling((double)TotalProducts / PageSize));
@@ -93,6 +109,8 @@ public partial class Stocks : ContentView
     public ICommand AddToCartCommand { get; }
     public ICommand SelectProductCommand { get; }
     public ICommand AddProductCommand { get; }
+    public ICommand OpenFiltersCommand { get; }
+    public ICommand ClearFiltersCommand { get; }
     public event Action<object?, DiscoveryProduct>? AddToCartRequested;
     public event Action<object?, DiscoveryProduct>? ProductSelected;
     public event EventHandler? AddProductRequested;
@@ -108,6 +126,8 @@ public partial class Stocks : ContentView
         var availableWidth = Math.Max(1, width - 28);
         var cardWidth = Math.Max(1, (availableWidth - (columns - 1) * 12) / columns);
         var imageHeight = Math.Min(270, Math.Max(180, cardWidth - 24));
+        if (ColumnCount != columns)
+            ColumnCount = columns;
         if (Math.Abs(CardWidth - cardWidth) > 1)
             CardWidth = cardWidth;
         if (Math.Abs(CardImageHeight - imageHeight) > 1)
@@ -117,27 +137,42 @@ public partial class Stocks : ContentView
     public async Task ApplyFiltersAsync()
     {
         CurrentPage = 1;
-        await LoadAsync();
+        IsFilterDialogOpen = false;
+        await LoadAsync(force: true);
     }
 
-    private static void OnApiChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((Stocks)bindable).OnContextChanged();
+    private static void OnApiChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var control = (Stocks)bindable;
+        if (ReferenceEquals(oldValue, newValue) || Equals(oldValue, newValue))
+            return;
+        _ = control.LoadAsync();
+    }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool force = false)
     {
         if (string.IsNullOrWhiteSpace(ApiBaseUrl))
             return;
+        var requestUri = UtilityApi.CreateUri(ApiBaseUrl, BuildProductPath());
+        var requestKey = requestUri.AbsoluteUri;
         if (IsLoading)
         {
-            _reloadRequested = true;
+            if (!string.Equals(requestKey, _inFlightRequest, StringComparison.Ordinal))
+                _queuedRequest = requestKey;
             return;
         }
+        if (!force && string.Equals(requestKey, _lastSuccessfulRequest, StringComparison.Ordinal))
+            return;
+
         IsLoading = true;
+        _inFlightRequest = requestKey;
         HasStatus = false;
         UpdateCommands();
         try
         {
-            await LoadPageAsync();
+            await LoadPageAsync(requestUri);
+            _lastSuccessfulRequest = requestKey;
+            HasLoaded = true;
             OnPropertyChanged(nameof(PageText));
             OnPropertyChanged(nameof(CanGoPrevious));
             OnPropertyChanged(nameof(CanGoNext));
@@ -149,25 +184,19 @@ public partial class Stocks : ContentView
         finally
         {
             IsLoading = false;
+            _inFlightRequest = null;
             UpdateCommands();
-            if (_reloadRequested)
+            if (_queuedRequest is not null)
             {
-                _reloadRequested = false;
+                _queuedRequest = null;
                 await LoadAsync();
             }
         }
     }
 
-    private void OnContextChanged()
+    private async Task LoadPageAsync(Uri requestUri)
     {
-        UpdateCommands();
-        _ = LoadAsync();
-    }
-
-    private async Task LoadPageAsync()
-    {
-        var path = BuildProductPath();
-        var result = await FetchAsync<StockPageResponse>(path);
+        var result = await FetchAsync<StockPageResponse>(requestUri);
         TotalProducts = result.Total;
         SetProducts(result.Data);
     }
@@ -203,12 +232,12 @@ public partial class Stocks : ContentView
         return "api/dbhandler?" + string.Join("&", parameters);
     }
 
-    private async Task<T> FetchAsync<T>(string path)
+    private async Task<T> FetchAsync<T>(Uri requestUri)
     {
         using var response = await UtilityApi.SendAsync(
-            HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null, useLocalData: false);
+            HttpMethod.Get, requestUri, (object?)null, useLocalData: false);
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
-            ?? throw new JsonException($"The product endpoint returned an empty response for '{path}'.");
+            ?? throw new JsonException($"The product endpoint returned an empty response for '{requestUri}'.");
     }
 
     private void SetProducts(IEnumerable<DiscoveryProduct> products)
@@ -225,6 +254,15 @@ public partial class Stocks : ContentView
         (PreviousCommand as Command)?.ChangeCanExecute();
         (NextCommand as Command)?.ChangeCanExecute();
         (AddProductCommand as Command)?.ChangeCanExecute();
+    }
+
+    private void ClearFilters()
+    {
+        CategoryFilter = string.Empty;
+        ConcernFilter = string.Empty;
+        BrandFilter = string.Empty;
+        IsFeatured = false;
+        IsDiscounted = false;
     }
 
     private void SetError(Exception exception)

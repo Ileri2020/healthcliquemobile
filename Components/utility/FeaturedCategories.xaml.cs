@@ -82,7 +82,8 @@ public partial class FeaturedCategories : ContentView
             return;
 
         var availableWidth = Math.Max(0, width - 28);
-        var cardWidth = Math.Max(100, (availableWidth - 20) / 2);
+        var columns = width >= 1024 ? 4 : width >= 680 ? 3 : 2;
+        var cardWidth = Math.Min(320, Math.Max(100, (availableWidth - (columns - 1) * 10) / columns));
         if (Math.Abs(CategoryCardWidth - cardWidth) > 1)
             CategoryCardWidth = cardWidth;
     }

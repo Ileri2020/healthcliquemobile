@@ -4,7 +4,10 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.ProductCard"
-             x:Name="Root">
+             x:Name="Root"
+             MaximumWidthRequest="360"
+             MaximumHeightRequest="560"
+             HorizontalOptions="Center">
     <Grid>
         <ui:Card CardPadding="8">
             <ui:Card.BodyContent>

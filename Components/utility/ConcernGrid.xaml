@@ -11,11 +11,13 @@
                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
         <FlexLayout Direction="Row"
                     Wrap="Wrap"
-                    JustifyContent="SpaceBetween"
+                    JustifyContent="Center"
                     BindableLayout.ItemsSource="{Binding Concerns, Source={x:Reference Root}}">
             <BindableLayout.ItemTemplate>
                 <DataTemplate>
                     <Border WidthRequest="{Binding Source={x:Reference Root}, Path=CardWidth}"
+                            MaximumWidthRequest="300"
+                            MaximumHeightRequest="180"
                             Margin="5" Padding="12"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 14"

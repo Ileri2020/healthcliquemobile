@@ -19,11 +19,17 @@
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <ScrollView Orientation="Horizontal" HeightRequest="255" HorizontalScrollBarVisibility="Never">
-            <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Categories, Source={x:Reference Root}}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate>
-                        <Border WidthRequest="225" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+        <ui:AutoPlayCarousel ItemsSource="{Binding Categories, Source={x:Reference Root}}"
+                             HeightRequest="255"
+                             AutoPlayIntervalSeconds="3"
+                             HorizontalScrollBarVisibility="Never">
+            <ui:AutoPlayCarousel.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+            </ui:AutoPlayCarousel.ItemsLayout>
+            <ui:AutoPlayCarousel.ItemTemplate>
+                <DataTemplate>
+                        <Border WidthRequest="225" MaximumWidthRequest="230" MaximumHeightRequest="255"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 StrokeShape="RoundRectangle 14">
                             <Grid RowDefinitions="*,Auto">
                                 <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
@@ -51,10 +57,9 @@
                                                       CommandParameter="{Binding Category}" />
                             </Border.GestureRecognizers>
                         </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </HorizontalStackLayout>
-        </ScrollView>
+                </DataTemplate>
+            </ui:AutoPlayCarousel.ItemTemplate>
+        </ui:AutoPlayCarousel>
         <Grid ColumnDefinitions="*,Auto">
             <Label Text="All Categories" FontSize="20" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -66,12 +71,14 @@
                            Command="{Binding ToggleExpandedCommand, Source={x:Reference Root}}" />
             </HorizontalStackLayout>
         </Grid>
-        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="SpaceBetween"
+        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Center"
                     IsVisible="{Binding HasCategories, Source={x:Reference Root}}"
                     BindableLayout.ItemsSource="{Binding VisibleCategories, Source={x:Reference Root}}">
             <BindableLayout.ItemTemplate>
                 <DataTemplate>
                     <Border WidthRequest="{Binding Source={x:Reference Root}, Path=CategoryCardWidth}"
+                            MaximumWidthRequest="320"
+                            MaximumHeightRequest="320"
                             Margin="5" Padding="10"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 10">

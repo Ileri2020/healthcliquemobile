@@ -67,10 +67,18 @@ public partial class GlobalSearch : ContentView
         var visible = (bool)newValue;
         control.FilterPanel.IsVisible = visible;
         control.PriceRangePicker.IsVisible = visible;
+        if (visible && control.IsLoaded)
+            _ = control.LoadFiltersAsync();
     }
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((GlobalSearch)bindable).LoadFiltersAsync();
+        _ = LoadFiltersIfVisibleAsync((GlobalSearch)bindable);
+
+    private static async Task LoadFiltersIfVisibleAsync(GlobalSearch control)
+    {
+        if (control.ShowFilters)
+            await control.LoadFiltersAsync();
+    }
 
     private static void OnDataSourceChanged(BindableObject bindable, object oldValue, object newValue)
     {
@@ -95,7 +103,7 @@ public partial class GlobalSearch : ContentView
 
     private async Task LoadFiltersAsync()
     {
-        if (string.IsNullOrWhiteSpace(ApiBaseUrl) || IsLoading)
+        if (!ShowFilters || string.IsNullOrWhiteSpace(ApiBaseUrl) || IsLoading)
             return;
         IsLoading = true;
         try

@@ -11,7 +11,9 @@
     <app:RootLayout x:Name="PageLayout" CurrentPath="/home">
         <Grid>
             <ScrollView x:Name="HomeScroll" VerticalScrollBarVisibility="Default">
-                <VerticalStackLayout Spacing="24" Padding="0,0,0,96">
+                <VerticalStackLayout Spacing="24" Padding="0,0,0,96"
+                                     MaximumWidthRequest="1280"
+                                     HorizontalOptions="Center">
                     <utility:Hero x:Name="HomeHero"
                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                   UserRole="visitor"

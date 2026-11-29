@@ -12,11 +12,7 @@ public partial class StorePage : ContentPage, IQueryAttributable
         InitializeComponent();
         BindingContext = this;
         ContactCommand = new Command(async () => await PageLayout.NavigateToAsync("/contact"));
-        OpenSpecialOrderCommand = new Command(async () =>
-        {
-            await StoreScroll.ScrollToAsync(SpecialOrderSection, ScrollToPosition.Start, true);
-            SpecialOrderForm.IsOpen = true;
-        });
+        OpenSpecialOrderCommand = new Command(() => SpecialOrderForm.IsOpen = true);
 
         StoreSearch.ProductSelected += async (_, product) => await OpenProductAsync(product.Id);
         StoreSearch.SearchFailed += async (_, exception) =>
@@ -58,23 +54,38 @@ public partial class StorePage : ContentPage, IQueryAttributable
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
+        var hasProductQuery = false;
         if (query.TryGetValue("brand", out var brand))
+        {
             StoreProducts.BrandFilter = Convert.ToString(brand) ?? string.Empty;
+            hasProductQuery = true;
+        }
         if (query.TryGetValue("categoryName", out var categoryName))
+        {
             StoreProducts.CategoryFilter = Convert.ToString(categoryName) ?? string.Empty;
+            hasProductQuery = true;
+        }
         if (query.TryGetValue("concern", out var concern))
+        {
             StoreProducts.ConcernFilter = Convert.ToString(concern) ?? string.Empty;
+            hasProductQuery = true;
+        }
         if (query.TryGetValue("discounted", out var discounted)
             && bool.TryParse(Convert.ToString(discounted), out var isDiscounted))
+        {
             StoreProducts.IsDiscounted = isDiscounted;
+            hasProductQuery = true;
+        }
         if (query.TryGetValue("query", out var search))
         {
             var searchText = Convert.ToString(search) ?? string.Empty;
             StoreSearch.SearchText = searchText;
             StoreProducts.SearchFilter = searchText;
+            hasProductQuery = true;
         }
 
-        _ = StoreProducts.ApplyFiltersAsync();
+        if (hasProductQuery && StoreProducts.IsLoaded)
+            _ = StoreProducts.ApplyFiltersAsync();
     }
 
     private async Task OpenProductAsync(string productId)
