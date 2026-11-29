@@ -36,7 +36,11 @@ public sealed class ResponsiveGrid : Grid
         _columnWidths.AddRange(ColumnDefinitions.Select(column => column.Width));
         _rowHeights.AddRange(RowDefinitions.Select(row => row.Height));
         _childPlacements.AddRange(Children.OfType<View>().Select(view =>
-            new ChildPlacement(view, GetRow(view), GetColumn(view), GetRowSpan(view), GetColumnSpan(view))));
+            new ChildPlacement(view,
+                Grid.GetRow((Microsoft.Maui.IView)view),
+                Grid.GetColumn((Microsoft.Maui.IView)view),
+                Grid.GetRowSpan((Microsoft.Maui.IView)view),
+                Grid.GetColumnSpan((Microsoft.Maui.IView)view))));
         _capturedLayout = true;
     }
 
@@ -50,10 +54,10 @@ public sealed class ResponsiveGrid : Grid
         foreach (var placement in children)
         {
             RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            SetRow(placement.View, RowDefinitions.Count - 1);
-            SetColumn(placement.View, 0);
-            SetRowSpan(placement.View, 1);
-            SetColumnSpan(placement.View, 1);
+            Grid.SetRow((Microsoft.Maui.IView)placement.View, RowDefinitions.Count - 1);
+            Grid.SetColumn((Microsoft.Maui.IView)placement.View, 0);
+            Grid.SetRowSpan((Microsoft.Maui.IView)placement.View, 1);
+            Grid.SetColumnSpan((Microsoft.Maui.IView)placement.View, 1);
         }
     }
 
@@ -69,10 +73,10 @@ public sealed class ResponsiveGrid : Grid
 
         foreach (var placement in _childPlacements)
         {
-            SetRow(placement.View, placement.Row);
-            SetColumn(placement.View, placement.Column);
-            SetRowSpan(placement.View, placement.RowSpan);
-            SetColumnSpan(placement.View, placement.ColumnSpan);
+            Grid.SetRow((Microsoft.Maui.IView)placement.View, placement.Row);
+            Grid.SetColumn((Microsoft.Maui.IView)placement.View, placement.Column);
+            Grid.SetRowSpan((Microsoft.Maui.IView)placement.View, placement.RowSpan);
+            Grid.SetColumnSpan((Microsoft.Maui.IView)placement.View, placement.ColumnSpan);
         }
     }
 
