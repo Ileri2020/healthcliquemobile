@@ -37,10 +37,10 @@ public sealed class ResponsiveGrid : Grid
         _rowHeights.AddRange(RowDefinitions.Select(row => row.Height));
         _childPlacements.AddRange(Children.OfType<View>().Select(view =>
             new ChildPlacement(view,
-                Grid.GetRow((Microsoft.Maui.IView)view),
-                Grid.GetColumn((Microsoft.Maui.IView)view),
-                Grid.GetRowSpan((Microsoft.Maui.IView)view),
-                Grid.GetColumnSpan((Microsoft.Maui.IView)view))));
+                GetRow((Microsoft.Maui.IView)view),
+                GetColumn((Microsoft.Maui.IView)view),
+                GetRowSpan((Microsoft.Maui.IView)view),
+                GetColumnSpan((Microsoft.Maui.IView)view))));
         _capturedLayout = true;
     }
 
@@ -54,10 +54,10 @@ public sealed class ResponsiveGrid : Grid
         foreach (var placement in children)
         {
             RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            Grid.SetRow((Microsoft.Maui.IView)placement.View, RowDefinitions.Count - 1);
-            Grid.SetColumn((Microsoft.Maui.IView)placement.View, 0);
-            Grid.SetRowSpan((Microsoft.Maui.IView)placement.View, 1);
-            Grid.SetColumnSpan((Microsoft.Maui.IView)placement.View, 1);
+            SetRow((Microsoft.Maui.IView)placement.View, RowDefinitions.Count - 1);
+            SetColumn((Microsoft.Maui.IView)placement.View, 0);
+            SetRowSpan((Microsoft.Maui.IView)placement.View, 1);
+            SetColumnSpan((Microsoft.Maui.IView)placement.View, 1);
         }
     }
 
@@ -73,10 +73,10 @@ public sealed class ResponsiveGrid : Grid
 
         foreach (var placement in _childPlacements)
         {
-            Grid.SetRow((Microsoft.Maui.IView)placement.View, placement.Row);
-            Grid.SetColumn((Microsoft.Maui.IView)placement.View, placement.Column);
-            Grid.SetRowSpan((Microsoft.Maui.IView)placement.View, placement.RowSpan);
-            Grid.SetColumnSpan((Microsoft.Maui.IView)placement.View, placement.ColumnSpan);
+            SetRow((Microsoft.Maui.IView)placement.View, placement.Row);
+            SetColumn((Microsoft.Maui.IView)placement.View, placement.Column);
+            SetRowSpan((Microsoft.Maui.IView)placement.View, placement.RowSpan);
+            SetColumnSpan((Microsoft.Maui.IView)placement.View, placement.ColumnSpan);
         }
     }
 
