@@ -1,6 +1,6 @@
 namespace EEE.Components.Utility;
 
-public abstract class DeferredContentView : ContentView
+public class DeferredContentView : ContentView
 {
     public static readonly BindableProperty IsLoadEnabledProperty =
         BindableProperty.Create(

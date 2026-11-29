@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<utility:DeferredContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
+             xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.HeavilyDiscountedCarousel"
              x:Name="Root">
     <VerticalStackLayout Padding="14" Spacing="12"
@@ -177,4 +178,4 @@
             </ui:Dialog.BodyContent>
         </ui:Dialog>
     </VerticalStackLayout>
-</ContentView>
+</utility:DeferredContentView>
