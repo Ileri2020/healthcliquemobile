@@ -19,7 +19,7 @@ public partial class Hero : ContentView
     ];
     private IDispatcherTimer? _messageTimer;
     private int _messageIndex;
-    private bool _isCompactLayout;
+    private bool? _isCompactLayout;
 
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(Hero), string.Empty);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(Hero), "visitor");
@@ -84,16 +84,17 @@ public partial class Hero : ContentView
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
-        var isCompact = width < 760;
+        var isCompact = width < 1024;
         if (_isCompactLayout == isCompact || width <= 0)
             return;
 
         _isCompactLayout = isCompact;
+        UpdateHeroImageVisibility();
         HeroGrid.ColumnDefinitions.Clear();
         HeroGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         if (isCompact)
         {
-            HeroCopy.SetValue(Grid.RowSpanProperty, 1);
+            HeroCopy.SetValue(Grid.RowSpanProperty, 2);
             Grid.SetColumn(HeroImagePanel, 0);
             Grid.SetRow(HeroImagePanel, 1);
             HeroImagePanel.SetValue(Grid.RowSpanProperty, 1);
@@ -108,8 +109,15 @@ public partial class Hero : ContentView
         }
     }
 
-    private static void OnHeroImageChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((Hero)bindable).HasHeroImage = !string.IsNullOrWhiteSpace((string?)newValue);
+    private static void OnHeroImageChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var hero = (Hero)bindable;
+        hero.HasHeroImage = !string.IsNullOrWhiteSpace((string?)newValue);
+        hero.UpdateHeroImageVisibility();
+    }
+
+    private void UpdateHeroImageVisibility() =>
+        HeroImagePanel.IsVisible = _isCompactLayout == false && HasHeroImage;
 
     private void StartMessageRotation()
     {

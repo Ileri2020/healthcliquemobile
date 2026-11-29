@@ -11,14 +11,14 @@
                FontSize="26"
                FontAttributes="Bold"
                TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="12">
             <ui:Input Placeholder="Username"
                       Text="{Binding Username, Source={x:Reference Root}, Mode=TwoWay}" />
             <ui:Input Grid.Column="1"
                       Placeholder="Email address"
                       Keyboard="Email"
                       Text="{Binding Email, Source={x:Reference Root}, Mode=TwoWay}" />
-        </Grid>
+        </ui:ResponsiveGrid>
         <ui:Select Title="Message category"
                    ItemsSource="{Binding Categories, Source={x:Reference Root}}"
                    SelectedItem="{Binding Category, Source={x:Reference Root}, Mode=TwoWay}" />

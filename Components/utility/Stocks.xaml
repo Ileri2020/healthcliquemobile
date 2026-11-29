@@ -8,17 +8,17 @@
     <VerticalStackLayout Padding="14" Spacing="12">
         <Label Text="Products" FontSize="26" FontAttributes="Bold"
                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="8">
             <ui:Input Placeholder="Category" Text="{Binding CategoryFilter, Source={x:Reference Root}, Mode=TwoWay}" />
             <ui:Input Grid.Column="1" Placeholder="Concern" Text="{Binding ConcernFilter, Source={x:Reference Root}, Mode=TwoWay}" />
-        </Grid>
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+        </ui:ResponsiveGrid>
+        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="8">
             <ui:Input Placeholder="Brand" Text="{Binding BrandFilter, Source={x:Reference Root}, Mode=TwoWay}" />
             <HorizontalStackLayout Grid.Column="1" Spacing="4">
                 <ui:CheckBox Text="Featured" IsChecked="{Binding IsFeatured, Source={x:Reference Root}, Mode=TwoWay}" />
                 <ui:CheckBox Text="Discounted" IsChecked="{Binding IsDiscounted, Source={x:Reference Root}, Mode=TwoWay}" />
             </HorizontalStackLayout>
-        </Grid>
+        </ui:ResponsiveGrid>
         <HorizontalStackLayout Spacing="8">
             <ui:Button Text="Apply filters" Command="{Binding ApplyFiltersCommand, Source={x:Reference Root}}" />
             <ui:Button Text="Refresh" Variant="Outline" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />

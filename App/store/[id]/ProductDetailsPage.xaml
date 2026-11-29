@@ -81,7 +81,7 @@
                 <Border Padding="14"
                         StrokeThickness="0"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}">
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                    <ui:ResponsiveGrid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
                         <VerticalStackLayout Spacing="2">
                             <Label Text="Form" FontSize="12"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
@@ -102,7 +102,7 @@
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                             <Label Text="{Binding Product.RegulatoryClassification, Source={x:Reference ProductRoot}}" FontAttributes="Bold" />
                         </VerticalStackLayout>
-                    </Grid>
+                    </ui:ResponsiveGrid>
                 </Border>
                 <VerticalStackLayout Spacing="8" IsVisible="{Binding HasIngredients, Source={x:Reference ProductRoot}}">
                     <Label Text="Active ingredients" FontSize="18" FontAttributes="Bold"
@@ -116,11 +116,12 @@
                         </BindableLayout.ItemTemplate>
                     </FlexLayout>
                 </VerticalStackLayout>
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Grid x:Name="ActionGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
                     <ui:Button Text="Add to cart"
                                IsVisible="{Binding CanAddToCart, Source={x:Reference ProductRoot}}"
                                Command="{Binding AddToCartCommand, Source={x:Reference ProductRoot}}" />
-                    <ui:Button Grid.Column="{Binding WhatsAppButtonColumn, Source={x:Reference ProductRoot}}"
+                    <ui:Button Grid.Row="{Binding WhatsAppButtonRow, Source={x:Reference ProductRoot}}"
+                               Grid.Column="{Binding WhatsAppButtonColumn, Source={x:Reference ProductRoot}}"
                                Grid.ColumnSpan="{Binding WhatsAppButtonColumnSpan, Source={x:Reference ProductRoot}}"
                                Text="{Binding WhatsAppButtonText, Source={x:Reference ProductRoot}}"
                                Variant="Outline"
@@ -130,10 +131,10 @@
                                        ProductId="{Binding Product.Id, Source={x:Reference ProductRoot}}"
                                        ProductName="{Binding Product.Name, Source={x:Reference ProductRoot}}"
                                        UserId="{Binding CurrentUserId, Source={x:Reference ProductRoot}}" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="12">
                     <ui:Card Title="Authenticity guaranteed" Subtitle="Genuine products from trusted suppliers." />
                     <ui:Card Grid.Column="1" Title="Fast delivery" Subtitle="Delivery options at checkout." />
-                </Grid>
+                </ui:ResponsiveGrid>
                 <utility:ProductReviews x:Name="Reviews"
                                         ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                         ProductId="{Binding Product.Id, Source={x:Reference ProductRoot}}"

@@ -7,7 +7,7 @@
         <Label Text="Why Choose Us" FontSize="26" FontAttributes="Bold"
                HorizontalTextAlignment="Center"
                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+        <ui:ResponsiveGrid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
             <ui:Card Title="Fast, Reliable Shipping" Subtitle="Get your essentials delivered with care.">
                 <ui:Card.BodyContent>
                     <ui:CardContent>
@@ -36,6 +36,6 @@
                     </ui:CardContent>
                 </ui:Card.BodyContent>
             </ui:Card>
-        </Grid>
+        </ui:ResponsiveGrid>
     </VerticalStackLayout>
 </ContentView>

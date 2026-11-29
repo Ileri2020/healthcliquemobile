@@ -11,9 +11,9 @@
     <app:RootLayout x:Name="PageLayout" CurrentPath="/store">
         <ScrollView x:Name="StoreScroll">
             <VerticalStackLayout Padding="12" Spacing="16">
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
-                      Padding="12" ColumnSpacing="10" RowSpacing="12"
-                      BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}">
+                <ui:ResponsiveGrid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+                                   Padding="12" ColumnSpacing="10" RowSpacing="12"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}">
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Need help?" FontSize="16" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -33,7 +33,7 @@
                     <ui:Button Grid.Row="1" Grid.Column="1" Text="Order special"
                                Variant="Outline"
                                Command="{Binding OpenSpecialOrderCommand, Source={x:Reference StoreRoot}}" />
-                </Grid>
+                </ui:ResponsiveGrid>
 
                 <Border Padding="12"
                         Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"

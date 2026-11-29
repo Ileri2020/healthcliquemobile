@@ -10,7 +10,7 @@ public partial class CommonMedications : ContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly Dictionary<string, string> _featuredIds = [];
-    public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(CommonMedications), string.Empty);
+    public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(CommonMedications), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(CommonMedications), false, propertyChanged: OnAdminChanged);
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(CommonMedications), false, propertyChanged: OnLoadingChanged);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(CommonMedications), false);
@@ -48,6 +48,9 @@ public partial class CommonMedications : ContentView
     private static void OnAdminChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((CommonMedications)bindable).UpdateCommandAvailability();
 
+    private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
+        _ = ((CommonMedications)bindable).LoadAsync();
+
     private void UpdateCommandAvailability() =>
         (ToggleFeaturedCommand as Command<CommerceProduct>)?.ChangeCanExecute();
 
@@ -75,7 +78,7 @@ public partial class CommonMedications : ContentView
                 _featuredIds[item.ProductId] = item.Id;
             Products.Clear();
             foreach (var product in products.Where(product => product.Price > 0 && product.Images.Length > 0).Take(15))
-                Products.Add(new FeaturedProductView(product, _featuredIds.ContainsKey(product.Id)));
+                Products.Add(new FeaturedProductView(product, _featuredIds.ContainsKey(product.Id), ApiBaseUrl));
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
@@ -141,7 +144,7 @@ public partial class CommonMedications : ContentView
             break;
         }
         if (index >= 0)
-            Products[index] = new FeaturedProductView(product, featured);
+            Products[index] = new FeaturedProductView(product, featured, ApiBaseUrl);
     }
 
     private void SetError(string message)
@@ -152,11 +155,12 @@ public partial class CommonMedications : ContentView
 
     public sealed class FeaturedProductView
     {
-        public FeaturedProductView(CommerceProduct product, bool featured)
+        public FeaturedProductView(CommerceProduct product, bool featured, string apiBaseUrl)
         {
             Product = product;
             Name = product.Name;
             Images = product.Images;
+            ImageUrl = ResolveImageUrl(apiBaseUrl, product.Images.FirstOrDefault());
             Category = product.Category;
             PriceText = $"₦{product.Price:N0}";
             IsFeatured = featured;
@@ -164,9 +168,23 @@ public partial class CommonMedications : ContentView
         public CommerceProduct Product { get; }
         public string Name { get; }
         public string[] Images { get; }
+        public string ImageUrl { get; }
         public CommerceCategory? Category { get; }
         public string PriceText { get; }
         public bool IsFeatured { get; }
         public string FeaturedButtonText => IsFeatured ? "Remove from deals" : "Add to deals";
+    }
+
+    private static string ResolveImageUrl(string apiBaseUrl, string? imageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl))
+            return string.Empty;
+        if (Uri.TryCreate(imageUrl, UriKind.Absolute, out var absoluteUri)
+            && (absoluteUri.Scheme == Uri.UriSchemeHttps || absoluteUri.Scheme == Uri.UriSchemeHttp))
+            return absoluteUri.ToString();
+        if (Uri.TryCreate(apiBaseUrl, UriKind.Absolute, out var baseUri)
+            && (baseUri.Scheme == Uri.UriSchemeHttps || baseUri.Scheme == Uri.UriSchemeHttp))
+            return new Uri(baseUri, imageUrl).ToString();
+        return imageUrl;
     }
 }

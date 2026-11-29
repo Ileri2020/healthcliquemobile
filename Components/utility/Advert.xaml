@@ -43,14 +43,14 @@
                             <VerticalStackLayout Spacing="8">
                                 <ui:Input Placeholder="Advertisement text" Text="{Binding Text, Mode=TwoWay}" />
                                 <ui:Input Placeholder="Order" Keyboard="Numeric" Text="{Binding Order, Mode=TwoWay}" />
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="8">
                                     <ui:Button Text="Save" Variant="Outline"
                                                Command="{Binding Source={x:Reference Root}, Path=SaveCommand}"
                                                CommandParameter="{Binding .}" />
                                     <ui:Button Grid.Column="1" Text="Delete" Variant="Destructive"
                                                Command="{Binding Source={x:Reference Root}, Path=DeleteCommand}"
                                                CommandParameter="{Binding .}" />
-                                </Grid>
+                                </ui:ResponsiveGrid>
                             </VerticalStackLayout>
                         </Border>
                     </DataTemplate>

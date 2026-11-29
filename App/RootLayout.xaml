@@ -77,7 +77,8 @@
             <ContentView Grid.Row="1"
                          Content="{Binding PageContent, Source={x:Reference Root}}"
                          VerticalOptions="FillAndExpand"
-                         HorizontalOptions="FillAndExpand" />
+                         HorizontalOptions="Center"
+                         MaximumWidthRequest="1440" />
 
             <!-- Drawer (Mobile Sidenav Sheet) spanning Grid.RowSpan="2" -->
             <Grid Grid.Row="0" Grid.RowSpan="2"

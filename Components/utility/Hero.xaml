@@ -73,7 +73,7 @@
                 </HorizontalStackLayout>
             </FlexLayout>
         </VerticalStackLayout>
-        <Grid x:Name="HeroImagePanel" Grid.Column="1" RowDefinitions="*,Auto" RowSpan="2" IsVisible="{Binding HasHeroImage, Source={x:Reference Root}}">
+        <Grid x:Name="HeroImagePanel" Grid.Column="1" RowDefinitions="*,Auto" RowSpan="2" IsVisible="False">
             <Border Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                     StrokeThickness="6" StrokeShape="RoundRectangle 24">
                 <Image Source="{Binding HeroImageUrl, Source={x:Reference Root}}" Aspect="AspectFill" />

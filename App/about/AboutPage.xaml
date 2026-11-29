@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:EEE.ClientApp"
+             xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.ClientApp.Pages.AboutPage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
@@ -42,11 +43,11 @@
                 <!-- ═══════════════════════════════════════════════════
                      WHO WE ARE + VISION — 2-col grid on wide, stack on narrow
                      ═══════════════════════════════════════════════════ -->
-                <Grid x:Name="WhoVisionGrid" ColumnDefinitions="*" RowDefinitions="Auto,Auto"
-                      ColumnSpacing="12" RowSpacing="12">
+                <ui:ResponsiveGrid x:Name="WhoVisionGrid" ColumnDefinitions="*,*" RowDefinitions="Auto"
+                                   ColumnSpacing="12" RowSpacing="12">
 
                     <!-- Who We Are card -->
-                    <Border Grid.Row="0"
+                    <Border Grid.Row="0" Grid.Column="0"
                             Padding="16"
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}">
@@ -63,7 +64,7 @@
                     </Border>
 
                     <!-- Our Vision & Promise card -->
-                    <Border Grid.Row="1"
+                    <Border Grid.Row="0" Grid.Column="1"
                             Padding="16"
                             StrokeShape="RoundRectangle 14"
                             Stroke="#6366F1">
@@ -91,13 +92,13 @@
                             </Label>
                         </VerticalStackLayout>
                     </Border>
-                </Grid>
+                </ui:ResponsiveGrid>
 
                 <!-- ═══════════════════════════════════════════════════
                      STATS — animated countup grid 2×2
                      ═══════════════════════════════════════════════════ -->
-                <Grid x:Name="StatsGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
-                      ColumnSpacing="12" RowSpacing="12">
+                <ui:ResponsiveGrid x:Name="StatsGrid" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto"
+                                   ColumnSpacing="12" RowSpacing="12">
                     <!-- Stat 0: Prescriptions Filled -->
                     <Border Grid.Row="0" Grid.Column="0" Padding="16"
                             StrokeShape="RoundRectangle 14"
@@ -125,7 +126,7 @@
                         </VerticalStackLayout>
                     </Border>
                     <!-- Stat 2: Expert Pharmacists -->
-                    <Border Grid.Row="1" Grid.Column="0" Padding="16"
+                    <Border Grid.Row="0" Grid.Column="2" Padding="16"
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -138,7 +139,7 @@
                         </VerticalStackLayout>
                     </Border>
                     <!-- Stat 3: Delivery Success Rate -->
-                    <Border Grid.Row="1" Grid.Column="1" Padding="16"
+                    <Border Grid.Row="0" Grid.Column="3" Padding="16"
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -150,7 +151,7 @@
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         </VerticalStackLayout>
                     </Border>
-                </Grid>
+                </ui:ResponsiveGrid>
 
                 <!-- Separator -->
                 <BoxView HeightRequest="1" Margin="0,4"
@@ -167,10 +168,10 @@
                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
 
                     <!-- 3 audience cards -->
-                    <Grid x:Name="AudienceGrid" ColumnDefinitions="*" RowDefinitions="Auto,Auto,Auto"
-                          RowSpacing="12">
+                    <ui:ResponsiveGrid x:Name="AudienceGrid" ColumnDefinitions="*,*,*" RowDefinitions="Auto"
+                                       ColumnSpacing="12" RowSpacing="12">
                         <!-- Individuals & Families -->
-                        <Border Grid.Row="0" Padding="16"
+                        <Border Grid.Row="0" Grid.Column="0" Padding="16"
                                 StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -188,7 +189,7 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Healthcare Professionals -->
-                        <Border Grid.Row="1" Padding="16"
+                        <Border Grid.Row="0" Grid.Column="1" Padding="16"
                                 StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -206,7 +207,7 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Organizations -->
-                        <Border Grid.Row="2" Padding="16"
+                        <Border Grid.Row="0" Grid.Column="2" Padding="16"
                                 StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -223,7 +224,7 @@
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                             </VerticalStackLayout>
                         </Border>
-                    </Grid>
+                    </ui:ResponsiveGrid>
 
                     <!-- AI-Powered System card -->
                     <Border Padding="20"
@@ -332,10 +333,10 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Why Choose Healthclique?" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                    <Grid x:Name="WhyGrid" ColumnDefinitions="*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                          RowSpacing="12">
+                    <ui:ResponsiveGrid x:Name="WhyGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
+                                       ColumnSpacing="12" RowSpacing="12">
                         <!-- Trusted Expertise -->
-                        <Border Grid.Row="0" Padding="16" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="0" Grid.Column="0" Padding="16" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="4">
@@ -347,7 +348,7 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Convenience -->
-                        <Border Grid.Row="1" Padding="16" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="0" Grid.Column="1" Padding="16" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="4">
@@ -359,7 +360,7 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Innovation -->
-                        <Border Grid.Row="2" Padding="16" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="1" Grid.Column="0" Padding="16" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="4">
@@ -371,7 +372,7 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Wide Coverage -->
-                        <Border Grid.Row="3" Padding="16" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="1" Grid.Column="1" Padding="16" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="4">
@@ -383,7 +384,7 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Reliable Delivery -->
-                        <Border Grid.Row="4" Padding="16" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="2" Grid.Column="0" Padding="16" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="4">
@@ -394,7 +395,7 @@
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                             </VerticalStackLayout>
                         </Border>
-                    </Grid>
+                    </ui:ResponsiveGrid>
                 </VerticalStackLayout>
 
                 <!-- ═══════════════════════════════════════════════════

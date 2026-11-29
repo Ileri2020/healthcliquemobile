@@ -57,6 +57,22 @@ public partial class ProductCard : ContentView
     public bool IsDetailsOpen { get => (bool)GetValue(IsDetailsOpenProperty); set => SetValue(IsDetailsOpenProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public string CategoryName => Product?.Category?.Name ?? "Pharmacy";
+    public string ProductImageUrl
+    {
+        get
+        {
+            var imageUrl = Product?.ImageUrl;
+            if (string.IsNullOrWhiteSpace(imageUrl))
+                return string.Empty;
+            if (Uri.TryCreate(imageUrl, UriKind.Absolute, out var absoluteUri)
+                && (absoluteUri.Scheme == Uri.UriSchemeHttps || absoluteUri.Scheme == Uri.UriSchemeHttp))
+                return absoluteUri.ToString();
+            if (Uri.TryCreate(ApiBaseUrl, UriKind.Absolute, out var baseUri)
+                && (baseUri.Scheme == Uri.UriSchemeHttps || baseUri.Scheme == Uri.UriSchemeHttp))
+                return new Uri(baseUri, imageUrl).ToString();
+            return imageUrl;
+        }
+    }
     public string PriceText => $"₦{Math.Ceiling((Product?.PriceForRole(UserRole) ?? 0) * (1 - Math.Clamp(Discount, 0, 100) / 100) / 5) * 5:N0}";
     public string WishlistButtonText => IsInWishlist ? "♥" : "♡";
     public string RatingText => "★★★★★  5.0";
@@ -75,6 +91,7 @@ public partial class ProductCard : ContentView
     {
         var control = (ProductCard)bindable;
         control.OnPropertyChanged(nameof(CategoryName));
+        control.OnPropertyChanged(nameof(ProductImageUrl));
         control.OnPropertyChanged(nameof(PriceText));
         control.OnPropertyChanged(nameof(RatingText));
         control.OnPropertyChanged(nameof(DetailsTitle));
@@ -83,8 +100,12 @@ public partial class ProductCard : ContentView
         _ = control.LoadWishlistStatusAsync();
     }
 
-    private static void OnContextChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((ProductCard)bindable).LoadWishlistStatusAsync();
+    private static void OnContextChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var control = (ProductCard)bindable;
+        control.OnPropertyChanged(nameof(ProductImageUrl));
+        _ = control.LoadWishlistStatusAsync();
+    }
 
     private static void OnAdminChanged(BindableObject bindable, object oldValue, object newValue) =>
         (((ProductCard)bindable).DeleteCommand as Command)?.ChangeCanExecute();

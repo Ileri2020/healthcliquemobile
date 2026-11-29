@@ -5,12 +5,12 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.ProductCard"
              x:Name="Root">
-    <Grid>
+    <Grid HeightRequest="430">
         <ui:Card>
             <ui:Card.BodyContent>
                 <VerticalStackLayout Spacing="8">
                     <Grid HeightRequest="190">
-                        <Image Source="{Binding Product.ImageUrl, Source={x:Reference Root}}" Aspect="AspectFill" />
+                        <Image Source="{Binding ProductImageUrl, Source={x:Reference Root}}" Aspect="AspectFill" />
                         <ui:Button Text="{Binding WishlistButtonText, Source={x:Reference Root}}" Variant="Outline"
                                    HorizontalOptions="End" VerticalOptions="Start" Margin="6"
                                    Command="{Binding WishlistCommand, Source={x:Reference Root}}" />

@@ -4,8 +4,8 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.ChatInterface"
              x:Name="Root">
-    <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,2*" HeightRequest="620">
-        <VerticalStackLayout Grid.RowSpan="3" Padding="10" IsVisible="{Binding IsStaff, Source={x:Reference Root}}">
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,2*" HeightRequest="620">
+        <VerticalStackLayout Grid.RowSpan="3" Padding="10" IsVisible="{Binding ShowUserList, Source={x:Reference Root}}">
             <ui:Input Placeholder="Search users" Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}" />
             <CollectionView ItemsSource="{Binding FilteredUsers, Source={x:Reference Root}}" SelectionMode="None">
                 <CollectionView.ItemTemplate>
@@ -30,10 +30,16 @@
         </VerticalStackLayout>
         <Grid Grid.Column="{Binding ChatColumn, Source={x:Reference Root}}"
               Grid.ColumnSpan="{Binding ChatColumnSpan, Source={x:Reference Root}}"
-              Grid.RowSpan="3" RowDefinitions="Auto,*,Auto" Padding="10" RowSpacing="8">
-            <Label Text="{Binding SelectedUser.Name, Source={x:Reference Root}, TargetNullValue=Chat with support}"
-                   FontSize="18" FontAttributes="Bold"
-                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+              Grid.RowSpan="3" RowDefinitions="Auto,*,Auto" Padding="10" RowSpacing="8"
+              IsVisible="{Binding ShowConversation, Source={x:Reference Root}}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Button Text="‹" FontSize="24" WidthRequest="40" HeightRequest="40" Padding="0"
+                        IsVisible="{Binding ShowBackButton, Source={x:Reference Root}}"
+                        Command="{Binding BackToUsersCommand, Source={x:Reference Root}}" />
+                <Label Grid.Column="1" Text="{Binding SelectedUser.Name, Source={x:Reference Root}, TargetNullValue=Chat with support}"
+                       FontSize="18" FontAttributes="Bold" VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+            </Grid>
             <CollectionView Grid.Row="1" ItemsSource="{Binding Messages, Source={x:Reference Root}}" x:Name="MessagesView">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
@@ -56,9 +62,9 @@
                 <ui:Button Grid.Column="1" Text="Send" Command="{Binding SendCommand, Source={x:Reference Root}}" IsEnabled="{Binding CanSend, Source={x:Reference Root}}" />
             </Grid>
         </Grid>
-        <ActivityIndicator Grid.ColumnSpan="2" IsRunning="{Binding IsLoading, Source={x:Reference Root}}" IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
+        <ActivityIndicator Grid.ColumnSpan="{Binding GridColumnSpan, Source={x:Reference Root}}" IsRunning="{Binding IsLoading, Source={x:Reference Root}}" IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
                            VerticalOptions="Start" Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-        <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding StatusMessage, Source={x:Reference Root}}"
+        <Label Grid.Row="2" Grid.ColumnSpan="{Binding GridColumnSpan, Source={x:Reference Root}}" Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                VerticalOptions="End"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />

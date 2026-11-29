@@ -39,14 +39,14 @@
                         <Label Text="Shipping Address" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         <ui:Input Placeholder="Street address" Text="{Binding Address, Source={x:Reference Root}, Mode=TwoWay}" />
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="8">
                             <ui:Input Placeholder="City" Text="{Binding City, Source={x:Reference Root}, Mode=TwoWay}" />
                             <ui:Input Grid.Column="1" Placeholder="State" Text="{Binding State, Source={x:Reference Root}, Mode=TwoWay}" />
-                        </Grid>
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        </ui:ResponsiveGrid>
+                        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="8">
                             <ui:Input Placeholder="Country" Text="{Binding Country, Source={x:Reference Root}, Mode=TwoWay}" />
                             <ui:Input Grid.Column="1" Placeholder="ZIP code" Text="{Binding Zip, Source={x:Reference Root}, Mode=TwoWay}" />
-                        </Grid>
+                        </ui:ResponsiveGrid>
                         <ui:Input Placeholder="Phone" Text="{Binding AddressPhone, Source={x:Reference Root}, Mode=TwoWay}" />
                         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />

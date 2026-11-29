@@ -10,7 +10,6 @@ namespace EEE.Components.Utility;
 public partial class FeaturedProducts : ContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private static readonly string[] TopBrands = ["Emzor", "Vitabiotics", "Pfizer", "GSK", "Shalina", "Fidson"];
     private readonly Dictionary<string, string> _featuredIds = [];
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(FeaturedProducts), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(FeaturedProducts), "customer");
@@ -85,11 +84,20 @@ public partial class FeaturedProducts : ContentView
         try
         {
             var featuredTask = FetchAsync<List<DiscoveryFeaturedProduct>>("api/dbhandler?model=featuredProduct&minimal=true&limit=15");
-            var brandTasks = TopBrands.Select(brand => FetchAsync<List<DiscoveryProduct>>(
-                $"api/dbhandler?model=product&brand={Uri.EscapeDataString(brand)}&minimal=true&include=category,brand,stock&limit=6")).ToArray();
+            var brandsTask = FetchAsync<List<PartnerBrand>>("api/dbhandler?model=brand&limit=200");
             var oralCareTask = FetchAsync<List<DiscoveryProduct>>(
                 "api/dbhandler?model=product&include=category,stock&minimal=true&limit=10");
-            await Task.WhenAll(brandTasks.Cast<Task>().Append(featuredTask).Append(oralCareTask));
+            await Task.WhenAll(featuredTask, brandsTask, oralCareTask);
+            var brands = (await brandsTask)
+                .Where(brand => brand.Products > 0)
+                .OrderByDescending(brand => brand.Products)
+                .ThenBy(brand => brand.Name, StringComparer.OrdinalIgnoreCase)
+                .Take(6)
+                .ToArray();
+            var brandTasks = brands.Select(brand => FetchAsync<List<DiscoveryProduct>>(
+                $"api/dbhandler?model=product&brand={Uri.EscapeDataString(brand.Name)}&minimal=true&include=category,brand,stock&limit=6")).ToArray();
+            await Task.WhenAll(brandTasks);
+
             var featured = await featuredTask;
             if (featured.Count == 0)
             {
@@ -107,10 +115,10 @@ public partial class FeaturedProducts : ContentView
             HasFeatured = FeaturedProductItems.Count > 0;
 
             BrandGroups.Clear();
-            for (var index = 0; index < TopBrands.Length; index++)
+            for (var index = 0; index < brands.Length; index++)
             {
                 var products = await brandTasks[index];
-                BrandGroups.Add(new BrandProductGroup(TopBrands[index], products.Take(6).Select(product =>
+                BrandGroups.Add(new BrandProductGroup(brands[index].Name, products.Take(6).Select(product =>
                     new ProductCardView(product, UserRole, _featuredIds.TryGetValue(product.Id, out var id) && !string.IsNullOrWhiteSpace(id)))));
             }
 

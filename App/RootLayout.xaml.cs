@@ -44,7 +44,10 @@ public partial class RootLayout : ContentView
             propertyChanged: (bindable, oldValue, newValue) =>
             {
                 if (bindable is RootLayout layout)
+                {
                     layout.OnPropertyChanged(nameof(IsDesktopLayout));
+                    layout.OnPropertyChanged(nameof(CartButtonText));
+                }
             });
 
     private bool _navigationEventsSubscribed;
@@ -140,10 +143,7 @@ public partial class RootLayout : ContentView
         {
             var compact = width < 768;
             if (IsCompactLayout != compact)
-            {
                 IsCompactLayout = compact;
-                OnPropertyChanged(nameof(IsDesktopLayout));
-            }
         }
     }
 
@@ -180,7 +180,9 @@ public partial class RootLayout : ContentView
         && !CurrentPath.StartsWith("/expenses", StringComparison.OrdinalIgnoreCase);
 
     public ObservableCollection<CommerceCartItem> CartItems => CommerceCartState.Shared.Items;
-    public string CartButtonText => $"Cart ({CommerceCartState.Shared?.ItemCount ?? 0})";
+    public string CartButtonText => IsCompactLayout
+        ? $"🛒 {CommerceCartState.Shared?.ItemCount ?? 0}"
+        : $"Cart ({CommerceCartState.Shared?.ItemCount ?? 0})";
     public string CartTotalText => CommerceCartState.Shared?.TotalText ?? "₦0";
     public bool HasCartItems => CommerceCartState.Shared.Items is { Count: > 0 };
     public bool IsCartEmpty => !HasCartItems;

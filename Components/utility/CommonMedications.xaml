@@ -23,11 +23,11 @@
                                    BindableLayout.ItemsSource="{Binding Products, Source={x:Reference Root}}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>
-                    <Border WidthRequest="210" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                    <Border WidthRequest="210" HeightRequest="360" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 14"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
                         <VerticalStackLayout Spacing="8">
-                            <Image Source="{Binding Images[0]}" HeightRequest="160" Aspect="AspectFill" />
+                            <Image Source="{Binding ImageUrl}" HeightRequest="160" Aspect="AspectFill" />
                             <VerticalStackLayout Padding="10" Spacing="6">
                                 <Label Text="{Binding Category.Name}" FontSize="11"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />

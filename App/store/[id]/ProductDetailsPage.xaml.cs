@@ -15,6 +15,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
     private string? _productId;
     private bool _descriptionExpanded;
     private int _selectedBulkPriceIndex;
+    private bool? _isCompactLayout;
 
     public ProductDetailsPage()
     {
@@ -35,6 +36,28 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
             await DisplayAlertAsync("Navigation unavailable", exception.Message, "OK");
         Loaded += OnProductLoaded;
         Unloaded += OnProductUnloaded;
+    }
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0)
+            return;
+
+        var isCompact = width < 640;
+        if (_isCompactLayout == isCompact)
+            return;
+
+        _isCompactLayout = isCompact;
+        ActionGrid.ColumnDefinitions.Clear();
+        ActionGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        if (!isCompact)
+            ActionGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        ActionGrid.RowDefinitions.Clear();
+        ActionGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        if (isCompact)
+            ActionGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        NotifyProductChanged();
     }
 
     public DiscoveryProduct? Product { get; private set; }
@@ -59,8 +82,9 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         StringComparison.OrdinalIgnoreCase);
     public bool CanAddToCart => Product is not null && !IsControlledMedicine;
     public string WhatsAppButtonText => IsControlledMedicine ? "Consult via WhatsApp" : "Order via WhatsApp";
-    public int WhatsAppButtonColumn => CanAddToCart ? 1 : 0;
-    public int WhatsAppButtonColumnSpan => CanAddToCart ? 1 : 2;
+    public int WhatsAppButtonRow => _isCompactLayout == true && CanAddToCart ? 1 : 0;
+    public int WhatsAppButtonColumn => _isCompactLayout == true ? 0 : CanAddToCart ? 1 : 0;
+    public int WhatsAppButtonColumnSpan => CanAddToCart ? 1 : _isCompactLayout == true ? 1 : 2;
     public bool HasBulkPrices => Product?.BulkPrices.Count > 0;
     public IReadOnlyList<string> BulkPriceNames => Product?.BulkPrices
         .Select(price => $"{price.Name} ({price.Quantity})")
@@ -240,6 +264,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(IsControlledMedicine));
         OnPropertyChanged(nameof(CanAddToCart));
         OnPropertyChanged(nameof(WhatsAppButtonText));
+        OnPropertyChanged(nameof(WhatsAppButtonRow));
         OnPropertyChanged(nameof(WhatsAppButtonColumn));
         OnPropertyChanged(nameof(WhatsAppButtonColumnSpan));
         OnPropertyChanged(nameof(HasBulkPrices));
