@@ -1,16 +1,33 @@
-using System.Windows.Input;
-
+using System.ComponentModel;
 using System.Text.Json.Serialization;
+using System.Windows.Input;
 
 namespace EEE.Components.Utility;
 
-public sealed class UtilityNavigationItem
+public sealed class UtilityNavigationItem : INotifyPropertyChanged
 {
+    private bool _isActive;
+
     public string Name { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Route { get; set; } = string.Empty;
     public string? Icon { get; set; }
     public ICommand? Command { get; set; }
+
+    public bool IsActive
+    {
+        get => _isActive;
+        set
+        {
+            if (_isActive != value)
+            {
+                _isActive = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsActive)));
+            }
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
 public sealed class SocialLink

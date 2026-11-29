@@ -5,7 +5,7 @@ namespace EEE.Components.Utility;
 
 public partial class ConcernGrid : ContentView
 {
-    public static readonly BindableProperty ColumnsProperty = BindableProperty.Create(nameof(Columns), typeof(int), typeof(ConcernGrid), 4);
+    public static readonly BindableProperty CardWidthProperty = BindableProperty.Create(nameof(CardWidth), typeof(double), typeof(ConcernGrid), 180d);
 
     public ConcernGrid()
     {
@@ -24,10 +24,23 @@ public partial class ConcernGrid : ContentView
         SelectCommand = new Command<CommerceConcern>(SelectConcern);
     }
 
-    public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
+    public double CardWidth { get => (double)GetValue(CardWidthProperty); private set => SetValue(CardWidthProperty, value); }
     public ObservableCollection<CommerceConcern> Concerns { get; }
     public ICommand SelectCommand { get; }
     public event Action<object?, CommerceConcern>? ConcernSelected;
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0)
+            return;
+
+        var columns = width < 600 ? 2 : 4;
+        var availableWidth = Math.Max(0, width - 32);
+        var cardWidth = (availableWidth - columns * 10) / columns;
+        if (Math.Abs(CardWidth - cardWidth) > 1)
+            CardWidth = cardWidth;
+    }
 
     private void SelectConcern(CommerceConcern? concern)
     {

@@ -18,12 +18,11 @@
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <CollectionView ItemsSource="{Binding Products, Source={x:Reference Root}}" HeightRequest="340">
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
-            </CollectionView.ItemsLayout>
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
+        <ScrollView Orientation="Horizontal" HeightRequest="390" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="10"
+                                   BindableLayout.ItemsSource="{Binding Products, Source={x:Reference Root}}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
                     <Border WidthRequest="210" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 14"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
@@ -46,8 +45,9 @@
                             </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
     </VerticalStackLayout>
 </ContentView>

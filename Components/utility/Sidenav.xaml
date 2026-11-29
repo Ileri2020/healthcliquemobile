@@ -28,12 +28,7 @@
                     <Grid ColumnDefinitions="*,Auto">
                         <VerticalStackLayout Spacing="6">
                             <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
-                                <Image Source="healthcliquelogo.svg" HeightRequest="38" WidthRequest="38" Aspect="AspectFit" />
-                                <Label Text="HealthClique"
-                                       FontSize="20"
-                                       FontAttributes="Bold"
-                                       VerticalOptions="Center"
-                                       TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Image Source="{AppThemeBinding Light=greenlogo.png, Dark=whitelogo.png}" HeightRequest="36" WidthRequest="110" Aspect="AspectFit" />
                             </HorizontalStackLayout>
                             <Label Text="{Binding Title, Source={x:Reference Root}}"
                                    FontSize="16"
@@ -43,19 +38,78 @@
                         <ui:Button Grid.Column="1" Text="Close" Variant="Ghost" Command="{Binding CloseCommand, Source={x:Reference Root}}" />
                     </Grid>
                     <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Default">
-                        <VerticalStackLayout Spacing="4"
+                        <VerticalStackLayout Spacing="2"
                                              BindableLayout.ItemsSource="{Binding Items, Source={x:Reference Root}}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
-                                    <Button Text="{Binding Title}"
-                                            Command="{Binding Command}"
-                                            HorizontalOptions="Fill"
-                                            FontFamily="OpenSansSemibold"
-                                            FontSize="14"
-                                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
-                                            BackgroundColor="Transparent"
-                                            Padding="14,10"
-                                            CornerRadius="6" />
+                                    <Border StrokeThickness="0"
+                                            Padding="10,8"
+                                            StrokeShape="RoundRectangle 10">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Command}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="False">
+                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                            <Border WidthRequest="30"
+                                                    HeightRequest="30"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 6">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="#33FFFFFF" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="False">
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Label Text="{Binding Icon}"
+                                                       FontSize="14"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center" />
+                                            </Border>
+
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding Title}"
+                                                   FontSize="14"
+                                                   FontFamily="OpenSansSemibold"
+                                                   VerticalOptions="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                                        <Setter Property="FontAttributes" Value="Bold" />
+                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
+                                                        <Setter Property="FontAttributes" Value="None" />
+                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+
+                                            <Label Grid.Column="2"
+                                                   Text="›"
+                                                   FontSize="18"
+                                                   FontAttributes="Bold"
+                                                   VerticalOptions="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}" />
+                                                        <Setter Property="Opacity" Value="1.0" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
+                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                                        <Setter Property="Opacity" Value="0.4" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>

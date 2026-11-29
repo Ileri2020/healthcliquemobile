@@ -8,49 +8,70 @@
     <Grid x:Name="HeroGrid" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*"
           ColumnSpacing="20" RowSpacing="16" Padding="16">
         <VerticalStackLayout x:Name="HeroCopy" Grid.RowSpan="2" Spacing="16" VerticalOptions="Center">
-            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
-                <Image Source="healthcliquelogo.svg" HeightRequest="48" WidthRequest="48" Aspect="AspectFit" />
-                <Label Text="HealthClique"
-                       FontSize="26"
-                       FontAttributes="Bold"
-                       VerticalOptions="Center"
-                       TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-            </HorizontalStackLayout>
-            <ui:Badge Text="NAFDAC Approved Pharmacy" />
-            <Label Text="{Binding RotatingMessage, Source={x:Reference Root}}"
+            <!-- NAFDAC badge (ShieldCheck equivalent) -->
+            <ui:Badge Text="🛡 NAFDAC Approved Pharmacy" />
+
+            <!-- Rotating animated tagline -->
+            <Label x:Name="RotatingLabel"
+                   Text="{Binding RotatingMessage, Source={x:Reference Root}}"
                    FontSize="20" FontAttributes="Bold,Italic"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
-            <Label Text="With a click, get your Premium Medical Supplies"
-                   FontSize="32" FontAttributes="Bold"
-                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+
+            <!-- Two-tier headline: normal line + huge accent underline -->
+            <VerticalStackLayout Spacing="0">
+                <Label Text="With a click, get your"
+                       FontSize="22" FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                <Label Text="Premium Medical Supplies"
+                       FontSize="38" FontAttributes="Bold"
+                       TextDecorations="Underline"
+                       TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
+            </VerticalStackLayout>
+
             <Label Text="Order authentic medications, pharmaceutical products, and medical equipment at the lowest prices, delivered to your doorstep."
                    FontSize="16"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+
+            <!-- Search bar — filters hidden here (hero only needs the bar) -->
             <utility:GlobalSearch x:Name="HeroSearch"
                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference Root}}"
                                   UseOnlineData="True"
+                                  ShowFilters="False"
                                   UserRole="{Binding UserRole, Source={x:Reference Root}}"
-                                  Placeholder="Search medications, brands or ingredients..." />
-            <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center">
-                <ui:Button Text="Shop All Meds" Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/store" />
-                <ui:Button Text="Snap or List Prescription" Variant="Outline"
+                                  Placeholder="Search for medications, brands or ingredients..." />
+
+            <!-- CTA buttons — tall + prominent to match web h-14 -->
+            <VerticalStackLayout Spacing="10">
+                <ui:Button Text="Shop All Meds"
+                           HeightRequest="56" Padding="20,0"
+                           Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/store" />
+                <ui:Button Text="📷  Snap or List Prescription" Variant="Outline"
+                           HeightRequest="56" Padding="20,0"
                            Command="{Binding PrescriptionCommand, Source={x:Reference Root}}" />
-                <ui:Button Text="Speak to the Pharmacist" Variant="Outline"
+                <ui:Button Text="💬  Speak to the Pharmacist" Variant="Outline"
+                           HeightRequest="56" Padding="20,0"
                            Command="{Binding ContactCommand, Source={x:Reference Root}}" />
-                <ui:Button Text="Order Scarce / Special Meds" Variant="Secondary"
+                <ui:Button Text="⚗  Order Scarce / Special Meds" Variant="Secondary"
+                           HeightRequest="56" Padding="20,0"
                            Command="{Binding SpecialOrderCommand, Source={x:Reference Root}}" />
+            </VerticalStackLayout>
+
+            <!-- Trust badges row (Clock + HeartPulse equivalent) -->
+            <FlexLayout Wrap="Wrap" Direction="Row" Gap="16">
+                <HorizontalStackLayout Spacing="6">
+                    <Label Text="🕐" FontSize="16"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                    <Label Text="Doorstep Delivery (1-4 hrs)" FontSize="14"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="6">
+                    <Label Text="💗" FontSize="16"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                    <ui:Button Text="Talk to a Pharmacist" Variant="Ghost"
+                               Command="{Binding ContactCommand, Source={x:Reference Root}}" />
+                </HorizontalStackLayout>
             </FlexLayout>
-            <HorizontalStackLayout Spacing="8">
-                <Label Text="Doorstep Delivery (1-4 hrs)"
-                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-                <ui:Button Text="Talk to a Pharmacist" Variant="Ghost"
-                           Command="{Binding ContactCommand, Source={x:Reference Root}}" />
-            </HorizontalStackLayout>
-            <ui:Card Title="Call to Order" Subtitle="+234 818 876 2448">
-                <ui:Card.FooterContent>
-                    <ui:Button Text="Call now" Variant="Outline" Command="{Binding CallCommand, Source={x:Reference Root}}" />
-                </ui:Card.FooterContent>
-            </ui:Card>
         </VerticalStackLayout>
         <Grid x:Name="HeroImagePanel" Grid.Column="1" RowDefinitions="*,Auto" RowSpan="2" IsVisible="{Binding HasHeroImage, Source={x:Reference Root}}">
             <Border Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"

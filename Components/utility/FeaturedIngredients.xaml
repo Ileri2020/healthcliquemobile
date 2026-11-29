@@ -19,28 +19,27 @@
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <CollectionView ItemsSource="{Binding Ingredients, Source={x:Reference Root}}" HeightRequest="290">
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
-            </CollectionView.ItemsLayout>
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border WidthRequest="200" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                            StrokeShape="RoundRectangle 14">
-                        <VerticalStackLayout Spacing="8">
-                            <Image Source="{Binding ImageUrl}" HeightRequest="170" Aspect="AspectFill" />
-                            <VerticalStackLayout Padding="10" Spacing="6">
-                                <Label Text="{Binding Name}" FontAttributes="Bold" LineBreakMode="TailTruncation"
-                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                                <ui:Badge Text="{Binding CountText}" />
-                                <ui:Button Text="Explore" Variant="Outline"
-                                           Command="{Binding Source={x:Reference Root}, Path=SelectCommand}"
-                                           CommandParameter="{Binding Ingredient}" />
+        <ScrollView Orientation="Horizontal" HeightRequest="290" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Ingredients, Source={x:Reference Root}}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border WidthRequest="200" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                StrokeShape="RoundRectangle 14">
+                            <VerticalStackLayout Spacing="8">
+                                <Image Source="{Binding ImageUrl}" HeightRequest="170" Aspect="AspectFill" />
+                                <VerticalStackLayout Padding="10" Spacing="6">
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" LineBreakMode="TailTruncation"
+                                           TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                    <ui:Badge Text="{Binding CountText}" />
+                                    <ui:Button Text="Explore" Variant="Outline"
+                                               Command="{Binding Source={x:Reference Root}, Path=SelectCommand}"
+                                               CommandParameter="{Binding Ingredient}" />
+                                </VerticalStackLayout>
                             </VerticalStackLayout>
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
     </VerticalStackLayout>
 </ContentView>

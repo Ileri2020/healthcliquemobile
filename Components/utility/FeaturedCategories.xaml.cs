@@ -18,6 +18,7 @@ public partial class FeaturedCategories : ContentView
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(FeaturedCategories), string.Empty);
     public static readonly BindableProperty HasCategoriesProperty = BindableProperty.Create(nameof(HasCategories), typeof(bool), typeof(FeaturedCategories), false);
     public static readonly BindableProperty IsExpandedProperty = BindableProperty.Create(nameof(IsExpanded), typeof(bool), typeof(FeaturedCategories), false, propertyChanged: OnExpandedChanged);
+    public static readonly BindableProperty CategoryCardWidthProperty = BindableProperty.Create(nameof(CategoryCardWidth), typeof(double), typeof(FeaturedCategories), 320d);
     public static readonly BindableProperty IsEditingProperty = BindableProperty.Create(nameof(IsEditing), typeof(bool), typeof(FeaturedCategories), false);
     public static readonly BindableProperty EditNameProperty = BindableProperty.Create(nameof(EditName), typeof(string), typeof(FeaturedCategories), string.Empty);
     public static readonly BindableProperty EditDescriptionProperty = BindableProperty.Create(nameof(EditDescription), typeof(string), typeof(FeaturedCategories), string.Empty);
@@ -53,6 +54,7 @@ public partial class FeaturedCategories : ContentView
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public bool HasCategories { get => (bool)GetValue(HasCategoriesProperty); private set => SetValue(HasCategoriesProperty, value); }
     public bool IsExpanded { get => (bool)GetValue(IsExpandedProperty); set => SetValue(IsExpandedProperty, value); }
+    public double CategoryCardWidth { get => (double)GetValue(CategoryCardWidthProperty); private set => SetValue(CategoryCardWidthProperty, value); }
     public bool IsEditing { get => (bool)GetValue(IsEditingProperty); private set => SetValue(IsEditingProperty, value); }
     public string EditName { get => (string)GetValue(EditNameProperty); set => SetValue(EditNameProperty, value); }
     public string EditDescription { get => (string)GetValue(EditDescriptionProperty); set => SetValue(EditDescriptionProperty, value); }
@@ -72,6 +74,18 @@ public partial class FeaturedCategories : ContentView
     public ICommand CancelCommand { get; }
     public event Action<object?, DiscoveryCategory>? CategorySelected;
     public event Action<object?, Exception>? RequestFailed;
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0)
+            return;
+
+        var availableWidth = Math.Max(0, width - 28);
+        var cardWidth = Math.Max(100, (availableWidth - 20) / 2);
+        if (Math.Abs(CategoryCardWidth - cardWidth) > 1)
+            CategoryCardWidth = cardWidth;
+    }
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
         _ = ((FeaturedCategories)bindable).LoadAsync();

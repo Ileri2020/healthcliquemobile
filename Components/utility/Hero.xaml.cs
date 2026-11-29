@@ -117,10 +117,14 @@ public partial class Hero : ContentView
             return;
         _messageTimer = Dispatcher.CreateTimer();
         _messageTimer.Interval = TimeSpan.FromSeconds(3);
-        _messageTimer.Tick += (_, _) =>
+        _messageTimer.Tick += async (_, _) =>
         {
+            // Fade out
+            await RotatingLabel.FadeTo(0, 300);
             _messageIndex = (_messageIndex + 1) % HeroMessages.Length;
             RotatingMessage = HeroMessages[_messageIndex];
+            // Fade back in
+            await RotatingLabel.FadeTo(1, 300);
         };
         _messageTimer.Start();
     }

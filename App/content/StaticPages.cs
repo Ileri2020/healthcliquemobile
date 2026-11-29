@@ -75,24 +75,7 @@ public abstract class StaticInfoPage : ContentPage
     }
 }
 
-public sealed class AboutPage : StaticInfoPage
-{
-    public AboutPage() : base("About Healthclique Limited", "/about",
-        "We believe access to safe, effective, and affordable medicines should be a standard. Healthclique Limited works to improve medicine access in Nigeria and underserved African communities.",
-        ("Who we are", "Healthclique Limited is owned and managed by licensed pharmacists with expertise in pharmaceutical care, supply-chain management, and patient-centered service."),
-        ("Our vision and promise", "We aim to become a trusted digital healthcare platform in Africa. From ordering to delivery, we work to provide a smooth, secure, and memorable experience."),
-        ("Who we serve", "Individuals and families, licensed healthcare professionals, hospitals, clinics, pharmacies, and organizations seeking reliable pharmaceutical products."),
-        ("Quality and integrity", "We prioritize authentic medicines, fair pricing, secure supply chains, temperature-conscious handling, and compliance with applicable pharmaceutical regulations."),
-        ("Why choose HealthClique?", "Authentic products · Pharmacist support · Fast order coordination · Secure account handling · Transparent pricing"),
-        ("Technology", "Our platform supports prescription requests, product discovery, bulk ordering, order management, and access to pharmacy support. It does not replace professional medical care."),
-        ("Our commitment", "We are committed to responsible dispensing, privacy, accessibility, and long-term improvement of healthcare access across Nigeria and Africa."),
-        ("Contact", "Email healthcliquespecialties@gmail.com or call +234 818 876 2448 for pharmacy assistance."))
-    {
-        AddExternalLink("Contact HealthClique", "contact");
-        AddExternalLink("Follow us on Instagram", "https://www.instagram.com/healthclique_specialties?utm_source=qr");
-        AddExternalLink("Email HealthClique", "mailto:healthcliquespecialties@gmail.com");
-    }
-}
+// AboutPage is now a full rich XAML page — see App/about/AboutPage.xaml
 
 public sealed class HelpPage : StaticInfoPage
 {

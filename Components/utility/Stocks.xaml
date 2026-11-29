@@ -29,19 +29,20 @@
                            IsVisible="{Binding IsLoading, Source={x:Reference Root}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <CollectionView ItemsSource="{Binding Products, Source={x:Reference Root}}" SelectionMode="None">
-            <CollectionView.ItemsLayout>
-                <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="10" VerticalItemSpacing="10" />
-            </CollectionView.ItemsLayout>
-            <CollectionView.ItemTemplate>
+        <FlexLayout Direction="Row"
+                    Wrap="Wrap"
+                    JustifyContent="SpaceBetween"
+                    BindableLayout.ItemsSource="{Binding Products, Source={x:Reference Root}}">
+            <BindableLayout.ItemTemplate>
                 <DataTemplate>
-                    <utility:ProductCard Product="{Binding Product}"
+                    <utility:ProductCard WidthRequest="{Binding Source={x:Reference Root}, Path=CardWidth}"
+                                         Product="{Binding Product}"
                                          ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                          UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"
                                          IsAdmin="{Binding Source={x:Reference Root}, Path=IsAdmin}" />
                 </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+            </BindableLayout.ItemTemplate>
+        </FlexLayout>
         <HorizontalStackLayout HorizontalOptions="Center" Spacing="12">
             <ui:Button Text="Previous" Variant="Outline" IsEnabled="{Binding CanGoPrevious, Source={x:Reference Root}}"
                        Command="{Binding PreviousCommand, Source={x:Reference Root}}" />

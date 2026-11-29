@@ -24,4 +24,41 @@ internal static class NavigationUtility
             : $"//{item.Route.TrimStart('/')}";
         await Shell.Current.GoToAsync(route);
     }
+
+    public static bool IsActiveRoute(string? currentPath, string? route)
+    {
+        if (string.IsNullOrWhiteSpace(currentPath) || string.IsNullOrWhiteSpace(route))
+            return false;
+
+        var cur = currentPath.Trim().TrimEnd('/');
+        var r = route.Trim().TrimEnd('/');
+
+        if (string.Equals(cur, r, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var isCurHome = string.IsNullOrEmpty(cur) || cur.Equals("/home", StringComparison.OrdinalIgnoreCase) || cur.Equals("home", StringComparison.OrdinalIgnoreCase);
+        var isRouteHome = string.IsNullOrEmpty(r) || r.Equals("/home", StringComparison.OrdinalIgnoreCase) || r.Equals("home", StringComparison.OrdinalIgnoreCase);
+        if (isCurHome && isRouteHome)
+            return true;
+
+        if ((r.Equals("/store", StringComparison.OrdinalIgnoreCase) || r.Equals("store", StringComparison.OrdinalIgnoreCase)) &&
+            (cur.StartsWith("/store", StringComparison.OrdinalIgnoreCase) || cur.StartsWith("/product", StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        if ((r.Equals("/stock", StringComparison.OrdinalIgnoreCase) && cur.StartsWith("/stock", StringComparison.OrdinalIgnoreCase)) ||
+            (r.Equals("/sales", StringComparison.OrdinalIgnoreCase) && cur.StartsWith("/sales", StringComparison.OrdinalIgnoreCase)) ||
+            (r.Equals("/count", StringComparison.OrdinalIgnoreCase) && cur.StartsWith("/count", StringComparison.OrdinalIgnoreCase)) ||
+            (r.Equals("/expenses", StringComparison.OrdinalIgnoreCase) && cur.StartsWith("/expenses", StringComparison.OrdinalIgnoreCase)) ||
+            (r.Equals("/vitals", StringComparison.OrdinalIgnoreCase) && cur.StartsWith("/vitals", StringComparison.OrdinalIgnoreCase)) ||
+            (r.Equals("/staff", StringComparison.OrdinalIgnoreCase) && cur.StartsWith("/staff", StringComparison.OrdinalIgnoreCase)) ||
+            (r.Equals("/admin", StringComparison.OrdinalIgnoreCase) && cur.StartsWith("/admin", StringComparison.OrdinalIgnoreCase)) ||
+            (r.Equals("/inventory", StringComparison.OrdinalIgnoreCase) && cur.StartsWith("/inventory", StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        return false;
+    }
 }

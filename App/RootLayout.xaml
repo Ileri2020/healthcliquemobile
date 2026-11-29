@@ -17,11 +17,12 @@
                 <utility:Navbar.SideNavigation>
                     <Button Text="☰"
                             FontSize="22"
-                            WidthRequest="44"
-                            HeightRequest="44"
+                            WidthRequest="40"
+                            HeightRequest="40"
                             Padding="0"
+                            CornerRadius="8"
                             BackgroundColor="Transparent"
-                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
+                            TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}"
                             Command="{Binding OpenDrawerCommand, Source={x:Reference Root}}"
                             SemanticProperties.Description="Open navigation menu" />
                 </utility:Navbar.SideNavigation>
@@ -31,12 +32,11 @@
                         <HorizontalStackLayout.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding HomeCommand, Source={x:Reference Root}}" />
                         </HorizontalStackLayout.GestureRecognizers>
-                        <Image Source="healthcliquelogo.svg" HeightRequest="32" WidthRequest="32" Aspect="AspectFit" />
-                        <Label Text="HealthClique"
-                               FontSize="18"
-                               FontAttributes="Bold"
-                               VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                        <Image Source="{AppThemeBinding Light=greenlogo.png, Dark=whitelogo.png}"
+                               HeightRequest="36"
+                               WidthRequest="110"
+                               Aspect="AspectFit"
+                               VerticalOptions="Center" />
                     </HorizontalStackLayout>
                 </utility:Navbar.BrandContent>
 
@@ -45,12 +45,23 @@
                 </utility:Navbar.NavigationContent>
 
                 <utility:Navbar.ActionsContent>
-                    <Button Text="{Binding CartButtonText, Source={x:Reference Root}}"
-                            Style="{StaticResource ThemeButtonOutline}"
-                            Padding="14,6"
-                            HeightRequest="38"
-                            FontSize="13"
-                            Command="{Binding OpenCartCommand, Source={x:Reference Root}}" />
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Button Text="{Binding ThemeToggleText, Source={x:Reference Root}}"
+                                Command="{Binding ToggleThemeCommand, Source={x:Reference Root}}"
+                                Style="{StaticResource ThemeButtonGhost}"
+                                WidthRequest="38"
+                                HeightRequest="38"
+                                CornerRadius="19"
+                                Padding="0"
+                                FontSize="16"
+                                SemanticProperties.Description="Toggle color theme" />
+                        <Button Text="{Binding CartButtonText, Source={x:Reference Root}}"
+                                Style="{StaticResource ThemeButtonOutline}"
+                                Padding="14,6"
+                                HeightRequest="38"
+                                FontSize="13"
+                                Command="{Binding OpenCartCommand, Source={x:Reference Root}}" />
+                    </HorizontalStackLayout>
                 </utility:Navbar.ActionsContent>
 
                 <utility:Navbar.BannerContent>
@@ -83,26 +94,25 @@
                 </BoxView>
 
                 <!-- Left-sliding Drawer Panel -->
-                <Border WidthRequest="300"
+                <Border WidthRequest="320"
                         HorizontalOptions="Start"
                         VerticalOptions="Fill"
                         Padding="16"
                         Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                         StrokeThickness="0,0,1,0"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
                         <!-- Drawer Header -->
                         <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                             <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
                                 <HorizontalStackLayout.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding HomeCommand, Source={x:Reference Root}}" />
                                 </HorizontalStackLayout.GestureRecognizers>
-                                <Image Source="healthcliquelogo.svg" HeightRequest="32" WidthRequest="32" Aspect="AspectFit" />
-                                <Label Text="HealthClique"
-                                       FontSize="18"
-                                       FontAttributes="Bold"
-                                       VerticalOptions="Center"
-                                       TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Image Source="{AppThemeBinding Light=greenlogo.png, Dark=whitelogo.png}"
+                                       HeightRequest="34"
+                                       WidthRequest="110"
+                                       Aspect="AspectFit"
+                                       VerticalOptions="Center" />
                             </HorizontalStackLayout>
                             <Button Grid.Column="1"
                                     Text="✕"
@@ -110,37 +120,180 @@
                                     WidthRequest="36"
                                     HeightRequest="36"
                                     Padding="0"
-                                    BackgroundColor="Transparent"
-                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
+                                    CornerRadius="18"
+                                    Style="{StaticResource ThemeButtonGhost}"
                                     Command="{Binding CloseDrawerCommand, Source={x:Reference Root}}" />
                         </Grid>
 
                         <!-- Drawer Nav Links -->
                         <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Default">
-                            <VerticalStackLayout Spacing="4"
+                            <VerticalStackLayout Spacing="2"
                                                  BindableLayout.ItemsSource="{Binding SideNavigationItems, Source={x:Reference Root}}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Text="{Binding Title}"
-                                                Command="{Binding Command}"
-                                                HorizontalOptions="Fill"
-                                                FontFamily="OpenSansSemibold"
-                                                FontSize="14"
-                                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
-                                                BackgroundColor="Transparent"
-                                                Padding="14,10"
-                                                CornerRadius="6" />
+                                        <Border StrokeThickness="0"
+                                                Padding="10,8"
+                                                StrokeShape="RoundRectangle 10">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Command}" />
+                                            </Border.GestureRecognizers>
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="False">
+                                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                                <Border WidthRequest="30"
+                                                        HeightRequest="30"
+                                                        StrokeThickness="0"
+                                                        StrokeShape="RoundRectangle 6">
+                                                    <Border.Triggers>
+                                                        <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="BackgroundColor" Value="#33FFFFFF" />
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="False">
+                                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}" />
+                                                        </DataTrigger>
+                                                    </Border.Triggers>
+                                                    <Label Text="{Binding Icon}"
+                                                           FontSize="14"
+                                                           HorizontalOptions="Center"
+                                                           VerticalOptions="Center" />
+                                                </Border>
+
+                                                <Label Grid.Column="1"
+                                                       Text="{Binding Title}"
+                                                       FontSize="14"
+                                                       FontFamily="OpenSansSemibold"
+                                                       VerticalOptions="Center">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="FontAttributes" Value="Bold" />
+                                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
+                                                            <Setter Property="FontAttributes" Value="None" />
+                                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+
+                                                <Label Grid.Column="2"
+                                                       Text="›"
+                                                       FontSize="18"
+                                                       FontAttributes="Bold"
+                                                       VerticalOptions="Center">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}" />
+                                                            <Setter Property="Opacity" Value="1.0" />
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
+                                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                                            <Setter Property="Opacity" Value="0.4" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </Grid>
+                                        </Border>
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
                         </ScrollView>
 
-                        <!-- Drawer Footer -->
-                        <Label Grid.Row="2"
-                               Text="© HealthClique"
-                               FontSize="12"
-                               HorizontalOptions="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        <!-- Drawer Footer (User Card / Auth Triggers + Theme Toggle) -->
+                        <Border Grid.Row="2"
+                                StrokeThickness="0"
+                                Padding="0,10,0,0">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                                <!-- Signed-in User Profile Card -->
+                                <Border Grid.Column="0"
+                                        IsVisible="{Binding IsUserSignedIn, Source={x:Reference Root}}"
+                                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        Padding="8"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding AccountCommand, Source={x:Reference Root}}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                                        <!-- Avatar circle -->
+                                        <Border WidthRequest="36"
+                                                HeightRequest="36"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 18"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}">
+                                            <Label Text="{Binding CurrentUserInitials, Source={x:Reference Root}}"
+                                                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}"
+                                                   FontSize="14"
+                                                   FontAttributes="Bold"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+
+                                        <!-- User Name & Role -->
+                                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                            <Label Text="{Binding CurrentUserName, Source={x:Reference Root}}"
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                            <Label Text="{Binding CurrentUserRole, Source={x:Reference Root}}"
+                                                   FontSize="10"
+                                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                        </VerticalStackLayout>
+
+                                        <!-- Sign Out Button -->
+                                        <Button Grid.Column="2"
+                                                Text="Log out"
+                                                FontSize="11"
+                                                Padding="6,2"
+                                                HeightRequest="30"
+                                                CornerRadius="6"
+                                                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}"
+                                                BackgroundColor="Transparent"
+                                                Command="{Binding SignOutCommand, Source={x:Reference Root}}" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Signed-out: Sign in & Sign up buttons -->
+                                <Grid Grid.Column="0"
+                                      IsVisible="{Binding IsUserSignedOut, Source={x:Reference Root}}"
+                                      ColumnDefinitions="*,*"
+                                      ColumnSpacing="6">
+                                    <Button Grid.Column="0"
+                                            Text="Sign in"
+                                            Style="{StaticResource ThemeButtonOutline}"
+                                            HeightRequest="38"
+                                            Padding="8,0"
+                                            FontSize="12"
+                                            Command="{Binding LoginCommand, Source={x:Reference Root}}" />
+                                    <Button Grid.Column="1"
+                                            Text="Sign up"
+                                            Style="{StaticResource ThemeButtonPrimary}"
+                                            HeightRequest="38"
+                                            Padding="8,0"
+                                            FontSize="12"
+                                            Command="{Binding SignupCommand, Source={x:Reference Root}}" />
+                                </Grid>
+
+                                <!-- Theme Toggle Button in Sidebar Footer -->
+                                <Button Grid.Column="1"
+                                        Text="{Binding ThemeToggleText, Source={x:Reference Root}}"
+                                        Command="{Binding ToggleThemeCommand, Source={x:Reference Root}}"
+                                        Style="{StaticResource ThemeButtonGhost}"
+                                        WidthRequest="38"
+                                        HeightRequest="38"
+                                        CornerRadius="19"
+                                        Padding="0"
+                                        FontSize="16"
+                                        SemanticProperties.Description="Toggle color theme" />
+                            </Grid>
+                        </Border>
                     </Grid>
                 </Border>
             </Grid>

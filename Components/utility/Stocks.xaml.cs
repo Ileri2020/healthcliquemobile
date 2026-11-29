@@ -26,6 +26,7 @@ public partial class Stocks : ContentView
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(Stocks), string.Empty);
     public static readonly BindableProperty CurrentPageProperty = BindableProperty.Create(nameof(CurrentPage), typeof(int), typeof(Stocks), 1);
     public static readonly BindableProperty TotalProductsProperty = BindableProperty.Create(nameof(TotalProducts), typeof(int), typeof(Stocks), 0);
+    public static readonly BindableProperty CardWidthProperty = BindableProperty.Create(nameof(CardWidth), typeof(double), typeof(Stocks), 320d);
 
     public Stocks()
     {
@@ -77,6 +78,7 @@ public partial class Stocks : ContentView
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public int CurrentPage { get => (int)GetValue(CurrentPageProperty); private set => SetValue(CurrentPageProperty, value); }
     public int TotalProducts { get => (int)GetValue(TotalProductsProperty); private set => SetValue(TotalProductsProperty, value); }
+    public double CardWidth { get => (double)GetValue(CardWidthProperty); private set => SetValue(CardWidthProperty, value); }
     public bool CanGoPrevious => CurrentPage > 1;
     public bool CanGoNext => CurrentPage < TotalPages;
     public int TotalPages => Math.Max(1, (int)Math.Ceiling((double)TotalProducts / PageSize));
@@ -93,6 +95,18 @@ public partial class Stocks : ContentView
     public event Action<object?, DiscoveryProduct>? ProductSelected;
     public event EventHandler? AddProductRequested;
     public event Action<object?, Exception>? RequestFailed;
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0)
+            return;
+
+        var availableWidth = Math.Max(0, width - 28);
+        var cardWidth = width < 640 ? availableWidth : Math.Max(280, (availableWidth - 10) / 2);
+        if (Math.Abs(CardWidth - cardWidth) > 1)
+            CardWidth = cardWidth;
+    }
 
     public async Task ApplyFiltersAsync()
     {

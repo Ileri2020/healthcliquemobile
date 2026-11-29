@@ -74,6 +74,47 @@ public partial class RootLayout : ContentView
             IsDrawerOpen = false;
             await NavigateToAsync("/home");
         });
+        ToggleThemeCommand = new Command(() =>
+        {
+            if (Application.Current is null) return;
+            var isDark = Application.Current.UserAppTheme == AppTheme.Dark
+                || (Application.Current.UserAppTheme == AppTheme.Unspecified && Application.Current.RequestedTheme == AppTheme.Dark);
+            Application.Current.UserAppTheme = isDark ? AppTheme.Light : AppTheme.Dark;
+            OnPropertyChanged(nameof(ThemeToggleText));
+        });
+        LoginCommand = new Command(async () =>
+        {
+            IsDrawerOpen = false;
+            await NavigateToAsync("/login");
+        });
+        SignupCommand = new Command(async () =>
+        {
+            IsDrawerOpen = false;
+            await NavigateToAsync("/signup");
+        });
+        AccountCommand = new Command(async () =>
+        {
+            IsDrawerOpen = false;
+            await NavigateToAsync("/account");
+        });
+        ChatCommand = new Command(async () =>
+        {
+            IsDrawerOpen = false;
+            await NavigateToAsync("/contact");
+        });
+        SignOutCommand = new Command(async () =>
+        {
+            CommerceSessionState.CurrentUser = null;
+            try
+            {
+                await UtilityApi.SignOutAsync(ApiBaseUrl);
+            }
+            catch
+            {
+            }
+            UpdateNavigationItems();
+            NotifyUserStateChanged();
+        });
 
         InitializeComponent();
         UpdateDrawerState(false);
@@ -125,6 +166,13 @@ public partial class RootLayout : ContentView
     public bool IsCompactLayout { get => (bool)GetValue(IsCompactLayoutProperty); set => SetValue(IsCompactLayoutProperty, value); }
     public bool IsDesktopLayout => !IsCompactLayout;
     public bool IsAdminUser => string.Equals(CommerceSessionState.CurrentUser?.Role, "admin", StringComparison.OrdinalIgnoreCase);
+    public bool IsUserSignedIn => CommerceSessionState.CurrentUser is not null;
+    public bool IsUserSignedOut => CommerceSessionState.CurrentUser is null;
+    public string CurrentUserName => CommerceSessionState.CurrentUser?.Name ?? "Guest";
+    public string CurrentUserRole => CommerceSessionState.CurrentUser?.Role ?? "visitor";
+    public string CurrentUserAvatarUrl => !string.IsNullOrEmpty(CommerceSessionState.CurrentUser?.AvatarUrl) ? CommerceSessionState.CurrentUser.AvatarUrl : "https://res.cloudinary.com/dc5khnuiu/image/upload/v1752627019/uxokaq0djttd7gsslwj9.png";
+    public string CurrentUserInitials => !string.IsNullOrWhiteSpace(CommerceSessionState.CurrentUser?.Name) ? CommerceSessionState.CurrentUser.Name[0].ToString().ToUpperInvariant() : "HC";
+    public string ThemeToggleText => (Application.Current?.UserAppTheme == AppTheme.Dark || (Application.Current?.UserAppTheme == AppTheme.Unspecified && Application.Current?.RequestedTheme == AppTheme.Dark)) ? "☀️" : "🌙";
     public bool ShowAdvert =>
         !CurrentPath.StartsWith("/stock", StringComparison.OrdinalIgnoreCase)
         && !CurrentPath.StartsWith("/sales", StringComparison.OrdinalIgnoreCase)
@@ -144,6 +192,12 @@ public partial class RootLayout : ContentView
     public ICommand RemoveCartItemCommand { get; }
     public ICommand CheckoutCommand { get; }
     public ICommand HomeCommand { get; }
+    public ICommand ToggleThemeCommand { get; }
+    public ICommand LoginCommand { get; }
+    public ICommand SignupCommand { get; }
+    public ICommand SignOutCommand { get; }
+    public ICommand AccountCommand { get; }
+    public ICommand ChatCommand { get; }
     public ObservableCollection<UtilityNavigationItem> DesktopNavItems { get; }
     public ObservableCollection<UtilityNavigationItem> SideNavigationItems { get; }
 
@@ -171,6 +225,7 @@ public partial class RootLayout : ContentView
         {
             CommerceSessionState.CurrentUser = null;
         }
+        NotifyUserStateChanged();
     }
 
     private void OnUnloaded(object? sender, EventArgs args)
@@ -185,8 +240,20 @@ public partial class RootLayout : ContentView
         MainThread.BeginInvokeOnMainThread(() =>
         {
             UpdateNavigationItems();
-            OnPropertyChanged(nameof(IsAdminUser));
+            NotifyUserStateChanged();
         });
+
+    private void NotifyUserStateChanged()
+    {
+        OnPropertyChanged(nameof(IsAdminUser));
+        OnPropertyChanged(nameof(IsUserSignedIn));
+        OnPropertyChanged(nameof(IsUserSignedOut));
+        OnPropertyChanged(nameof(CurrentUserName));
+        OnPropertyChanged(nameof(CurrentUserRole));
+        OnPropertyChanged(nameof(CurrentUserAvatarUrl));
+        OnPropertyChanged(nameof(CurrentUserInitials));
+        OnPropertyChanged(nameof(ThemeToggleText));
+    }
 
     private void UpdateDrawerState(bool isOpen)
     {
@@ -210,6 +277,7 @@ public partial class RootLayout : ContentView
     private void UpdateChromeContext()
     {
         PageNav.CurrentPath = CurrentPath;
+        UpdateItemsActiveState();
         OnPropertyChanged(nameof(ShowAdvert));
         if (_pageFooter is not null)
             _pageFooter.CurrentPath = CurrentPath;
@@ -302,31 +370,32 @@ public partial class RootLayout : ContentView
 #endif
 
             // Drawer in inventory mode
-            AddSideNavigation("/stock", "Stock");
-            AddSideNavigation("/sales", "Sales");
-            AddSideNavigation("/count", "Stock count");
-            AddSideNavigation("/stock/products", "Products");
-            AddSideNavigation("/stock/count", "Stock count entry");
-            AddSideNavigation("/stock/count/all", "Stock count history");
-            AddSideNavigation("/expenses", "Expenses");
-            AddSideNavigation("/contact", "Contact / support");
-            AddSideNavigation("/vitals", "Vitals");
-            AddSideNavigation("/staff", "Register a customer");
-            AddSideNavigation("/sales/all", "All sales");
-            AddSideNavigation("/stock/all", "All stock");
-            AddSideNavigation("/count/all", "Count history");
-            AddSideNavigation("/inventory/analytics", "Inventory analytics");
-            AddSideNavigation("/home", "Home");
-            AddSideNavigation("/account", "My account");
+            AddSideNavigation("/stock", "Stock", "📦");
+            AddSideNavigation("/sales", "Sales", "💳");
+            AddSideNavigation("/count", "Stock count", "📋");
+            AddSideNavigation("/stock/products", "Products", "🏷️");
+            AddSideNavigation("/stock/count", "Stock count entry", "📝");
+            AddSideNavigation("/stock/count/all", "Stock count history", "📚");
+            AddSideNavigation("/expenses", "Expenses", "💵");
+            AddSideNavigation("/contact", "Contact / support", "💬");
+            AddSideNavigation("/vitals", "Vitals", "❤️");
+            AddSideNavigation("/staff", "Register a customer", "👥");
+            AddSideNavigation("/sales/all", "All sales", "🧾");
+            AddSideNavigation("/stock/all", "All stock", "📦");
+            AddSideNavigation("/count/all", "Count history", "📚");
+            AddSideNavigation("/inventory/analytics", "Inventory analytics", "📈");
+            AddSideNavigation("/home", "Home", "🏠");
+            AddSideNavigation("/account", "My account", "👤");
 #if WINDOWS
-            AddSideNavigation("/sync", "Database sync");
+            AddSideNavigation("/sync", "Database sync", "🔄");
 #endif
             if (isAdmin)
             {
-                AddSideNavigation("/admin", "Administration");
-                AddSideNavigation("/admin/analytics", "Store analytics");
-                AddSideNavigation("/sheet", "Data sheet");
+                AddSideNavigation("/admin", "Administration", "⚙️");
+                AddSideNavigation("/admin/analytics", "Store analytics", "📊");
+                AddSideNavigation("/sheet", "Data sheet", "📑");
             }
+            UpdateItemsActiveState();
             return;
         }
 
@@ -342,59 +411,84 @@ public partial class RootLayout : ContentView
 #endif
 
         // Mobile drawer (complete list)
-        AddSideNavigation("/home", "Home");
-        AddSideNavigation("/store", "Store");
-        AddSideNavigation("/products", "Products");
-        AddSideNavigation("/blog", "Clinical insights");
-        AddSideNavigation("/cart", "Cart");
-        AddSideNavigation("/contact", "Contact");
-        AddSideNavigation("/account", "My account");
-        AddSideNavigation("/about", "About");
-        AddSideNavigation("/help", "Help");
-        AddSideNavigation("/lunch", "Lunch");
-        AddSideNavigation("/privacy", "Privacy");
-        AddSideNavigation("/terms", "Terms");
-        AddSideNavigation("/myui", "UI gallery");
+        AddSideNavigation("/home", "Home", "🏠");
+        AddSideNavigation("/store", "Store", "🏪");
+        AddSideNavigation("/products", "Products", "💊");
+        AddSideNavigation("/blog", "Clinical insights", "🩺");
+        AddSideNavigation("/cart", "Cart", "🛒");
+        AddSideNavigation("/contact", "Contact", "💬");
+        AddSideNavigation("/account", "My account", "👤");
+        AddSideNavigation("/about", "About", "ℹ️");
+        AddSideNavigation("/help", "Help", "❓");
+        AddSideNavigation("/lunch", "Lunch", "🥗");
+        AddSideNavigation("/privacy", "Privacy", "🔒");
+        AddSideNavigation("/terms", "Terms", "📄");
+        AddSideNavigation("/myui", "UI gallery", "🎨");
 #if WINDOWS
-        AddSideNavigation("/sync", "Database sync");
+        AddSideNavigation("/sync", "Database sync", "🔄");
 #endif
 
         if (CommerceSessionState.CurrentUser is null)
         {
-            AddSideNavigation("/login", "Sign in");
-            AddSideNavigation("/signup", "Create account");
+            AddSideNavigation("/login", "Sign in", "🔑");
+            AddSideNavigation("/signup", "Create account", "✨");
         }
 
         if (hasInventoryAccess)
         {
-            AddSideNavigation("/stock", "Stock");
-            AddSideNavigation("/sales", "Sales");
-            AddSideNavigation("/count", "Stock count");
-            AddSideNavigation("/stock/count", "Stock count entry");
-            AddSideNavigation("/count/all", "Count history");
-            AddSideNavigation("/expenses", "Expenses");
-            AddSideNavigation("/vitals", "Vitals");
-            AddSideNavigation("/staff", "Register a customer");
-            AddSideNavigation("/sales/all", "All sales");
-            AddSideNavigation("/stock/products", "Products");
-            AddSideNavigation("/stock/all", "All stock");
-            AddSideNavigation("/stock/count/all", "Stock count history");
-            AddSideNavigation("/inventory", "Inventory dashboard");
-            AddSideNavigation("/inventory/analytics", "Inventory analytics");
+            AddSideNavigation("/stock", "Stock", "📦");
+            AddSideNavigation("/sales", "Sales", "💳");
+            AddSideNavigation("/count", "Stock count", "📋");
+            AddSideNavigation("/stock/count", "Stock count entry", "📝");
+            AddSideNavigation("/count/all", "Count history", "📚");
+            AddSideNavigation("/expenses", "Expenses", "💵");
+            AddSideNavigation("/vitals", "Vitals", "❤️");
+            AddSideNavigation("/staff", "Register a customer", "👥");
+            AddSideNavigation("/sales/all", "All sales", "🧾");
+            AddSideNavigation("/stock/products", "Products", "🏷️");
+            AddSideNavigation("/stock/all", "All stock", "📦");
+            AddSideNavigation("/stock/count/all", "Stock count history", "📚");
+            AddSideNavigation("/inventory", "Inventory dashboard", "📊");
+            AddSideNavigation("/inventory/analytics", "Inventory analytics", "📈");
         }
         if (isAdmin)
         {
-            AddSideNavigation("/admin", "Administration");
-            AddSideNavigation("/admin/analytics", "Store analytics");
-            AddSideNavigation("/sheet", "Data sheet");
+            AddSideNavigation("/admin", "Administration", "⚙️");
+            AddSideNavigation("/admin/analytics", "Store analytics", "📊");
+            AddSideNavigation("/sheet", "Data sheet", "📑");
         }
+        UpdateItemsActiveState();
     }
 
     private void AddDesktopNavigation(string route, string title) =>
         DesktopNavItems.Add(CreateNavigationItem(route, title));
 
-    private void AddSideNavigation(string route, string title) =>
-        SideNavigationItems.Add(CreateNavigationItem(route, title));
+    private void AddSideNavigation(string route, string title, string icon = "•") =>
+        SideNavigationItems.Add(CreateNavigationItem(route, title, icon));
+
+    private void UpdateItemsActiveState()
+    {
+        foreach (var item in DesktopNavItems)
+            item.IsActive = NavigationUtility.IsActiveRoute(CurrentPath, item.Route);
+        foreach (var item in SideNavigationItems)
+            item.IsActive = NavigationUtility.IsActiveRoute(CurrentPath, item.Route);
+        PageNav?.UpdateActiveStates();
+    }
+
+    private UtilityNavigationItem CreateNavigationItem(string route, string title, string icon = "") =>
+        new()
+        {
+            Name = title,
+            Title = title,
+            Route = route,
+            Icon = icon,
+            IsActive = NavigationUtility.IsActiveRoute(CurrentPath, route),
+            Command = new Command(async () =>
+            {
+                IsDrawerOpen = false;
+                await NavigateToAsync(route);
+            })
+        };
 
     public async Task NavigateToAsync(string path)
     {
@@ -606,17 +700,4 @@ public partial class RootLayout : ContentView
             parameters.Add(query);
         await NavigateShellAsync(parameters.Count == 0 ? shellRoute : $"{shellRoute}?{string.Join("&", parameters)}");
     }
-
-    private UtilityNavigationItem CreateNavigationItem(string route, string title) =>
-        new()
-        {
-            Name = title,
-            Title = title,
-            Route = route,
-            Command = new Command(async () =>
-            {
-                IsDrawerOpen = false;
-                await NavigateToAsync(route);
-            })
-        };
 }

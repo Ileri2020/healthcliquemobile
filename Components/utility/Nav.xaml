@@ -11,16 +11,38 @@
                                BindableLayout.ItemsSource="{Binding Items, Source={x:Reference Root}}">
             <BindableLayout.ItemTemplate>
                 <DataTemplate>
-                    <Button Text="{Binding Title}"
-                            Command="{Binding Command}"
-                            FontFamily="OpenSansSemibold"
-                            FontSize="14"
-                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
+                    <Border StrokeThickness="0"
                             BackgroundColor="Transparent"
                             Padding="12,6"
-                            CornerRadius="6"
-                            HeightRequest="36"
-                            VerticalOptions="Center" />
+                            HeightRequest="40"
+                            VerticalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Command}" />
+                        </Border.GestureRecognizers>
+                        <Grid RowDefinitions="*,Auto" RowSpacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding Title}"
+                                   FontSize="14"
+                                   FontFamily="OpenSansSemibold"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                        <Setter Property="FontAttributes" Value="Bold" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
+                                        <Setter Property="FontAttributes" Value="None" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <BoxView Grid.Row="1"
+                                     HeightRequest="2"
+                                     CornerRadius="1"
+                                     Color="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}"
+                                     IsVisible="{Binding IsActive}" />
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </BindableLayout.ItemTemplate>
         </HorizontalStackLayout>

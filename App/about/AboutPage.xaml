@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:EEE.ClientApp"
+             x:Class="EEE.ClientApp.Pages.AboutPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
+
+    <app:RootLayout x:Name="PageLayout" CurrentPath="/about">
+        <ScrollView>
+            <VerticalStackLayout Spacing="24" Padding="16,16,16,80">
+
+                <!-- ═══════════════════════════════════════════════════
+                     HEADER — "About Us" badge · two-tone title · intro
+                     ═══════════════════════════════════════════════════ -->
+                <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <!-- "About Us" pill badge -->
+                    <Border HorizontalOptions="Center"
+                            Padding="12,4"
+                            StrokeShape="RoundRectangle 20"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
+                            BackgroundColor="Transparent">
+                        <Label Text="About Us" FontSize="13" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                    </Border>
+
+                    <!-- Two-tone title: "Healthclique" (foreground) + "Limited" (primary) -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="6">
+                        <Label Text="Healthclique"
+                               FontSize="34" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                        <Label Text="Limited"
+                               FontSize="34" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                    </HorizontalStackLayout>
+
+                    <Label Text="We believe that access to safe, effective, and affordable medicines should never be a privilege—it should be a standard. We are a forward-thinking healthcare company dedicated to solving the complex challenges surrounding medicine access in Nigeria and across underserved African communities."
+                           FontSize="15" HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                </VerticalStackLayout>
+
+                <!-- ═══════════════════════════════════════════════════
+                     WHO WE ARE + VISION — 2-col grid on wide, stack on narrow
+                     ═══════════════════════════════════════════════════ -->
+                <Grid x:Name="WhoVisionGrid" ColumnDefinitions="*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12" RowSpacing="12">
+
+                    <!-- Who We Are card -->
+                    <Border Grid.Row="0"
+                            Padding="16"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}">
+                        <!-- Primary top-accent bar -->
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="👥" FontSize="28"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                            <Label Text="Who We Are" FontSize="20" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            <Label Text="Healthclique Limited is owned and managed by licensed Pharmacists with deep expertise in pharmaceutical care, supply chain management, and patient-centered service delivery. We operate in full compliance with all regulatory requirements governing the pharmaceutical sector, ensuring that every product and service we provide meets the highest standards of safety, quality, and authenticity."
+                                   FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Our Vision & Promise card -->
+                    <Border Grid.Row="1"
+                            Padding="16"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="#6366F1">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="💗" FontSize="28" TextColor="#6366F1" />
+                            <Label Text="Our Vision &amp; Promise" FontSize="20" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            <Label FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Vision: " FontAttributes="Bold" />
+                                        <Span Text="To become Africa's most trusted digital healthcare platform, transforming how medicines are accessed and delivered—one community at a time." />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Promise: " FontAttributes="Bold" />
+                                        <Span Text="From the moment you place an order to the time it arrives at your doorstep, we are committed to delivering a smooth, secure, and memorable experience. At Healthclique Limited, your health is not just our business—it is our purpose." />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- ═══════════════════════════════════════════════════
+                     STATS — animated countup grid 2×2
+                     ═══════════════════════════════════════════════════ -->
+                <Grid x:Name="StatsGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12" RowSpacing="12">
+                    <!-- Stat 0: Prescriptions Filled -->
+                    <Border Grid.Row="0" Grid.Column="0" Padding="16"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                            <Label x:Name="Stat0Label" Text="0"
+                                   FontSize="34" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                            <Label Text="Prescriptions Filled" FontSize="12" HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <!-- Stat 1: Partner Clinics -->
+                    <Border Grid.Row="0" Grid.Column="1" Padding="16"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                            <Label x:Name="Stat1Label" Text="0"
+                                   FontSize="34" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                            <Label Text="Partner Clinics" FontSize="12" HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <!-- Stat 2: Expert Pharmacists -->
+                    <Border Grid.Row="1" Grid.Column="0" Padding="16"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                            <Label x:Name="Stat2Label" Text="0"
+                                   FontSize="34" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                            <Label Text="Expert Pharmacists" FontSize="12" HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <!-- Stat 3: Delivery Success Rate -->
+                    <Border Grid.Row="1" Grid.Column="1" Padding="16"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                            <Label x:Name="Stat3Label" Text="0"
+                                   FontSize="34" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                            <Label Text="Delivery Success Rate (%)" FontSize="12" HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Separator -->
+                <BoxView HeightRequest="1" Margin="0,4"
+                         Color="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" />
+
+                <!-- ═══════════════════════════════════════════════════
+                     WHAT WE DO
+                     ═══════════════════════════════════════════════════ -->
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="What We Do" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                    <Label Text="We leverage a holistic, technology-driven approach to bridge the gap between patients, healthcare professionals, and essential medicines. Our robust platform is designed to serve:"
+                           FontSize="14" HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+
+                    <!-- 3 audience cards -->
+                    <Grid x:Name="AudienceGrid" ColumnDefinitions="*" RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="12">
+                        <!-- Individuals & Families -->
+                        <Border Grid.Row="0" Padding="16"
+                                StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Border HorizontalOptions="Center" WidthRequest="48" HeightRequest="48"
+                                        StrokeShape="RoundRectangle 24" BackgroundColor="{AppThemeBinding Light=#1A22C55E, Dark=#1A22C55E}"
+                                        Stroke="Transparent" Padding="0">
+                                    <Label Text="👥" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <Label Text="Individuals &amp; Families" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <Label Text="Who need to conveniently fill prescriptions safely and affordably."
+                                       FontSize="13" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <!-- Healthcare Professionals -->
+                        <Border Grid.Row="1" Padding="16"
+                                StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Border HorizontalOptions="Center" WidthRequest="48" HeightRequest="48"
+                                        StrokeShape="RoundRectangle 24" BackgroundColor="{AppThemeBinding Light=#1A22C55E, Dark=#1A22C55E}"
+                                        Stroke="Transparent" Padding="0">
+                                    <Label Text="📈" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <Label Text="Healthcare Professionals" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <Label Text="Sourcing authentic medications for personal use or for their patients."
+                                       FontSize="13" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <!-- Organizations -->
+                        <Border Grid.Row="2" Padding="16"
+                                StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Border HorizontalOptions="Center" WidthRequest="48" HeightRequest="48"
+                                        StrokeShape="RoundRectangle 24" BackgroundColor="{AppThemeBinding Light=#1A22C55E, Dark=#1A22C55E}"
+                                        Stroke="Transparent" Padding="0">
+                                    <Label Text="🏢" FontSize="22" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <Label Text="Organizations" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <Label Text="Institutions requiring bulk or highly specialized medicine supply."
+                                       FontSize="13" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- AI-Powered System card -->
+                    <Border Padding="20"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
+                            BackgroundColor="{AppThemeBinding Light=#0D22C55E, Dark=#0D22C55E}">
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="52" HeightRequest="52"
+                                    StrokeShape="RoundRectangle 26"
+                                    BackgroundColor="{AppThemeBinding Light=#1A22C55E, Dark=#1A22C55E}"
+                                    Stroke="Transparent" Padding="0">
+                                <Label Text="🧠" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Text="AI-Powered System" FontSize="22" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            <Label Text="With our advanced AI-powered system, accessing medications has never been easier. Simply upload your prescription or request, and our intelligent platform handles verification, sourcing, and fulfillment—delivering a seamless, stress-free experience from start to finish."
+                                   FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Growth Impact — simple bar chart -->
+                    <Border Padding="16"
+                            StrokeShape="RoundRectangle 14"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Our Growth Impact (2026)" FontSize="16" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            <Label Text="Monthly Prescriptions Processed" FontSize="12"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            <!-- Bar chart: 7 months Jan–Jul, heights proportional to data -->
+                            <Grid x:Name="ChartGrid" ColumnDefinitions="*,*,*,*,*,*,*" HeightRequest="120"
+                                  ColumnSpacing="6" VerticalOptions="End">
+                                <!-- bars are built in code-behind -->
+                            </Grid>
+                            <!-- Month labels -->
+                            <Grid ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="6">
+                                <Label Grid.Column="0" Text="Jan" FontSize="10" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                <Label Grid.Column="1" Text="Feb" FontSize="10" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                <Label Grid.Column="2" Text="Mar" FontSize="10" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                <Label Grid.Column="3" Text="Apr" FontSize="10" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                <Label Grid.Column="4" Text="May" FontSize="10" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                <Label Grid.Column="5" Text="Jun" FontSize="10" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                <Label Grid.Column="6" Text="Jul" FontSize="10" HorizontalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- ═══════════════════════════════════════════════════
+                     COMMITMENT TO QUALITY & INTEGRITY
+                     ═══════════════════════════════════════════════════ -->
+                <Border Padding="20"
+                        StrokeShape="RoundRectangle 14"
+                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="🛡️" FontSize="32"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                        <Label Text="Commitment to Quality &amp; Integrity" FontSize="20" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                        <Label Text="Integrity is the foundation of everything we do. Our mission aligns closely with the Nigerian National Drug Policy."
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        <!-- Bullet points -->
+                        <VerticalStackLayout Spacing="8">
+                            <HorizontalStackLayout Spacing="10">
+                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
+                                         Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Medicines are safe, effective, and of the highest quality." FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="10">
+                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
+                                         Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Pricing remains fair and accessible." FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="10">
+                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
+                                         Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Supply chains are secure, transparent, and reliable." FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="10">
+                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
+                                         Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Sourcing highly specialized and extemporaneous medications tailored to patient needs." FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ═══════════════════════════════════════════════════
+                     WHY CHOOSE HEALTHCLIQUE — 5 individual feature cards
+                     ═══════════════════════════════════════════════════ -->
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Why Choose Healthclique?" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                    <Grid x:Name="WhyGrid" ColumnDefinitions="*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                          RowSpacing="12">
+                        <!-- Trusted Expertise -->
+                        <Border Grid.Row="0" Padding="16" StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="🛡️" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Trusted Expertise" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <Label Text="Led by qualified Pharmacists who understand your healthcare needs." FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <!-- Convenience -->
+                        <Border Grid.Row="1" Padding="16" StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="💊" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Convenience" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <Label Text="Easy prescription uploads and fast processing." FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <!-- Innovation -->
+                        <Border Grid.Row="2" Padding="16" StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="🤖" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Innovation" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <Label Text="AI-driven solutions for smarter, faster access to medicines." FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <!-- Wide Coverage -->
+                        <Border Grid.Row="3" Padding="16" StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="📍" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Wide Coverage" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <Label Text="Serving both individuals and healthcare providers anywhere." FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <!-- Reliable Delivery -->
+                        <Border Grid.Row="4" Padding="16" StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="🚚" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="Reliable Delivery" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <Label Text="A robust supply chain that ensures prompt doorstep delivery." FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- ═══════════════════════════════════════════════════
+                     FOOTER NOTE + SOCIAL LINKS
+                     ═══════════════════════════════════════════════════ -->
+                <VerticalStackLayout Spacing="16">
+                    <BoxView HeightRequest="1"
+                             Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
+                             Opacity="0.15" />
+                    <Label Text="Healthclique Limited — Simplifying access to quality medicines through innovation, integrity, and care."
+                           FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+
+                    <!-- Compact social link buttons (matching web "px-4 py-2 rounded-xl bg-slate-100" style) -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="12">
+                        <Border Padding="12,8" StrokeShape="RoundRectangle 12"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer x:Name="InstagramTap" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="📸" FontSize="16" VerticalOptions="Center" />
+                                <Label Text="Follow us on Instagram" FontSize="13" FontAttributes="Bold" VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="12">
+                        <Border Padding="12,8" StrokeShape="RoundRectangle 12"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer x:Name="EmailTap" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="✉️" FontSize="16" VerticalOptions="Center" />
+                                <Label Text="Email Us" FontSize="13" FontAttributes="Bold" VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </app:RootLayout>
+</ContentPage>
