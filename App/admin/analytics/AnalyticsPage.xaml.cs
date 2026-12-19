@@ -40,8 +40,7 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
             : "Store performance and activity for the selected period.");
         try
         {
-            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            if (user is not null) CommerceSessionState.CurrentUser = user;
+            var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
             var isAdmin = string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase);
             var allowed = isAdmin || (_inventoryMode && string.Equals(user?.Role, "staff", StringComparison.OrdinalIgnoreCase));
             if (!allowed)

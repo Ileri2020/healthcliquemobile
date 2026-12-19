@@ -91,12 +91,13 @@
             </FlexLayout>
         </VerticalStackLayout>
 
-        <Grid x:Name="HeroImagePanel" Grid.Row="0" Grid.Column="1" IsVisible="False" MaximumWidthRequest="576"
+        <Grid x:Name="HeroImagePanel" Grid.Row="0" Grid.Column="1" MaximumWidthRequest="576"
               ui:TailwindStyle.Classes="w-full max-w-xl mx-auto">
             <Border x:Name="HeroImageBorder" HeightRequest="500" Rotation="2" BackgroundColor="#F1F7F2"
                     Stroke="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}"
                     StrokeThickness="8" StrokeShape="RoundRectangle 24" Padding="0" Shadow="{StaticResource TWShadowLg}">
-                <Image Source="{Binding HeroImageUrl, Source={x:Reference Root}}" Aspect="AspectFill" Scale="1.1" />
+                <Image Source="{Binding HeroImageUrl, Source={x:Reference Root}}" Aspect="AspectFill" Scale="1.1"
+                       SemanticProperties.Description="Expert pharmacist" />
             </Border>
             <Border HorizontalOptions="Start" VerticalOptions="End" Margin="0,0,0,-12" Padding="14,10"
                     BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"

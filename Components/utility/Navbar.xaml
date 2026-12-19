@@ -11,7 +11,7 @@
         <VerticalStackLayout Spacing="0">
             <Grid x:Name="HeaderGrid" RowDefinitions="Auto,Auto"
                   Padding="0"
-                  ui:TailwindStyle.Classes="px-4 py-2"
+                  ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-2"
                   ColumnSpacing="{StaticResource TWSpacing3}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />

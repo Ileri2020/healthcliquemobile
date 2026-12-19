@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.Features">
-    <VerticalStackLayout Padding="{StaticResource TWSpacing4}" Spacing="{StaticResource TWSpacing3}">
+    <VerticalStackLayout Padding="{StaticResource TWSpacing4}" Spacing="{StaticResource TWSpacing3}"
+                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
         <Label Text="Why Choose Us" FontSize="{StaticResource TWText2Xl}" FontAttributes="Bold"
                HorizontalTextAlignment="Center"
                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />

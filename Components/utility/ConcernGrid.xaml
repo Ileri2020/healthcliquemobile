@@ -4,7 +4,8 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.ConcernGrid"
              x:Name="Root">
-    <VerticalStackLayout Spacing="{StaticResource TWSpacing2_5}" Padding="{StaticResource TWSpacing4}">
+    <VerticalStackLayout Spacing="{StaticResource TWSpacing2_5}" Padding="{StaticResource TWSpacing4}"
+                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
         <Label Text="Shop by Health Concern" FontSize="{StaticResource TWText2Xl}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
         <Label Text="Find exactly what you need for your specific wellness goals" HorizontalTextAlignment="Center"

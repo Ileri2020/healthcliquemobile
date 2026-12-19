@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Text.Json.Serialization;
 using System.Windows.Input;
@@ -12,6 +15,7 @@ public sealed class UtilityNavigationItem : INotifyPropertyChanged
     public string Title { get; set; } = string.Empty;
     public string Route { get; set; } = string.Empty;
     public string? Icon { get; set; }
+    public ImageSource? NavIcon { get; set; }
     public ICommand? Command { get; set; }
 
     public bool IsActive
@@ -28,6 +32,64 @@ public sealed class UtilityNavigationItem : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+public sealed class BatchObservableCollection<T> : ObservableCollection<T>
+{
+    private int _updateDepth;
+    private bool _hasChanges;
+
+    public void BeginUpdate() => _updateDepth++;
+
+    public void EndUpdate()
+    {
+        if (_updateDepth == 0)
+            throw new InvalidOperationException("EndUpdate must match a preceding BeginUpdate.");
+        if (--_updateDepth != 0 || !_hasChanges)
+            return;
+
+        _hasChanges = false;
+        base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+        base.OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+        base.OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+    }
+
+    protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
+    {
+        if (_updateDepth > 0)
+        {
+            _hasChanges = true;
+            return;
+        }
+        base.OnCollectionChanged(e);
+    }
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        if (_updateDepth > 0)
+        {
+            _hasChanges = true;
+            return;
+        }
+        base.OnPropertyChanged(e);
+    }
+}
+
+public static class NavigationIconSource
+{
+    private static readonly ConcurrentDictionary<string, ImageSource> Cache = new(StringComparer.Ordinal);
+
+    public static ImageSource Get(string assetName) =>
+        Cache.GetOrAdd(assetName, static name => ImageSource.FromFile(GetFileName(name)));
+
+    private static string GetFileName(string assetName)
+    {
+#if WINDOWS
+        return $"{assetName}.scale-100.png";
+#else
+        return $"{assetName}.svg";
+#endif
+    }
 }
 
 public sealed class SocialLink

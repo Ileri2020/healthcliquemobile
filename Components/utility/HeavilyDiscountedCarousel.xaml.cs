@@ -16,7 +16,7 @@ public partial class HeavilyDiscountedCarousel : DeferredContentView
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, propertyChanged: OnIdentityChanged);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(HeavilyDiscountedCarousel), "visitor", propertyChanged: OnIdentityChanged);
-    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
+    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(HeavilyDiscountedCarousel), true);
     public static readonly BindableProperty IsManageOpenProperty = BindableProperty.Create(nameof(IsManageOpen), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
     public static readonly BindableProperty ProductSearchProperty = BindableProperty.Create(nameof(ProductSearch), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, BindingMode.TwoWay, propertyChanged: OnProductSearchChanged);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(HeavilyDiscountedCarousel), false);

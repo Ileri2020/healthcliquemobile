@@ -6,8 +6,9 @@
              x:Class="EEE.Components.Utility.PartnerBrands"
              x:Name="Root">
     <VerticalStackLayout Padding="0,20" Spacing="{StaticResource TWSpacing3}"
-                         ui:TailwindStyle.Classes="py-5 md:py-10">
-        <VerticalStackLayout Spacing="8" HorizontalOptions="Fill">
+                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto py-5 md:py-10">
+        <VerticalStackLayout Spacing="8" HorizontalOptions="Fill" Padding="16,0"
+                             ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <Label Text="OUR GLOBAL NETWORK" FontSize="13" FontAttributes="Bold" CharacterSpacing="1.4" HorizontalTextAlignment="Center" TextColor="#3B82F6" />
             <Label Text="Elite Pharmaceutical Partners" FontSize="34" FontAttributes="Bold" HorizontalTextAlignment="Center"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -22,7 +23,8 @@
             <ui:Button Text="Add company" Command="{Binding NewCommand, Source={x:Reference Root}}" />
             <ui:Button Text="Save order" Variant="Outline" Command="{Binding SaveOrderCommand, Source={x:Reference Root}}" />
         </HorizontalStackLayout>
-        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}">
+        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}"
+              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <ui:SkeletonPlaceholder HeightRequest="140" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
             <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="140" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
         </Grid>
@@ -33,6 +35,7 @@
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
         <ui:AutoPlayCarousel x:Name="BrandsCarousel" ItemsSource="{Binding BrandRowOne, Source={x:Reference Root}}"
                              IsVisible="{Binding HasBrands, Source={x:Reference Root}}" HeightRequest="140"
+                             ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto"
                              AutoPlayIntervalSeconds="8" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="7">
             <ui:AutoPlayCarousel.ItemsLayout>
                 <LinearItemsLayout Orientation="Horizontal" ItemSpacing="20" />
@@ -46,11 +49,11 @@
                 </DataTemplate>
             </ui:AutoPlayCarousel.ItemTemplate>
         </ui:AutoPlayCarousel>
-        <ui:AutoPlayCarousel x:Name="BrandsCarouselMiddle" ItemsSource="{Binding BrandRowTwo, Source={x:Reference Root}}" IsVisible="{Binding HasBrands, Source={x:Reference Root}}" HeightRequest="140" AutoPlayIntervalSeconds="8" AutoPlayReverse="True" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="7">
+        <ui:AutoPlayCarousel x:Name="BrandsCarouselMiddle" ItemsSource="{Binding BrandRowTwo, Source={x:Reference Root}}" IsVisible="{Binding HasBrands, Source={x:Reference Root}}" HeightRequest="140" AutoPlayIntervalSeconds="8" AutoPlayReverse="True" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="7" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <ui:AutoPlayCarousel.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="20" /></ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate><DataTemplate><Border WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference BrandsCarouselMiddle}}" HeightRequest="120" Padding="18,12" Stroke="#E5ECF5" StrokeThickness="1" StrokeShape="RoundRectangle 18" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"><Border.GestureRecognizers><TapGestureRecognizer Command="{Binding Source={x:Reference Root}, Path=SelectCommand}" CommandParameter="{Binding .}" /></Border.GestureRecognizers><VerticalStackLayout Spacing="6" VerticalOptions="Center"><Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" /><Label Text="{Binding Products, StringFormat='{0} PRODUCTS'}" FontSize="10" CharacterSpacing="1" HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" /><HorizontalStackLayout IsVisible="{Binding Source={x:Reference Root}, Path=IsAdmin}" HorizontalOptions="Center" Spacing="4"><ui:Button Text="Edit" Variant="Outline" Command="{Binding Source={x:Reference Root}, Path=EditCommand}" CommandParameter="{Binding .}" /><ui:Button Text="Delete" Variant="Destructive" Command="{Binding Source={x:Reference Root}, Path=DeleteCommand}" CommandParameter="{Binding .}" /></HorizontalStackLayout></VerticalStackLayout></Border></DataTemplate></ui:AutoPlayCarousel.ItemTemplate>
         </ui:AutoPlayCarousel>
-        <ui:AutoPlayCarousel x:Name="BrandsCarouselBottom" ItemsSource="{Binding BrandRowThree, Source={x:Reference Root}}" IsVisible="{Binding HasBrands, Source={x:Reference Root}}" HeightRequest="140" AutoPlayIntervalSeconds="8" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="7">
+        <ui:AutoPlayCarousel x:Name="BrandsCarouselBottom" ItemsSource="{Binding BrandRowThree, Source={x:Reference Root}}" IsVisible="{Binding HasBrands, Source={x:Reference Root}}" HeightRequest="140" AutoPlayIntervalSeconds="8" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="7" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <ui:AutoPlayCarousel.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="20" /></ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate><DataTemplate><Border WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference BrandsCarouselBottom}}" HeightRequest="120" Padding="18,12" Stroke="#E5ECF5" StrokeThickness="1" StrokeShape="RoundRectangle 18" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"><Border.GestureRecognizers><TapGestureRecognizer Command="{Binding Source={x:Reference Root}, Path=SelectCommand}" CommandParameter="{Binding .}" /></Border.GestureRecognizers><VerticalStackLayout Spacing="6" VerticalOptions="Center"><Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" /><Label Text="{Binding Products, StringFormat='{0} PRODUCTS'}" FontSize="10" CharacterSpacing="1" HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" /><HorizontalStackLayout IsVisible="{Binding Source={x:Reference Root}, Path=IsAdmin}" HorizontalOptions="Center" Spacing="4"><ui:Button Text="Edit" Variant="Outline" Command="{Binding Source={x:Reference Root}, Path=EditCommand}" CommandParameter="{Binding .}" /><ui:Button Text="Delete" Variant="Destructive" Command="{Binding Source={x:Reference Root}, Path=DeleteCommand}" CommandParameter="{Binding .}" /></HorizontalStackLayout></VerticalStackLayout></Border></DataTemplate></ui:AutoPlayCarousel.ItemTemplate>
         </ui:AutoPlayCarousel>

@@ -16,8 +16,8 @@
                        PlaceholderColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Grid.Column="1" Text="⌕" FontSize="25" CornerRadius="11" Padding="0"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentForegroundLight}, Dark={StaticResource ThemeAccentForegroundDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
+                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}"
                         Command="{Binding SearchCommand, Source={x:Reference Root}}"
                         SemanticProperties.Description="Search products" />
             </Grid>
@@ -59,8 +59,5 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-        <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
-               IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
-               TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
     </VerticalStackLayout>
 </ContentView>

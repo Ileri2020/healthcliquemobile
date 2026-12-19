@@ -145,7 +145,7 @@ public sealed class PrivacyPage : StaticInfoPage
         AddExternalLink("Contact privacy support", "contact");
         Loaded += async (_, _) =>
         {
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
             if (user is not null)
                 AddTermsAgreements(user.Id);
         };
@@ -165,7 +165,7 @@ public sealed class TermsPage : StaticInfoPage
         AddExternalLink("Contact support", "contact");
         Loaded += async (_, _) =>
         {
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
             if (user is not null)
                 AddTermsAgreements(user.Id);
         };

@@ -16,7 +16,7 @@ public partial class FeaturedCategories : DeferredContentView
     private bool _hasLoaded;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(FeaturedCategories), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(FeaturedCategories), false, propertyChanged: OnAdminChanged);
-    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedCategories), false);
+    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedCategories), true);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(FeaturedCategories), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(FeaturedCategories), string.Empty);
     public static readonly BindableProperty HasCategoriesProperty = BindableProperty.Create(nameof(HasCategories), typeof(bool), typeof(FeaturedCategories), false);

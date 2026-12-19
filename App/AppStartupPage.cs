@@ -1,4 +1,5 @@
 using EEE;
+using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
 
@@ -89,6 +90,12 @@ public sealed class AppStartupPage : ContentPage
             var window = Application.Current?.Windows
                 .FirstOrDefault(candidate => ReferenceEquals(candidate.Page, this))
                 ?? throw new InvalidOperationException("The startup page is not attached to an application window.");
+#if WINDOWS
+            if (DesktopSessionDefaults.Enabled
+                && CommerceSessionState.CurrentUser is null
+                && !CommerceSessionState.HasCheckedSession)
+                CommerceSessionState.CurrentUser = DesktopSessionDefaults.CreateStaffUser();
+#endif
             var shell = _createShell();
             LogStartupStage("App shell created; attaching to window");
             window.Page = shell;

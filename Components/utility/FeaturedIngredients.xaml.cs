@@ -11,7 +11,7 @@ public partial class FeaturedIngredients : DeferredContentView
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private bool _hasLoaded;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(FeaturedIngredients), string.Empty, propertyChanged: OnApiBaseUrlChanged);
-    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedIngredients), false);
+    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedIngredients), true);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(FeaturedIngredients), false);
     public static readonly BindableProperty HasIngredientsProperty = BindableProperty.Create(nameof(HasIngredients), typeof(bool), typeof(FeaturedIngredients), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(FeaturedIngredients), string.Empty);

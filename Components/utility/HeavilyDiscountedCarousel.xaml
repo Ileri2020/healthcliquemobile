@@ -26,6 +26,12 @@
                            Command="{Binding OpenManageCommand, Source={x:Reference Root}}" />
             </VerticalStackLayout>
         </Grid>
+        <HorizontalStackLayout IsVisible="{Binding IsLoading, Source={x:Reference Root}}" Spacing="12" Padding="16,0"
+                               ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+            <Border WidthRequest="220" HeightRequest="320" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+            <Border WidthRequest="220" HeightRequest="320" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+            <Border WidthRequest="220" HeightRequest="320" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+        </HorizontalStackLayout>
         <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
                            IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
@@ -35,6 +41,7 @@
         <ui:AutoPlayCarousel x:Name="DealsCarouselOne" ItemsSource="{Binding RowOne, Source={x:Reference Root}}"
                              IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
                              HeightRequest="340"
+                             ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto"
                              MediumColumns="3" LargeColumns="4" ExtraLargeColumns="5" TwoXlColumns="5"
                              AutoPlayIntervalSeconds="3.5"
                              HorizontalScrollBarVisibility="Never">
@@ -78,6 +85,7 @@
         <ui:AutoPlayCarousel x:Name="DealsCarouselTwo" ItemsSource="{Binding RowTwo, Source={x:Reference Root}}"
                              IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
                              HeightRequest="340"
+                             ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto"
                              MediumColumns="3" LargeColumns="4" ExtraLargeColumns="5" TwoXlColumns="5"
                              AutoPlayIntervalSeconds="3.5"
                              AutoPlayReverse="True"

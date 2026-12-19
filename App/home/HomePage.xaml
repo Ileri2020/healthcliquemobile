@@ -62,6 +62,34 @@
                         Style="{StaticResource ThemeButtonPrimary}"
                         Command="{Binding ContactCommand, Source={x:Reference HomeHero}}" />
             </VerticalStackLayout>
+
+            <ui:Dialog Title="Manage Home Sections"
+                       IsOpen="{Binding IsHomeSectionsManagerOpen, Source={x:Reference HomeRoot}, Mode=TwoWay}">
+                <ui:Dialog.BodyContent>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Select products for the home page featured section (maximum 16)." />
+                        <Label Text="{Binding StatusMessage, Source={x:Reference HomeCommonMedications}}"
+                               IsVisible="{Binding HasStatus, Source={x:Reference HomeCommonMedications}}"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
+                        <CollectionView ItemsSource="{Binding ManageProducts, Source={x:Reference HomeCommonMedications}}"
+                                        HeightRequest="460">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="4">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding Name}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding PriceText}" FontSize="12" />
+                                        </VerticalStackLayout>
+                                        <ui:Button Grid.Column="1" Text="{Binding FeaturedButtonText}" Variant="Outline"
+                                                   Command="{Binding ToggleFeaturedCommand, Source={x:Reference HomeCommonMedications}}"
+                                                   CommandParameter="{Binding Product}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </ui:Dialog.BodyContent>
+            </ui:Dialog>
         </Grid>
     </app:RootLayout>
 </ContentPage>

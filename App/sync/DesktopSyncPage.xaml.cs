@@ -94,7 +94,7 @@ public partial class DesktopSyncPage : ContentPage
         AddLabel("Database synchronization is available in the Windows desktop app only.");
         return;
 #else
-        var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+        var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
         var role = user?.Role?.ToLowerInvariant();
         var isAdmin = role == "admin";
         var isStaff = role == "staff";

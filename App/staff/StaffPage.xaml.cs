@@ -26,8 +26,7 @@ public partial class StaffPage : ContentPage
         AddLabel("Create a customer account directly in HealthClique. Email and phone number are optional.");
         try
         {
-            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            if (user is not null) CommerceSessionState.CurrentUser = user;
+            var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
             if (!string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(user?.Role, "staff", StringComparison.OrdinalIgnoreCase))
             {

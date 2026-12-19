@@ -5,7 +5,8 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.FeaturedCategories"
              x:Name="Root">
-    <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
+    <VerticalStackLayout Spacing="{StaticResource TWSpacing3}"
+                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
         <Grid ColumnDefinitions="*,Auto" Padding="16,0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <VerticalStackLayout Spacing="2">
                 <Label Text="Shop All Categories" FontSize="26" FontAttributes="Bold"
@@ -18,7 +19,8 @@
                 <ui:Button Text="Refresh" Variant="Outline" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
             </HorizontalStackLayout>
         </Grid>
-        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}">
+        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}"
+              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <ui:SkeletonPlaceholder HeightRequest="150" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
             <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="150" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
         </Grid>
@@ -29,6 +31,7 @@
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
         <ui:AutoPlayCarousel x:Name="CategoryRowOneCarousel" ItemsSource="{Binding CategoryRowOne, Source={x:Reference Root}}"
                              HeightRequest="310" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="6"
+                             ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto"
                              IsVisible="{Binding HasCategories, Source={x:Reference Root}}" AutoPlay="True" AutoPlayIntervalSeconds="8">
             <ui:AutoPlayCarousel.ItemsLayout>
                 <LinearItemsLayout Orientation="Horizontal" ItemSpacing="16" />
@@ -47,6 +50,7 @@
         </ui:AutoPlayCarousel>
         <ui:AutoPlayCarousel x:Name="CategoryRowTwoCarousel" ItemsSource="{Binding CategoryRowTwo, Source={x:Reference Root}}"
                              HeightRequest="310" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="6"
+                             ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto"
                              IsVisible="{Binding HasCategories, Source={x:Reference Root}}" AutoPlay="True" AutoPlayReverse="True" AutoPlayIntervalSeconds="8">
             <ui:AutoPlayCarousel.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="16" /></ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate>

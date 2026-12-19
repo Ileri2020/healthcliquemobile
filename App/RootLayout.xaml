@@ -51,7 +51,7 @@
                                           Placeholder="Search medicines and health products..."
                                           ShowLoadingIndicator="False"
                                           ShowFilters="False" UseOnlineData="True"
-                                          ShowOuterBorder="{Binding IsCompactLayout, Source={x:Reference Root}}" />
+                                          ShowOuterBorder="True" />
                 </utility:Navbar.SearchContent>
 
                 <utility:Navbar.ActionsContent>
@@ -88,18 +88,10 @@
             </utility:Navbar>
 
             <!-- Page Content (in Row 1, filling the rest of the window) -->
-            <ContentView Grid.Row="1"
+            <ContentView x:Name="PageContentPresenter" Grid.Row="1"
                          Content="{Binding PageContent, Source={x:Reference Root}}"
                          VerticalOptions="FillAndExpand"
                          HorizontalOptions="Fill">
-                <ContentView.Triggers>
-                    <DataTrigger TargetType="ContentView"
-                                 Binding="{Binding IsFullBleedContent, Source={x:Reference Root}}"
-                                 Value="False">
-                        <Setter Property="HorizontalOptions" Value="Center" />
-                        <Setter Property="MaximumWidthRequest" Value="1440" />
-                    </DataTrigger>
-                </ContentView.Triggers>
             </ContentView>
 
             <!-- Drawer (Mobile Sidenav Sheet) spanning Grid.RowSpan="2" -->
@@ -196,7 +188,7 @@
                                                             <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}" />
                                                         </DataTrigger>
                                                     </Border.Triggers>
-                                                    <ui:TokenIconLabel Text="{Binding Icon}" SizeToken="4"
+                                                    <Image Source="{Binding NavIcon}" WidthRequest="18" HeightRequest="18"
                                                            HorizontalOptions="Center"
                                                            VerticalOptions="Center" />
                                                 </Border>
@@ -336,6 +328,9 @@
                 </Border>
             </Grid>
 
+            <ui:ToastHost x:Name="AppToastHost" Grid.Row="0" Grid.RowSpan="2" ZIndex="120"
+                          HorizontalOptions="End" VerticalOptions="Start" Margin="12" Spacing="8" />
+
             <!-- Cart Dialog Overlay spanning Grid.RowSpan="2" -->
             <ui:Dialog x:Name="CartDialog"
                        Grid.Row="0" Grid.RowSpan="2"
@@ -382,6 +377,24 @@
                             <ui:Button Text="Checkout"
                                        Command="{Binding CheckoutCommand, Source={x:Reference Root}}" />
                         </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </ui:Dialog.BodyContent>
+            </ui:Dialog>
+
+            <ui:Dialog x:Name="ProductEditDialog"
+                       Grid.Row="0" Grid.RowSpan="2"
+                       Title="Edit Product"
+                       IsOpen="{Binding IsProductEditOpen, Source={x:Reference Root}}">
+                <ui:Dialog.BodyContent>
+                    <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
+                        <Entry Placeholder="Product name"
+                               Text="{Binding EditProductName, Source={x:Reference Root}, Mode=TwoWay}" />
+                        <Editor Placeholder="Description" HeightRequest="120" AutoSize="TextChanges"
+                                Text="{Binding EditProductDescription, Source={x:Reference Root}, Mode=TwoWay}" />
+                        <Entry Placeholder="Price" Keyboard="Numeric"
+                               Text="{Binding EditProductPrice, Source={x:Reference Root}, Mode=TwoWay}" />
+                        <ui:Button Text="Save changes"
+                                   Command="{Binding SaveProductEditCommand, Source={x:Reference Root}}" />
                     </VerticalStackLayout>
                 </ui:Dialog.BodyContent>
             </ui:Dialog>

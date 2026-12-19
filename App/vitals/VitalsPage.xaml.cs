@@ -32,8 +32,7 @@ public partial class VitalsPage : ContentPage
         AddLabel("Record blood pressure and pulse, and review a customer's saved readings.");
         try
         {
-            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            if (user is not null) CommerceSessionState.CurrentUser = user;
+            var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
             if (!string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(user?.Role, "staff", StringComparison.OrdinalIgnoreCase))
             {

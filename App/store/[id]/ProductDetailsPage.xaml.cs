@@ -16,6 +16,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
     private string? _productId;
     private bool _descriptionExpanded;
     private int _selectedBulkPriceIndex;
+    private int _selectedImageIndex;
     private bool? _isCompactLayout;
     private bool? _isWideLayout;
 
@@ -25,6 +26,8 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         BindingContext = this;
         AddToCartCommand = new Command(async () => await AddToCartAsync());
         WhatsAppCommand = new Command(async () => await OpenWhatsAppAsync());
+        PreviousImageCommand = new Command(() => ChangeProductImage(-1));
+        NextImageCommand = new Command(() => ChangeProductImage(1));
         ToggleDescriptionCommand = new Command(() =>
         {
             _descriptionExpanded = !_descriptionExpanded;
@@ -66,8 +69,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         {
             _isWideLayout = isWide;
             var imageHeight = TailwindScale.Space(isWide ? 120 : 72);
-            ProductImageCarousel.HeightRequest = imageHeight;
-            SingleProductImage.HeightRequest = imageHeight;
+            ProductImagePanel.HeightRequest = imageHeight;
         }
     }
 
@@ -81,8 +83,10 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         : Product.Description;
     public string CurrentUserId => CommerceSessionState.CurrentUser?.Id ?? string.Empty;
     public bool HasIngredients => Product?.ActiveIngredients.Count > 0;
-    public bool HasMultipleImages => Product?.Images.Length > 1;
-    public bool HasSingleImage => Product?.Images.Length == 1;
+    public bool HasImages => GetProductImages().Count > 0;
+    public bool HasMultipleImages => GetProductImages().Count > 1;
+    public string CurrentProductImageUrl => GetProductImages().ElementAtOrDefault(_selectedImageIndex) ?? string.Empty;
+    public string ProductImagePositionText => $"{_selectedImageIndex + 1} / {GetProductImages().Count}";
     public bool HasLongDescription => !string.IsNullOrWhiteSpace(Product?.Description) && Product.Description.Length > 220;
     public bool DescriptionExpanded => _descriptionExpanded;
     public int DescriptionMaxLines => DescriptionExpanded ? 20 : 4;
@@ -123,6 +127,8 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
     public ICommand AddToCartCommand { get; }
     public ICommand WhatsAppCommand { get; }
     public ICommand ToggleDescriptionCommand { get; }
+    public ICommand PreviousImageCommand { get; }
+    public ICommand NextImageCommand { get; }
 
     private void OnProductLoaded(object? sender, EventArgs args)
     {
@@ -165,11 +171,12 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
                 UtilityApi.CreateUri(PageLayout.ApiBaseUrl, path), (object?)null, useLocalData: false);
             Product = await response.Content.ReadFromJsonAsync<DiscoveryProduct>(JsonOptions)
                 ?? throw new JsonException("The product endpoint returned an empty response.");
+            _selectedImageIndex = 0;
 
             var categoryId = Product.Category?.Id;
             var similarPath = categoryId is null
-                ? "api/dbhandler?model=product&card=true&include=category,brand,stock&limit=50"
-                : $"api/dbhandler?model=product&card=true&categoryId={Uri.EscapeDataString(categoryId)}&include=category,brand,stock&limit=50";
+                ? "api/dbhandler?model=product&card=true&include=category,brand,stock&limit=11"
+                : $"api/dbhandler?model=product&card=true&categoryId={Uri.EscapeDataString(categoryId)}&include=category,brand,stock&limit=11";
             using var similarResponse = await UtilityApi.SendAsync(HttpMethod.Get,
                 UtilityApi.CreateUri(PageLayout.ApiBaseUrl, similarPath), (object?)null, useLocalData: false);
             var similarProducts = await similarResponse.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
@@ -261,6 +268,20 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
             await PageLayout.NavigateToAsync($"/products/{Uri.EscapeDataString(productId)}");
     }
 
+    private IReadOnlyList<string> GetProductImages() =>
+        Product?.Images?.Where(image => !string.IsNullOrWhiteSpace(image)).ToArray() ?? [];
+
+    private void ChangeProductImage(int direction)
+    {
+        var imageCount = GetProductImages().Count;
+        if (imageCount <= 1)
+            return;
+
+        _selectedImageIndex = (_selectedImageIndex + direction + imageCount) % imageCount;
+        OnPropertyChanged(nameof(CurrentProductImageUrl));
+        OnPropertyChanged(nameof(ProductImagePositionText));
+    }
+
     private void NotifyProductChanged()
     {
         OnPropertyChanged(nameof(Product));
@@ -270,8 +291,10 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(DescriptionToggleText));
         OnPropertyChanged(nameof(HasLongDescription));
         OnPropertyChanged(nameof(HasIngredients));
+        OnPropertyChanged(nameof(HasImages));
         OnPropertyChanged(nameof(HasMultipleImages));
-        OnPropertyChanged(nameof(HasSingleImage));
+        OnPropertyChanged(nameof(CurrentProductImageUrl));
+        OnPropertyChanged(nameof(ProductImagePositionText));
         OnPropertyChanged(nameof(IsControlledMedicine));
         OnPropertyChanged(nameof(CanAddToCart));
         OnPropertyChanged(nameof(WhatsAppButtonText));

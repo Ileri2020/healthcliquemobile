@@ -7,7 +7,7 @@
              x:Name="SalesRoot"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
-    <app:RootLayout x:Name="PageLayout" CurrentPath="/sales">
+    <app:RootLayout x:Name="PageLayout" CurrentPath="/sales" IsFullBleedContent="True">
         <ScrollView>
             <VerticalStackLayout x:Name="Workspace" Padding="0" Spacing="{StaticResource TWSpacing3}"
                                  HorizontalOptions="Center"

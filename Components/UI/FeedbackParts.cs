@@ -24,12 +24,33 @@ public class Toast : ContentView
     public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description), typeof(string), typeof(Toast), string.Empty, propertyChanged: OnChanged);
     private readonly Label _title = new() { FontAttributes = FontAttributes.Bold };
     private readonly Label _description = new();
-    public Toast() { Padding = 14; Content = new VerticalStackLayout { Children = { _title, _description } }; }
+    public Toast()
+    {
+        MaximumWidthRequest = 360;
+        Content = new Border
+        {
+            Padding = 14,
+            BackgroundColor = Color.FromArgb("#FFFFFF"),
+            Stroke = Color.FromArgb("#DCE5EF"),
+            StrokeThickness = 1,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+            Content = new VerticalStackLayout { Spacing = 4, Children = { _title, _description } }
+        };
+    }
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public string Description { get => (string)GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
     private static void OnChanged(BindableObject b, object o, object n) { var t=(Toast)b; t._title.Text=t.Title; t._description.Text=t.Description; }
 }
-public class ToastHost : VerticalStackLayout { public void Show(string title, string description = "") => Children.Add(new Toast { Title=title, Description=description }); public void Dismiss(Toast toast) => Children.Remove(toast); }
+public class ToastHost : VerticalStackLayout
+{
+    public void Show(string title, string description = "")
+    {
+        var toast = new Toast { Title = title, Description = description };
+        Children.Add(toast);
+        Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(5), () => Children.Remove(toast));
+    }
+    public void Dismiss(Toast toast) => Children.Remove(toast);
+}
 public class Sonner : ToastHost { }
 public class Toaster : ToastHost { }
 public class ThemeProvider : ContentView { }

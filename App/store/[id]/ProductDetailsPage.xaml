@@ -26,29 +26,29 @@
                                    CompactColumns="1" SmallColumns="1" MediumColumns="2" LargeColumns="2" ExtraLargeColumns="2"
                                    ColumnSpacing="{StaticResource TWSpacing3}" RowSpacing="{StaticResource TWSpacing8}">
                 <VerticalStackLayout Grid.Column="0" Spacing="{StaticResource TWSpacing3}">
-                <CarouselView x:Name="ProductImageCarousel" ItemsSource="{Binding Product.Images, Source={x:Reference ProductRoot}}"
-                              Loop="True"
-                              HeightRequest="{StaticResource TWSize96}"
-                              IsVisible="{Binding HasMultipleImages, Source={x:Reference ProductRoot}}">
-                    <CarouselView.ItemTemplate>
-                        <DataTemplate>
-                            <Border Padding="{StaticResource TWPadding2_5}"
-                                    Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                                    StrokeShape="RoundRectangle 18"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                                <Image Source="{Binding .}" VerticalOptions="FillAndExpand" Aspect="AspectFit" />
-                            </Border>
-                        </DataTemplate>
-                    </CarouselView.ItemTemplate>
-                </CarouselView>
-                <Border x:Name="SingleImageFrame" IsVisible="{Binding HasSingleImage, Source={x:Reference ProductRoot}}"
-                        Padding="{StaticResource TWPadding4}"
-                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                        StrokeShape="RoundRectangle 18"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                    <Image x:Name="SingleProductImage" Source="{Binding Product.ImageUrl, Source={x:Reference ProductRoot}}"
-                           HeightRequest="{StaticResource TWSize80}" Aspect="AspectFit" />
-                </Border>
+                <Grid x:Name="ProductImagePanel" ColumnDefinitions="Auto,*,Auto" RowDefinitions="*,Auto"
+                      HeightRequest="{StaticResource TWSize96}"
+                      IsVisible="{Binding HasImages, Source={x:Reference ProductRoot}}">
+                    <Border Grid.ColumnSpan="3" Grid.RowSpan="2" Padding="{StaticResource TWPadding4}"
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                            StrokeShape="RoundRectangle 18"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                        <Image Source="{Binding CurrentProductImageUrl, Source={x:Reference ProductRoot}}"
+                               Aspect="AspectFit" />
+                    </Border>
+                    <ui:Button Grid.Column="0" Grid.Row="0" Text="‹" Variant="Outline"
+                               VerticalOptions="Center" IsVisible="{Binding HasMultipleImages, Source={x:Reference ProductRoot}}"
+                               SemanticProperties.Description="Previous product image"
+                               Command="{Binding PreviousImageCommand, Source={x:Reference ProductRoot}}" />
+                    <ui:Button Grid.Column="2" Grid.Row="0" Text="›" Variant="Outline"
+                               VerticalOptions="Center" IsVisible="{Binding HasMultipleImages, Source={x:Reference ProductRoot}}"
+                               SemanticProperties.Description="Next product image"
+                               Command="{Binding NextImageCommand, Source={x:Reference ProductRoot}}" />
+                    <Label Grid.Column="1" Grid.Row="1" Text="{Binding ProductImagePositionText, Source={x:Reference ProductRoot}}"
+                           HorizontalOptions="End" Margin="8" Padding="6,2"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"
+                           IsVisible="{Binding HasMultipleImages, Source={x:Reference ProductRoot}}" />
+                </Grid>
                 </VerticalStackLayout>
                 <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource TWSpacing4}">
                 <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">

@@ -6,7 +6,7 @@
              x:Class="EEE.Components.Utility.ProductCard"
              x:Name="Root"
              MaximumWidthRequest="360"
-             MaximumHeightRequest="460"
+             MaximumHeightRequest="500"
              HorizontalOptions="Fill">
     <Grid>
         <ui:Card CardPadding="8">
@@ -37,6 +37,9 @@
                            TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                     <ui:Button Text="Add to cart" HorizontalOptions="Fill"
                                Command="{Binding AddToCartCommand, Source={x:Reference Root}}" />
+                    <ui:Button Text="Edit product" Variant="Outline"
+                               IsVisible="{Binding IsAdmin, Source={x:Reference Root}}"
+                               Command="{Binding EditCommand, Source={x:Reference Root}}" />
                     <ui:Button Text="Delete" Variant="Destructive"
                                IsVisible="{Binding IsAdmin, Source={x:Reference Root}}"
                                Command="{Binding DeleteCommand, Source={x:Reference Root}}" />

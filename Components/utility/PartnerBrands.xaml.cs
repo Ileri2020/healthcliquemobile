@@ -15,7 +15,7 @@ public partial class PartnerBrands : DeferredContentView
 
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(PartnerBrands), string.Empty, propertyChanged: OnApiChanged);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(PartnerBrands), false, propertyChanged: OnAdminChanged);
-    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(PartnerBrands), false);
+    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(PartnerBrands), true);
     public static readonly BindableProperty IsEditorOpenProperty = BindableProperty.Create(nameof(IsEditorOpen), typeof(bool), typeof(PartnerBrands), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(PartnerBrands), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(PartnerBrands), string.Empty);

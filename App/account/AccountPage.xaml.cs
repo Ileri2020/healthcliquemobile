@@ -256,7 +256,7 @@ public partial class AccountPage : ContentPage
         HasStatus = false;
         try
         {
-            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
             if (user is not null)
                 SetCurrentUser(user);
             else if (!OperatingSystem.IsWindows())

@@ -6,7 +6,7 @@ namespace EEE.Components.Utility;
 
 public partial class Nav : ContentView
 {
-    private const int PrimaryItemLimit = 5;
+    private const int PrimaryItemLimit = 6;
     private bool _isOverflowOpen;
     public static readonly BindableProperty ItemsProperty =
         BindableProperty.Create(nameof(Items), typeof(ObservableCollection<UtilityNavigationItem>), typeof(Nav),
@@ -43,7 +43,6 @@ public partial class Nav : ContentView
 
     private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        UpdateActiveStates();
         RefreshVisibleItems();
     }
 
@@ -74,6 +73,7 @@ public partial class Nav : ContentView
     public ObservableCollection<UtilityNavigationItem> Items { get => (ObservableCollection<UtilityNavigationItem>)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
     public ObservableCollection<UtilityNavigationItem> PrimaryItems { get; }
     public ObservableCollection<UtilityNavigationItem> OverflowItems { get; }
+    public ImageSource MoreIcon { get; } = NavigationIconSource.Get("nav_more");
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
     public ICommand NavigateCommand { get; }
     public ICommand ToggleOverflowCommand { get; }

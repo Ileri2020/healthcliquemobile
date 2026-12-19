@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using EEE.Components.UI;
+using Microsoft.Maui.Devices;
 
 namespace EEE.Components.Utility;
 
@@ -47,6 +48,7 @@ public partial class Hero : ContentView
                 IsLoginPromptOpen = true;
         });
         HeroSearch.ProductSelected += (_, product) => ProductSelected?.Invoke(this, product);
+        HeroSearch.SearchFailed += (_, exception) => SearchFailed?.Invoke(this, exception);
         PrescriptionCommand = new Command(() => PrescriptionRequested?.Invoke(this, EventArgs.Empty));
         SpecialOrderCommand = new Command(() => SpecialOrderRequested?.Invoke(this, EventArgs.Empty));
         CallCommand = new Command(async () =>
@@ -78,6 +80,7 @@ public partial class Hero : ContentView
     public ICommand CallCommand { get; }
     public event Action<object?, string>? NavigationRequested;
     public event Action<object?, DiscoveryProduct>? ProductSelected;
+    public event Action<object?, Exception>? SearchFailed;
     public event EventHandler? PrescriptionRequested;
     public event EventHandler? SpecialOrderRequested;
     public event Action<object?, Exception>? ActionFailed;
@@ -136,7 +139,8 @@ public partial class Hero : ContentView
     }
 
     private void UpdateHeroImageVisibility(double? width = null) =>
-        HeroImagePanel.IsVisible = HasHeroImage && (width ?? Width) >= TailwindScale.BreakpointMd;
+        HeroImagePanel.IsVisible = HasHeroImage
+            && (DeviceInfo.Current.Idiom == DeviceIdiom.Desktop || (width ?? Width) >= TailwindScale.BreakpointLg);
 
     private void StartMessageRotation()
     {

@@ -6,7 +6,7 @@
              x:Class="EEE.ClientApp.Pages.CountPage"
              Title="Stock count"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
-    <app:RootLayout x:Name="PageLayout" CurrentPath="/count">
+    <app:RootLayout x:Name="PageLayout" CurrentPath="/count" IsFullBleedContent="True">
         <ScrollView>
             <VerticalStackLayout x:Name="Workspace" Padding="0" Spacing="{StaticResource TWSpacing3}"
                                  HorizontalOptions="Center"

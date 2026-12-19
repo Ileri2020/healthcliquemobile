@@ -38,7 +38,7 @@
             </ui:Card.BodyContent>
         </ui:Card>
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
-               IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
+               IsVisible="{Binding IsFullView, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
     </VerticalStackLayout>
 </ContentView>

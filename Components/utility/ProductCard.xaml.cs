@@ -7,6 +7,7 @@ namespace EEE.Components.Utility;
 
 public partial class ProductCard : ContentView
 {
+    public static event Action<ProductCard>? EditRequested;
     private static readonly object WishlistCacheLock = new();
     private static readonly Dictionary<string, (DateTime CachedAt, Task<HashSet<string>> Request)> WishlistCache = new(StringComparer.Ordinal);
     private bool _isLoadingWishlist;
@@ -47,6 +48,7 @@ public partial class ProductCard : ContentView
             }
         });
         DeleteCommand = new Command(async () => await DeleteAsync(), () => IsAdmin && Product is not null);
+        EditCommand = new Command(RequestEdit, () => IsAdmin && Product is not null);
     }
 
     public DiscoveryProduct? Product { get => (DiscoveryProduct?)GetValue(ProductProperty); set => SetValue(ProductProperty, value); }
@@ -85,6 +87,7 @@ public partial class ProductCard : ContentView
     public ICommand WishlistCommand { get; }
     public ICommand DetailsCommand { get; }
     public ICommand DeleteCommand { get; }
+    public ICommand EditCommand { get; }
     public event Action<object?, DiscoveryProduct>? AddToCartRequested;
     public event Action<object?, DiscoveryProduct?>? ToggleWishlistRequested;
     public event Action<object?, DiscoveryProduct>? ProductSelected;
@@ -107,6 +110,7 @@ public partial class ProductCard : ContentView
         control.OnPropertyChanged(nameof(RatingText));
         control.OnPropertyChanged(nameof(DetailsTitle));
         (control.DeleteCommand as Command)?.ChangeCanExecute();
+        (control.EditCommand as Command)?.ChangeCanExecute();
         (control.WishlistCommand as Command)?.ChangeCanExecute();
         _ = control.LoadWishlistStatusAsync();
     }
@@ -118,8 +122,26 @@ public partial class ProductCard : ContentView
         _ = control.LoadWishlistStatusAsync();
     }
 
-    private static void OnAdminChanged(BindableObject bindable, object oldValue, object newValue) =>
-        (((ProductCard)bindable).DeleteCommand as Command)?.ChangeCanExecute();
+    private static void OnAdminChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var control = (ProductCard)bindable;
+        (control.DeleteCommand as Command)?.ChangeCanExecute();
+        (control.EditCommand as Command)?.ChangeCanExecute();
+    }
+
+    private void RequestEdit()
+    {
+        if (IsAdmin && Product is not null)
+            EditRequested?.Invoke(this);
+    }
+
+    public void RefreshProductDisplay()
+    {
+        OnPropertyChanged(nameof(CategoryName));
+        OnPropertyChanged(nameof(ProductImageUrl));
+        OnPropertyChanged(nameof(PriceText));
+        OnPropertyChanged(nameof(DetailsTitle));
+    }
 
     private static void OnDisplayChanged(BindableObject bindable, object oldValue, object newValue)
     {

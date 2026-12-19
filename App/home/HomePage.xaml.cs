@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Windows.Input;
 using EEE.Components.Utility;
 using EEE.ViewModels;
@@ -10,9 +9,9 @@ namespace EEE.ClientApp.Pages;
 public partial class HomePage : ContentPage
 {
     private readonly HashSet<DeferredContentView> _activatedHomeSections = [];
-    private readonly HashSet<VisualElement> _activatedHomeSubsections = [];
     private DeferredContentView[] _deferredHomeSections = [];
     private bool _sectionActivationQueued;
+    private bool _isHomeSectionsManagerOpen;
 
     public HomePage() : this(new MainViewModel())
     {
@@ -35,10 +34,17 @@ public partial class HomePage : ContentPage
 
         HomeHero.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
         HomeHero.ProductSelected += async (_, product) => await OpenProductAsync(product.Id);
+        HomeHero.SearchFailed += (_, _) =>
+            PageLayout.ShowNotification("Search unavailable", "Search results couldn't be loaded. Please try again.");
         HomeHero.ActionFailed += async (_, exception) =>
             await DisplayAlertAsync("Action unavailable", exception.Message, "OK");
 
         HomeCommonMedications.AddToCartRequested += (_, product) => CommerceCartState.Shared.Add(product);
+        HomeCommonMedications.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
+        HomeCommonMedications.ManageRequested += (_, _) => IsHomeSectionsManagerOpen = true;
+        HomeCommonMedications.FeaturedProductsChanged += (_, _) => HomeProducts.RefreshCommand.Execute(null);
+        HomeCommonMedications.RequestFailed += (_, _) =>
+            PageLayout.ShowNotification("Home products unavailable", "Saved home products couldn't be refreshed or stored. Please try again.");
 
         HomeDiscounted.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
         HomeDiscounted.ProductSelected += async (_, product) => await OpenProductAsync(product.Id);
@@ -55,9 +61,10 @@ public partial class HomePage : ContentPage
         HomeIngredients.IngredientSelected += async (_, ingredient) =>
             await OpenStoreAsync($"query={Uri.EscapeDataString(ingredient)}");
 
-        HomeProducts.AddToCartRequested += (_, product) => CommerceCartState.Shared.Add(product);
-        HomeProducts.ProductSelected += async (_, product) => await OpenProductAsync(product.Id);
         HomeProducts.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
+        HomeProducts.ManageSectionsRequested += (_, _) => HomeCommonMedications.OpenManagement();
+        HomeProducts.RequestFailed += (_, _) =>
+            PageLayout.ShowNotification("Home products unavailable", "Some home page sections couldn't be loaded. Please try again.");
 
         PageLayout.CategorySelected += async (_, category) =>
             await OpenStoreAsync($"categoryName={Uri.EscapeDataString(category.Name)}");
@@ -70,13 +77,23 @@ public partial class HomePage : ContentPage
     }
 
     public ICommand ContactCommand { get; }
+    public bool IsHomeSectionsManagerOpen
+    {
+        get => _isHomeSectionsManagerOpen;
+        set
+        {
+            if (_isHomeSectionsManagerOpen == value)
+                return;
+            _isHomeSectionsManagerOpen = value;
+            OnPropertyChanged();
+        }
+    }
 
     private void OnHomeLoaded(object? sender, EventArgs args)
     {
         CommerceSessionState.CurrentUserChanged += OnCurrentUserChanged;
         HomeScroll.Scrolled += OnHomeScrolled;
         HomeScroll.SizeChanged += OnHomeLayoutChanged;
-        HomeProducts.PropertyChanged += OnHomeProductsPropertyChanged;
         UpdateSessionBindings();
         ActivateNearbySections();
     }
@@ -86,7 +103,6 @@ public partial class HomePage : ContentPage
         CommerceSessionState.CurrentUserChanged -= OnCurrentUserChanged;
         HomeScroll.Scrolled -= OnHomeScrolled;
         HomeScroll.SizeChanged -= OnHomeLayoutChanged;
-        HomeProducts.PropertyChanged -= OnHomeProductsPropertyChanged;
     }
 
     private void OnHomeScrolled(object? sender, ScrolledEventArgs args) =>
@@ -135,47 +151,6 @@ public partial class HomePage : ContentPage
             section.IsLoadEnabled = true;
         }
 
-        if (!HomeProducts.IsLoadEnabled || !HomeProducts.HasLoadedFeatured)
-            return;
-
-        ActivateSubsection(
-            HomeProducts.BrandGroupsActivationRegion,
-            HomeProducts.HasLoadedBrands,
-            HomeProducts.EnsureBrandsLoaded,
-            activationTop,
-            activationBottom);
-
-        if (HomeProducts.HasLoadedBrands)
-        {
-            ActivateSubsection(
-                HomeProducts.OralCareActivationRegion,
-                HomeProducts.HasLoadedOralCare,
-                HomeProducts.EnsureOralCareLoaded,
-                activationTop,
-                activationBottom);
-        }
-    }
-
-    private void ActivateSubsection(
-        VisualElement section,
-        bool alreadyLoaded,
-        Action activate,
-        double activationTop,
-        double activationBottom)
-    {
-        if (alreadyLoaded || _activatedHomeSubsections.Contains(section) || !section.IsVisible)
-            return;
-
-        var sectionTop = GetVerticalOffset(section, HomeContent);
-        if (sectionTop is null || section.Bounds.Height <= 0)
-            return;
-
-        var sectionBottom = sectionTop.Value + section.Bounds.Height;
-        if (sectionBottom < activationTop || sectionTop.Value > activationBottom)
-            return;
-
-        _activatedHomeSubsections.Add(section);
-        activate();
     }
 
     private static double? GetVerticalOffset(VisualElement element, VisualElement ancestor)
@@ -189,15 +164,6 @@ public partial class HomePage : ContentPage
         }
 
         return ReferenceEquals(current, ancestor) ? offset : null;
-    }
-
-    private void OnHomeProductsPropertyChanged(object? sender, PropertyChangedEventArgs args)
-    {
-        if (args.PropertyName is nameof(FeaturedProducts.HasLoadedFeatured)
-            or nameof(FeaturedProducts.HasLoadedBrands))
-        {
-            QueueNearbySectionActivation();
-        }
     }
 
     private void OnCurrentUserChanged() =>

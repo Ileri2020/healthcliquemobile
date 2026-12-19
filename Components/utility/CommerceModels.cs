@@ -124,10 +124,34 @@ public sealed class CommerceAffiliate
 
 public static class CommerceSessionState
 {
+    private static readonly SemaphoreSlim SessionCheckGate = new(1, 1);
     private static CommerceChatUser? _currentUser;
     private static bool _hasCheckedSession;
 
     public static bool HasCheckedSession => _hasCheckedSession;
+    public static void MarkSessionChecked() => _hasCheckedSession = true;
+
+    public static async Task<CommerceChatUser?> GetOrLoadCurrentUserAsync(
+        string baseUrl,
+        CancellationToken cancellationToken = default)
+    {
+        if (_hasCheckedSession)
+            return _currentUser;
+
+        await SessionCheckGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (_hasCheckedSession)
+                return _currentUser;
+
+            CurrentUser = await UtilityApi.GetSignedInUserAsync(baseUrl, cancellationToken);
+            return _currentUser;
+        }
+        finally
+        {
+            SessionCheckGate.Release();
+        }
+    }
 
     public static CommerceChatUser? CurrentUser
     {

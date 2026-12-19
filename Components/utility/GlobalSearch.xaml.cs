@@ -26,8 +26,6 @@ public partial class GlobalSearch : ContentView
     public static readonly BindableProperty ShowLoadingIndicatorProperty = BindableProperty.Create(nameof(ShowLoadingIndicator), typeof(bool), typeof(GlobalSearch), true,
         propertyChanged: (bindable, _, _) => ((GlobalSearch)bindable).OnPropertyChanged(nameof(IsIndicatorVisible)));
     public static readonly BindableProperty ShowResultsProperty = BindableProperty.Create(nameof(ShowResults), typeof(bool), typeof(GlobalSearch), false);
-    public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(GlobalSearch), false);
-    public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(GlobalSearch), string.Empty);
 
     public GlobalSearch()
     {
@@ -57,8 +55,6 @@ public partial class GlobalSearch : ContentView
     public bool ShowLoadingIndicator { get => (bool)GetValue(ShowLoadingIndicatorProperty); set => SetValue(ShowLoadingIndicatorProperty, value); }
     public bool IsIndicatorVisible => IsLoading && ShowLoadingIndicator;
     public bool ShowResults { get => (bool)GetValue(ShowResultsProperty); private set => SetValue(ShowResultsProperty, value); }
-    public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
-    public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public ObservableCollection<string> Categories { get; }
     public ObservableCollection<string> Brands { get; }
     public ObservableCollection<string> PriceRanges { get; }
@@ -190,7 +186,6 @@ public partial class GlobalSearch : ContentView
         }
 
         IsLoading = true;
-        HasStatus = false;
         try
         {
             var path = "api/dbhandler?model=product&card=true&include=category,brand,stock&limit=8";
@@ -244,8 +239,8 @@ public partial class GlobalSearch : ContentView
 
     private void SetError(Exception exception)
     {
-        StatusMessage = exception.Message;
-        HasStatus = true;
+        Results.Clear();
+        ShowResults = false;
         SearchFailed?.Invoke(this, exception);
     }
 
