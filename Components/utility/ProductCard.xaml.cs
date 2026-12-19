@@ -89,6 +89,13 @@ public partial class ProductCard : ContentView
     public event Action<object?, DiscoveryProduct?>? ProductDeleted;
     public event Action<object?, Exception>? RequestFailed;
 
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0) return;
+        ImageHeightRequest = Math.Clamp(width * 0.78, 112, 190);
+    }
+
     private static void OnProductChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var control = (ProductCard)bindable;

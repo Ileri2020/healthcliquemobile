@@ -23,9 +23,9 @@ public partial class Posts : ContentView
 
     public Posts()
     {
-        InitializeComponent();
         AllPosts = [];
         VisiblePosts = [];
+        InitializeComponent();
         RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
         ToggleSortCommand = new Command(ToggleSort);
         ToggleTypeCommand = new Command<string>(ToggleType);

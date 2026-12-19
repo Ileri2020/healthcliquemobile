@@ -21,8 +21,8 @@
                        IsVisible="{Binding HasStatus, Source={x:Reference ProductRoot}}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
                 <CarouselView ItemsSource="{Binding Product.Images, Source={x:Reference ProductRoot}}"
-                              HeightRequest="320"
                               Loop="True"
+                              HeightRequest="320"
                               IsVisible="{Binding HasMultipleImages, Source={x:Reference ProductRoot}}">
                     <CarouselView.ItemTemplate>
                         <DataTemplate>

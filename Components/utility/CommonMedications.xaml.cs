@@ -14,6 +14,7 @@ public partial class CommonMedications : DeferredContentView
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(CommonMedications), false, propertyChanged: OnAdminChanged);
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(CommonMedications), false, propertyChanged: OnLoadingChanged);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(CommonMedications), false);
+    public static readonly BindableProperty HasProductsProperty = BindableProperty.Create(nameof(HasProducts), typeof(bool), typeof(CommonMedications), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(CommonMedications), string.Empty);
 
     public CommonMedications()
@@ -30,6 +31,7 @@ public partial class CommonMedications : DeferredContentView
     public bool IsAdmin { get => (bool)GetValue(IsAdminProperty); set => SetValue(IsAdminProperty, value); }
     public bool IsLoading { get => (bool)GetValue(IsLoadingProperty); private set => SetValue(IsLoadingProperty, value); }
     public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
+    public bool HasProducts { get => (bool)GetValue(HasProductsProperty); private set => SetValue(HasProductsProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public ObservableCollection<FeaturedProductView> Products { get; }
     public ICommand RefreshCommand { get; }
@@ -83,6 +85,7 @@ public partial class CommonMedications : DeferredContentView
             Products.Clear();
             foreach (var product in products.Where(product => product.Price > 0 && product.Images.Length > 0).Take(15))
                 Products.Add(new FeaturedProductView(product, _featuredIds.ContainsKey(product.Id), ApiBaseUrl));
+            HasProducts = Products.Count > 0;
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {

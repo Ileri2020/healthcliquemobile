@@ -248,7 +248,7 @@ internal static class UtilityApi
             {
 #if WINDOWS
                 SecureStorage.Default.Remove(DesktopUserKey);
-                ClearDesktopUser();
+                await ClearDesktopUserAsync();
 #endif
                 return null;
             }
@@ -261,7 +261,7 @@ internal static class UtilityApi
             {
 #if WINDOWS
                 SecureStorage.Default.Remove(DesktopUserKey);
-                ClearDesktopUser();
+                await ClearDesktopUserAsync();
 #endif
                 return null;
             }
@@ -310,7 +310,7 @@ internal static class UtilityApi
             throw new HttpRequestException("The sign-out service did not clear the active session.");
 #if WINDOWS
         SecureStorage.Default.Remove(DesktopUserKey);
-        ClearDesktopUser();
+        await ClearDesktopUserAsync();
 #endif
     }
 
@@ -961,10 +961,10 @@ internal static class UtilityApi
         return result;
     }
 
-    private static void ClearDesktopUser()
+    private static async Task ClearDesktopUserAsync()
     {
         _desktopCacheIdentity = null;
-        DesktopSyncDatabase.ClearUserContext();
+        await DesktopSyncDatabase.ClearUserContextAsync();
     }
 #endif
 

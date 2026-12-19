@@ -1,5 +1,7 @@
 namespace EEE.Components.UI;
 
+public enum CardVariant { Default, Elevated, Outline, Ghost }
+
 public partial class Card : ContentView
 {
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Card), string.Empty, propertyChanged: OnHeaderChanged);
@@ -10,8 +12,17 @@ public partial class Card : ContentView
     public static readonly BindableProperty BorderColorProperty = BindableProperty.Create(nameof(BorderColor), typeof(Color), typeof(Card), null, propertyChanged: OnBorderColorChanged);
     public static readonly BindableProperty CardPaddingProperty = BindableProperty.Create(nameof(CardPadding), typeof(Thickness), typeof(Card), new Thickness(20));
     public static readonly BindableProperty HasHeaderProperty = BindableProperty.Create(nameof(HasHeader), typeof(bool), typeof(Card), false);
+    public static readonly BindableProperty VariantProperty = BindableProperty.Create(nameof(Variant), typeof(CardVariant), typeof(Card), CardVariant.Default, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty CornerRadiusProperty = BindableProperty.Create(nameof(CornerRadius), typeof(double), typeof(Card), 12d, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty StrokeThicknessProperty = BindableProperty.Create(nameof(StrokeThickness), typeof(double), typeof(Card), 1d, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty ShadowProperty = BindableProperty.Create(nameof(Shadow), typeof(Shadow), typeof(Card), null, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty BorderStyleProperty = BindableProperty.Create(nameof(BorderStyle), typeof(Style), typeof(Card), propertyChanged: OnVariantChanged);
 
-    public Card() => InitializeComponent();
+    public Card()
+    {
+        InitializeComponent();
+        ApplyVariant();
+    }
 
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public string Subtitle { get => (string)GetValue(SubtitleProperty); set => SetValue(SubtitleProperty, value); }
@@ -21,6 +32,58 @@ public partial class Card : ContentView
     public Color? BorderColor { get => (Color?)GetValue(BorderColorProperty); set => SetValue(BorderColorProperty, value); }
     public Thickness CardPadding { get => (Thickness)GetValue(CardPaddingProperty); set => SetValue(CardPaddingProperty, value); }
     public bool HasHeader { get => (bool)GetValue(HasHeaderProperty); private set => SetValue(HasHeaderProperty, value); }
+    public CardVariant Variant { get => (CardVariant)GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
+    public double CornerRadius { get => (double)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
+    public double StrokeThickness { get => (double)GetValue(StrokeThicknessProperty); set => SetValue(StrokeThicknessProperty, value); }
+    public Shadow? Shadow { get => (Shadow?)GetValue(ShadowProperty); set => SetValue(ShadowProperty, value); }
+    /// <summary>Optional native Border style for app-specific visual overrides.</summary>
+    public Style? BorderStyle { get => (Style?)GetValue(BorderStyleProperty); set => SetValue(BorderStyleProperty, value); }
+
+    private static void OnVariantChanged(BindableObject bindable, object oldValue, object newValue) =>
+        ((Card)bindable).ApplyVariant();
+
+    private void ApplyVariant()
+    {
+        if (CardBorder is null) return;
+        CardBorder.Style = BorderStyle;
+        CardBorder.StrokeThickness = StrokeThickness;
+        CardBorder.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle
+        {
+            CornerRadius = new CornerRadius(CornerRadius)
+        };
+        CardBorder.Shadow = Shadow;
+        if (Variant != CardVariant.Ghost)
+            RestoreThemeSurface();
+        if (Variant == CardVariant.Elevated)
+            CardBorder.Shadow = (Shadow?)Application.Current?.Resources["TWShadowMd"];
+        else if (Variant == CardVariant.Ghost)
+        {
+            CardBorder.Stroke = Colors.Transparent;
+            CardBorder.BackgroundColor = Colors.Transparent;
+            CardBorder.Shadow = null;
+        }
+        else if (Variant == CardVariant.Outline)
+        {
+            RestoreThemeSurface();
+            CardBorder.StrokeThickness = Math.Max(1, StrokeThickness);
+            CardBorder.Shadow = null;
+        }
+        else
+        {
+            RestoreThemeSurface();
+        }
+    }
+
+    private void RestoreThemeSurface()
+    {
+        var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+        var borderKey = dark ? "ThemeBorderDark" : "ThemeBorderLight";
+        var surfaceKey = dark ? "ThemeSurfaceDark" : "ThemeSurfaceLight";
+        if (Application.Current?.Resources.TryGetValue(borderKey, out var border) == true && border is Color borderColor)
+            CardBorder.Stroke = borderColor;
+        if (Application.Current?.Resources.TryGetValue(surfaceKey, out var surface) == true && surface is Color surfaceColor)
+            CardBorder.BackgroundColor = surfaceColor;
+    }
 
     private static void OnHeaderChanged(BindableObject bindable, object oldValue, object newValue)
     {

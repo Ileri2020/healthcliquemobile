@@ -8,8 +8,11 @@ public enum ButtonVariant
     Secondary,
     Outline,
     Ghost,
-    Destructive
+    Destructive,
+    Link
 }
+
+public enum ButtonSize { Default, Small, Large, Icon }
 
 public static class ButtonVariants
 {
@@ -18,6 +21,7 @@ public static class ButtonVariants
     public const ButtonVariant Outline = ButtonVariant.Outline;
     public const ButtonVariant Ghost = ButtonVariant.Ghost;
     public const ButtonVariant Destructive = ButtonVariant.Destructive;
+    public const ButtonVariant Link = ButtonVariant.Link;
 }
 
 public partial class Button : ContentView
@@ -34,6 +38,18 @@ public partial class Button : ContentView
         BindableProperty.Create(nameof(TrailingContent), typeof(View), typeof(Button));
     public static readonly BindableProperty VariantProperty =
         BindableProperty.Create(nameof(Variant), typeof(ButtonVariant), typeof(Button), ButtonVariant.Primary, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty SizeProperty =
+        BindableProperty.Create(nameof(Size), typeof(ButtonSize), typeof(Button), ButtonSize.Default, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty CornerRadiusProperty =
+        BindableProperty.Create(nameof(CornerRadius), typeof(double), typeof(Button), 8d, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty ButtonPaddingProperty =
+        BindableProperty.Create(nameof(ButtonPadding), typeof(Thickness), typeof(Button), new Thickness(16, 10), propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty FontSizeProperty =
+        BindableProperty.Create(nameof(FontSize), typeof(double), typeof(Button), 14d, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty NativeStyleProperty =
+        BindableProperty.Create(nameof(NativeStyle), typeof(Style), typeof(Button), propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty IsLoadingProperty =
+        BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(Button), false, propertyChanged: OnVariantChanged);
 
     public Button()
     {
@@ -47,15 +63,50 @@ public partial class Button : ContentView
     public View? LeadingContent { get => (View?)GetValue(LeadingContentProperty); set => SetValue(LeadingContentProperty, value); }
     public View? TrailingContent { get => (View?)GetValue(TrailingContentProperty); set => SetValue(TrailingContentProperty, value); }
     public ButtonVariant Variant { get => (ButtonVariant)GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
+    public ButtonSize Size { get => (ButtonSize)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+    public double CornerRadius { get => (double)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
+    public Thickness ButtonPadding { get => (Thickness)GetValue(ButtonPaddingProperty); set => SetValue(ButtonPaddingProperty, value); }
+    public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
+    /// <summary>Optional native Button style. Define it with BasedOn to extend a ThemeButton* style.</summary>
+    public Style? NativeStyle { get => (Style?)GetValue(NativeStyleProperty); set => SetValue(NativeStyleProperty, value); }
+    public bool IsLoading { get => (bool)GetValue(IsLoadingProperty); set => SetValue(IsLoadingProperty, value); }
+    public bool CanClick => IsEnabled && !IsLoading;
 
     private static void OnVariantChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((Button)bindable).ApplyVariant();
+
+    protected override void OnPropertyChanged(string? propertyName = null)
+    {
+        base.OnPropertyChanged(propertyName);
+        if (propertyName == nameof(IsEnabled))
+        {
+            OnPropertyChanged(nameof(CanClick));
+            ApplyVariant();
+        }
+    }
 
     private void ApplyVariant()
     {
         if (NativeButton is null)
             return;
 
-        NativeButton.Style = (Style)Application.Current!.Resources[$"ThemeButton{Variant}"];
+        NativeButton.Style = NativeStyle ?? (Style)Application.Current!.Resources[$"ThemeButton{Variant}"];
+        var (padding, height, width, fontSize) = Size switch
+        {
+            ButtonSize.Small => (new Thickness(12, 6), 36d, -1d, Math.Min(FontSize, 14)),
+            ButtonSize.Large => (new Thickness(24, 12), 52d, -1d, Math.Max(FontSize, 16)),
+            ButtonSize.Icon => (Thickness.Zero, 44d, 44d, Math.Max(FontSize, 18)),
+            _ => (ButtonPadding, -1d, -1d, FontSize)
+        };
+        NativeButton.CornerRadius = (int)Math.Round(CornerRadius);
+        NativeButton.Padding = padding;
+        NativeButton.FontSize = fontSize;
+        NativeButton.HeightRequest = height;
+        NativeButton.WidthRequest = width;
+        NativeButton.MinimumWidthRequest = 44;
+        OnPropertyChanged(nameof(CanClick));
+        LoadingIndicator.IsVisible = IsLoading;
+        LoadingIndicator.IsRunning = IsLoading;
+        LoadingIndicator.Color = NativeButton.TextColor;
     }
 }

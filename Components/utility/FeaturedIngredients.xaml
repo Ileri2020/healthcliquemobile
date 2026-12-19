@@ -5,7 +5,7 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.FeaturedIngredients"
              x:Name="Root">
-    <VerticalStackLayout Padding="14" Spacing="12">
+    <VerticalStackLayout Padding="{StaticResource TWSpacing3_5}" Spacing="{StaticResource TWSpacing3}">
         <Grid ColumnDefinitions="*,Auto">
             <VerticalStackLayout Spacing="2">
                 <Label Text="Shop by Ingredient" FontSize="26" FontAttributes="Bold"
@@ -15,12 +15,17 @@
             </VerticalStackLayout>
             <ui:Button Grid.Column="1" Text="Refresh" Variant="Outline" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
         </Grid>
+        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}">
+            <ui:SkeletonPlaceholder HeightRequest="170" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+            <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="170" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+        </Grid>
         <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
                            IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <ui:AutoPlayCarousel ItemsSource="{Binding Ingredients, Source={x:Reference Root}}"
+        <ui:AutoPlayCarousel x:Name="IngredientsCarousel" ItemsSource="{Binding Ingredients, Source={x:Reference Root}}"
+                             IsVisible="{Binding HasIngredients, Source={x:Reference Root}}"
                              HeightRequest="290"
                              AutoPlayIntervalSeconds="3.5"
                              HorizontalScrollBarVisibility="Never">
@@ -29,11 +34,11 @@
             </ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate>
                 <DataTemplate>
-                        <Border WidthRequest="200" MaximumWidthRequest="220" MaximumHeightRequest="290"
+                        <Border WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference IngredientsCarousel}}" MaximumWidthRequest="320" MaximumHeightRequest="290"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 StrokeShape="RoundRectangle 14">
                             <VerticalStackLayout Spacing="8">
-                                <Image Source="{Binding ImageUrl}" HeightRequest="170" Aspect="AspectFill" />
+                                <ui:ResponsiveImage Source="{Binding ImageUrl}" Aspect="AspectFill" AspectRatio="1" MaximumImageHeight="170" />
                                 <VerticalStackLayout Padding="10" Spacing="6">
                                     <Label Text="{Binding Name}" FontAttributes="Bold" LineBreakMode="TailTruncation"
                                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />

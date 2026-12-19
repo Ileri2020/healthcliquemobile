@@ -10,6 +10,7 @@
                         ItemsSource="{Binding Products, Source={x:Reference Root}}"
                         Margin="14,0"
                         VerticalOptions="FillAndExpand"
+                        VerticalScrollBarVisibility="Always"
                         SelectionMode="None">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout Orientation="Vertical"

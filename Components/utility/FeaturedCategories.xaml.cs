@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows.Input;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
@@ -82,8 +83,8 @@ public partial class FeaturedCategories : DeferredContentView
             return;
 
         var availableWidth = Math.Max(0, width - 28);
-        var columns = width >= 1024 ? 4 : width >= 680 ? 3 : 2;
-        var cardWidth = Math.Min(320, Math.Max(100, (availableWidth - (columns - 1) * 10) / columns));
+        var columns = width >= TailwindScale.BreakpointLg ? 6 : width >= TailwindScale.BreakpointMd ? 4 : width >= TailwindScale.BreakpointSm ? 3 : 2;
+        var cardWidth = Math.Min(320, Math.Max(100, (availableWidth - columns * 16) / columns));
         if (Math.Abs(CategoryCardWidth - cardWidth) > 1)
             CategoryCardWidth = cardWidth;
     }

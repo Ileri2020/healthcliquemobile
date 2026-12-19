@@ -20,6 +20,12 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
+#if WINDOWS
+		// Avoid UraniumUI's button reset during WinUI carousel item teardown.
+		builder.ConfigureMauiHandlers(handlers =>
+			handlers.AddHandler<Microsoft.Maui.Controls.Button, Microsoft.Maui.Handlers.ButtonHandler>());
+#endif
+
 		builder.Services.AddSingleton<MainViewModel>();
 		builder.Services.AddSingleton<AppShell>();
 

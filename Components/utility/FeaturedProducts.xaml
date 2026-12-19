@@ -5,7 +5,7 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.FeaturedProducts"
              x:Name="Root">
-    <VerticalStackLayout Padding="14" Spacing="16">
+    <VerticalStackLayout Padding="{StaticResource TWSpacing3_5}" Spacing="{StaticResource TWSpacing4}">
         <Grid ColumnDefinitions="*,Auto">
             <VerticalStackLayout Spacing="2">
                 <Label Text="Featured Products" FontSize="26" FontAttributes="Bold"
@@ -15,6 +15,10 @@
             </VerticalStackLayout>
             <ui:Button Grid.Column="1" Text="Refresh" Variant="Outline" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
         </Grid>
+        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}">
+            <ui:SkeletonPlaceholder HeightRequest="260" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+            <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="260" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+        </Grid>
         <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
                            IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
@@ -23,7 +27,7 @@
         <VerticalStackLayout Spacing="8" IsVisible="{Binding HasFeatured, Source={x:Reference Root}}">
             <Label Text="Top picks" FontSize="21" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-            <ui:AutoPlayCarousel ItemsSource="{Binding FeaturedProductItems, Source={x:Reference Root}}"
+            <ui:AutoPlayCarousel x:Name="FeaturedProductsCarousel" ItemsSource="{Binding FeaturedProductItems, Source={x:Reference Root}}"
                                  HeightRequest="460"
                                  AutoPlayIntervalSeconds="3.2"
                                  HorizontalScrollBarVisibility="Never">
@@ -32,7 +36,7 @@
                 </ui:AutoPlayCarousel.ItemsLayout>
                 <ui:AutoPlayCarousel.ItemTemplate>
                     <DataTemplate>
-                        <utility:ProductCard WidthRequest="210"
+                        <utility:ProductCard WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference FeaturedProductsCarousel}}"
                                              Product="{Binding Product}"
                                              ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                              UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"
@@ -54,7 +58,7 @@
                         <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                            <ui:AutoPlayCarousel ItemsSource="{Binding Products}"
+                            <ui:AutoPlayCarousel x:Name="BrandProductsCarousel" ItemsSource="{Binding Products}"
                                                  HeightRequest="460"
                                                  AutoPlayIntervalSeconds="3.2"
                                                  HorizontalScrollBarVisibility="Never">
@@ -63,7 +67,7 @@
                                 </ui:AutoPlayCarousel.ItemsLayout>
                                 <ui:AutoPlayCarousel.ItemTemplate>
                                     <DataTemplate>
-                                        <utility:ProductCard WidthRequest="200"
+                                        <utility:ProductCard WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference BrandProductsCarousel}}"
                                                              Product="{Binding Product}"
                                                              ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                                              UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"
@@ -83,7 +87,7 @@
             <ActivityIndicator IsRunning="{Binding IsLoadingOralCare, Source={x:Reference Root}}"
                                IsVisible="{Binding IsLoadingOralCare, Source={x:Reference Root}}"
                                Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-            <ui:AutoPlayCarousel ItemsSource="{Binding OralCareProducts, Source={x:Reference Root}}"
+            <ui:AutoPlayCarousel x:Name="OralCareCarousel" ItemsSource="{Binding OralCareProducts, Source={x:Reference Root}}"
                                  IsVisible="{Binding HasOralCare, Source={x:Reference Root}}"
                                  HeightRequest="460"
                                  AutoPlayIntervalSeconds="3.2"
@@ -93,7 +97,7 @@
                 </ui:AutoPlayCarousel.ItemsLayout>
                 <ui:AutoPlayCarousel.ItemTemplate>
                     <DataTemplate>
-                        <utility:ProductCard WidthRequest="210"
+                        <utility:ProductCard WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference OralCareCarousel}}"
                                              Product="{Binding Product}"
                                              ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                              UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"

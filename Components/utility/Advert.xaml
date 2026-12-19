@@ -9,6 +9,7 @@
               BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}">
             <CarouselView x:Name="AdvertCarousel"
                           ItemsSource="{Binding ActiveAdverts, Source={x:Reference Root}}"
+                          Loop="True"
                           IsVisible="{Binding HasActiveAdverts, Source={x:Reference Root}}"
                           HeightRequest="30">
             <CarouselView.ItemTemplate>

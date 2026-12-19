@@ -159,8 +159,7 @@
                                                             <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}" />
                                                         </DataTrigger>
                                                     </Border.Triggers>
-                                                    <Label Text="{Binding Icon}"
-                                                           FontSize="14"
+                                                    <ui:TokenIconLabel Text="{Binding Icon}" SizeToken="4"
                                                            HorizontalOptions="Center"
                                                            VerticalOptions="Center" />
                                                 </Border>

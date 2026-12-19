@@ -32,7 +32,7 @@
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <ui:AutoPlayCarousel ItemsSource="{Binding RowOne, Source={x:Reference Root}}"
+        <ui:AutoPlayCarousel x:Name="DealsCarouselOne" ItemsSource="{Binding RowOne, Source={x:Reference Root}}"
                              IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
                              HeightRequest="340"
                              AutoPlayIntervalSeconds="3.5"
@@ -42,7 +42,7 @@
             </ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate>
                 <DataTemplate>
-                    <Grid WidthRequest="260" MaximumWidthRequest="280" MaximumHeightRequest="340">
+                    <Grid WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference DealsCarouselOne}}" MaximumWidthRequest="320" MaximumHeightRequest="340">
                         <ui:Card Title="{Binding Name}" Subtitle="{Binding PriceText}">
                             <ui:Card.BodyContent>
                                 <VerticalStackLayout Spacing="6">
@@ -74,7 +74,7 @@
                 </DataTemplate>
             </ui:AutoPlayCarousel.ItemTemplate>
         </ui:AutoPlayCarousel>
-        <ui:AutoPlayCarousel ItemsSource="{Binding RowTwo, Source={x:Reference Root}}"
+        <ui:AutoPlayCarousel x:Name="DealsCarouselTwo" ItemsSource="{Binding RowTwo, Source={x:Reference Root}}"
                              IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
                              HeightRequest="340"
                              AutoPlayIntervalSeconds="3.5"
@@ -85,7 +85,7 @@
             </ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate>
                 <DataTemplate>
-                    <Grid WidthRequest="260" MaximumWidthRequest="280" MaximumHeightRequest="340">
+                    <Grid WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference DealsCarouselTwo}}" MaximumWidthRequest="320" MaximumHeightRequest="340">
                         <ui:Card Title="{Binding Name}" Subtitle="{Binding PriceText}">
                             <ui:Card.BodyContent>
                                 <VerticalStackLayout Spacing="6">

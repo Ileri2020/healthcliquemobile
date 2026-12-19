@@ -3,15 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="EEE.Components.UI.Button"
              x:Name="Root">
-    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+    <HorizontalStackLayout Spacing="{StaticResource TWSpacing2}" VerticalOptions="Center">
+        <ActivityIndicator x:Name="LoadingIndicator" IsVisible="False" IsRunning="False" WidthRequest="18" HeightRequest="18" />
         <ContentView Content="{Binding LeadingContent, Source={x:Reference Root}}" VerticalOptions="Center" />
         <Button x:Name="NativeButton"
                 Text="{Binding Text, Source={x:Reference Root}}"
                 Command="{Binding Command, Source={x:Reference Root}}"
                 CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}"
-                IsEnabled="{Binding IsEnabled, Source={x:Reference Root}}"
-                CornerRadius="8"
-                Padding="16,10"
+                IsEnabled="{Binding CanClick, Source={x:Reference Root}}"
+                CornerRadius="{Binding CornerRadius, Source={x:Reference Root}}"
+                Padding="{Binding ButtonPadding, Source={x:Reference Root}}"
                 MinimumHeightRequest="44" />
         <ContentView Content="{Binding TrailingContent, Source={x:Reference Root}}" VerticalOptions="Center" />
     </HorizontalStackLayout>

@@ -5,7 +5,7 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.PartnerBrands"
              x:Name="Root">
-    <VerticalStackLayout Padding="14" Spacing="12">
+    <VerticalStackLayout Padding="{StaticResource TWSpacing3_5}" Spacing="{StaticResource TWSpacing3}">
         <Grid ColumnDefinitions="*,Auto">
             <VerticalStackLayout Spacing="3">
                 <Label Text="Elite Pharmaceutical Partners" FontSize="23" FontAttributes="Bold"
@@ -20,12 +20,17 @@
             <ui:Button Text="Add company" Command="{Binding NewCommand, Source={x:Reference Root}}" />
             <ui:Button Text="Save order" Variant="Outline" Command="{Binding SaveOrderCommand, Source={x:Reference Root}}" />
         </HorizontalStackLayout>
+        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}">
+            <ui:SkeletonPlaceholder HeightRequest="140" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+            <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="140" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+        </Grid>
         <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
                            IsVisible="{Binding IsLoading, Source={x:Reference Root}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <ui:AutoPlayCarousel ItemsSource="{Binding Brands, Source={x:Reference Root}}"
+        <ui:AutoPlayCarousel x:Name="BrandsCarousel" ItemsSource="{Binding Brands, Source={x:Reference Root}}"
+                             IsVisible="{Binding HasBrands, Source={x:Reference Root}}"
                              HeightRequest="300"
                              AutoPlayIntervalSeconds="3"
                              HorizontalScrollBarVisibility="Never">
@@ -34,7 +39,7 @@
             </ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate>
                 <DataTemplate>
-                        <ui:Card WidthRequest="200" MaximumWidthRequest="220" MaximumHeightRequest="280" Title="{Binding Name}">
+                        <ui:Card WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference BrandsCarousel}}" MaximumWidthRequest="320" MaximumHeightRequest="280" Title="{Binding Name}">
                             <ui:Card.BodyContent>
                                 <VerticalStackLayout Spacing="8">
                                     <ui:Button Text="View products" Variant="Ghost"

@@ -5,7 +5,7 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.FeaturedCategories"
              x:Name="Root">
-    <VerticalStackLayout Padding="14" Spacing="12">
+    <VerticalStackLayout Padding="{StaticResource TWSpacing3_5}" Spacing="{StaticResource TWSpacing3}">
         <Grid ColumnDefinitions="*,Auto">
             <VerticalStackLayout Spacing="2">
                 <Label Text="Shop by Category" FontSize="26" FontAttributes="Bold"
@@ -15,12 +15,17 @@
             </VerticalStackLayout>
             <ui:Button Grid.Column="1" Text="Refresh" Variant="Outline" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
         </Grid>
+        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}">
+            <ui:SkeletonPlaceholder HeightRequest="150" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+            <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="150" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+        </Grid>
         <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
                            IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <ui:AutoPlayCarousel ItemsSource="{Binding Categories, Source={x:Reference Root}}"
+        <ui:AutoPlayCarousel x:Name="FeaturedCarousel" ItemsSource="{Binding Categories, Source={x:Reference Root}}"
+                             IsVisible="{Binding HasCategories, Source={x:Reference Root}}"
                              HeightRequest="255"
                              AutoPlayIntervalSeconds="3"
                              HorizontalScrollBarVisibility="Never">
@@ -29,11 +34,11 @@
             </ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate>
                 <DataTemplate>
-                        <Border WidthRequest="225" MaximumWidthRequest="230" MaximumHeightRequest="255"
+                        <Border WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference FeaturedCarousel}}" MaximumWidthRequest="320" MaximumHeightRequest="255"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 StrokeShape="RoundRectangle 14">
                             <Grid RowDefinitions="*,Auto">
-                                <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
+                                <ui:ResponsiveImage Source="{Binding ImageUrl}" Aspect="AspectFill" AspectRatio="1" MaximumImageHeight="170" />
                                 <VerticalStackLayout Grid.Row="1" Padding="10" Spacing="4"
                                                      BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
                                     <Grid ColumnDefinitions="*,Auto">
@@ -80,11 +85,12 @@
                     <Border WidthRequest="{Binding Source={x:Reference Root}, Path=CategoryCardWidth}"
                             MaximumWidthRequest="320"
                             MaximumHeightRequest="320"
-                            Margin="5" Padding="10"
+                            Margin="{StaticResource TWPadding2}"
+                            Padding="{StaticResource TWSpacing2_5}"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 10">
                         <VerticalStackLayout Spacing="6">
-                            <Image Source="{Binding ImageUrl}" HeightRequest="110" Aspect="AspectFill" />
+                            <ui:ResponsiveImage Source="{Binding ImageUrl}" Aspect="AspectFill" AspectRatio="1.5" MaximumImageHeight="120" />
                             <Label Text="{Binding Name}" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                             <Label Text="{Binding CountText}" FontSize="12"

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
+             xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.ClientApp.Pages.HomePage"
              x:Name="HomeRoot"
              Shell.NavBarIsVisible="False"
@@ -12,9 +13,10 @@
         <Grid>
             <ScrollView x:Name="HomeScroll" VerticalScrollBarVisibility="Default">
                 <VerticalStackLayout x:Name="HomeContent"
-                                     Spacing="24" Padding="0,0,0,96"
+                                     Spacing="{StaticResource TWSpacing6}" Padding="0,0,0,96"
                                      MaximumWidthRequest="1280"
-                                     HorizontalOptions="Center">
+                                     HorizontalOptions="Center"
+                                     ui:TailwindLayout.MxAuto="True">
                     <utility:Hero x:Name="HomeHero"
                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                   UserRole="visitor"
@@ -51,12 +53,18 @@
             </ScrollView>
 
             <!-- Fixed Contact Button (matching web app bottom-6 left-6) -->
-            <Button Text="💬"
+            <Border WidthRequest="{StaticResource TWIcon12}" HeightRequest="{StaticResource TWIcon12}"
+                    BackgroundColor="{StaticResource ThemeTransparent}"
+                    StrokeShape="RoundRectangle 28"
+                    Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
+                    StrokeThickness="2" HorizontalOptions="Start" VerticalOptions="End" Margin="24"
+                    InputTransparent="True" />
+            <Button x:Name="ContactButton" Text="💬"
                     SemanticProperties.Description="Contact"
                     CornerRadius="28"
-                    WidthRequest="56"
-                    HeightRequest="56"
-                    FontSize="22"
+                    WidthRequest="{StaticResource TWIcon12}"
+                    HeightRequest="{StaticResource TWIcon12}"
+                    FontSize="{StaticResource TWIcon6}"
                     Padding="0"
                     HorizontalOptions="Start"
                     VerticalOptions="End"

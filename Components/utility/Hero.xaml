@@ -6,8 +6,8 @@
              x:Class="EEE.Components.Utility.Hero"
              x:Name="Root">
     <Grid x:Name="HeroGrid" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*"
-          ColumnSpacing="20" RowSpacing="16" Padding="16">
-        <VerticalStackLayout x:Name="HeroCopy" Grid.RowSpan="2" Spacing="16" VerticalOptions="Center">
+          ColumnSpacing="{StaticResource TWSpacing5}" RowSpacing="{StaticResource TWSpacing4}" Padding="{StaticResource TWSpacing4}">
+        <VerticalStackLayout x:Name="HeroCopy" Grid.RowSpan="2" Spacing="{StaticResource TWSpacing4}" VerticalOptions="Center">
             <!-- NAFDAC badge (ShieldCheck equivalent) -->
             <ui:Badge Text="🛡 NAFDAC Approved Pharmacy" />
 
@@ -23,7 +23,11 @@
                        FontSize="22" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Label Text="Premium Medical Supplies"
-                       FontSize="38" FontAttributes="Bold"
+                       FontSize="{StaticResource TWText4Xl}" FontAttributes="Bold"
+                       ui:ResponsiveTypography.CompactFontSize="30"
+                       ui:ResponsiveTypography.SmallFontSize="34"
+                       ui:ResponsiveTypography.MediumFontSize="40"
+                       ui:ResponsiveTypography.LargeFontSize="44"
                        TextDecorations="Underline"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
             </VerticalStackLayout>
@@ -57,16 +61,16 @@
             </VerticalStackLayout>
 
             <!-- Trust badges row (Clock + HeartPulse equivalent) -->
-            <FlexLayout Wrap="Wrap" Direction="Row">
+            <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start" AlignItems="Center">
                 <HorizontalStackLayout Spacing="6" Margin="0,0,16,8">
-                    <Label Text="🕐" FontSize="16"
+                    <ui:TokenIconLabel Text="🕐" SizeToken="4"
                            TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                     <Label Text="Doorstep Delivery (1-4 hrs)" FontSize="14"
                            VerticalOptions="Center"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                 </HorizontalStackLayout>
-                <HorizontalStackLayout Spacing="6" Margin="0,0,16,8">
-                    <Label Text="💗" FontSize="16"
+                <HorizontalStackLayout Spacing="{StaticResource TWSpacing1_5}" Margin="0,0,16,8">
+                    <ui:TokenIconLabel Text="💗" SizeToken="4"
                            TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                     <ui:Button Text="Talk to a Pharmacist" Variant="Ghost"
                                Command="{Binding ContactCommand, Source={x:Reference Root}}" />

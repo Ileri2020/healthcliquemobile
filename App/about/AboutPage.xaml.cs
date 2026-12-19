@@ -4,11 +4,14 @@ public partial class AboutPage : ContentPage
 {
     // Growth chart data (Jan–Jul, prescriptions processed)
     private static readonly int[] ChartValues = [400, 600, 1000, 1400, 2500, 4000, 7200];
+    private CancellationTokenSource? _statsAnimationCancellation;
 
     public AboutPage()
     {
         InitializeComponent();
+        BuildChartBars();
         Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
         InstagramTap.Tapped += async (_, _) =>
             await Launcher.Default.OpenAsync("https://www.instagram.com/healthclique_specialties?utm_source=qr");
         EmailTap.Tapped += async (_, _) =>
@@ -17,12 +20,30 @@ public partial class AboutPage : ContentPage
 
     private async void OnLoaded(object? sender, EventArgs e)
     {
-        BuildChartBars();
-        await AnimateStatsAsync();
+        var cancellation = new CancellationTokenSource();
+        _statsAnimationCancellation?.Cancel();
+        _statsAnimationCancellation?.Dispose();
+        _statsAnimationCancellation = cancellation;
+        try
+        {
+            await AnimateStatsAsync(cancellation.Token);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            if (ReferenceEquals(_statsAnimationCancellation, cancellation))
+                _statsAnimationCancellation = null;
+            cancellation.Dispose();
+        }
     }
 
+    private void OnUnloaded(object? sender, EventArgs e) =>
+        _statsAnimationCancellation?.Cancel();
+
     // ─── Stat countup animation ──────────────────────────────────────────────
-    private async Task AnimateStatsAsync()
+    private async Task AnimateStatsAsync(CancellationToken cancellationToken)
     {
         (int target, Label lbl)[] stats =
         [
@@ -38,6 +59,7 @@ public partial class AboutPage : ContentPage
 
         for (int i = 0; i <= steps; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             double t = (double)i / steps;
             // Ease-out cubic
             double ease = 1 - Math.Pow(1 - t, 3);
@@ -48,8 +70,9 @@ public partial class AboutPage : ContentPage
                     ? current.ToString("N0")  // "15,400"
                     : current.ToString();
             }
-            await Task.Delay(stepMs);
+            await Task.Delay(stepMs, cancellationToken);
         }
+        cancellationToken.ThrowIfCancellationRequested();
         // Ensure final values are exact
         foreach (var (target, lbl) in stats)
             lbl.Text = target >= 1000 ? target.ToString("N0") : target.ToString();

@@ -69,7 +69,7 @@
                             StrokeShape="RoundRectangle 14"
                             Stroke="#6366F1">
                         <VerticalStackLayout Spacing="8">
-                            <Label Text="💗" FontSize="28" TextColor="#6366F1" />
+                            <Label Text="💗" FontSize="{StaticResource TWIcon8}" TextColor="#6366F1" />
                             <Label Text="Our Vision &amp; Promise" FontSize="20" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                             <Label FontSize="14"
@@ -290,7 +290,7 @@
                         Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                     <VerticalStackLayout Spacing="12">
-                        <Label Text="🛡️" FontSize="32"
+                        <Label Text="🛡️" FontSize="{StaticResource TWIcon8}"
                                TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                         <Label Text="Commitment to Quality &amp; Integrity" FontSize="20" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -340,7 +340,7 @@
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="🛡️" FontSize="22" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Label Text="🛡️" FontSize="{StaticResource TWIcon6}" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                                 <Label Text="Trusted Expertise" FontSize="16" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <Label Text="Led by qualified Pharmacists who understand your healthcare needs." FontSize="13"

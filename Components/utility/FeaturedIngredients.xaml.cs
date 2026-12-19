@@ -12,6 +12,7 @@ public partial class FeaturedIngredients : DeferredContentView
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(FeaturedIngredients), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedIngredients), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(FeaturedIngredients), false);
+    public static readonly BindableProperty HasIngredientsProperty = BindableProperty.Create(nameof(HasIngredients), typeof(bool), typeof(FeaturedIngredients), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(FeaturedIngredients), string.Empty);
 
     public FeaturedIngredients()
@@ -30,6 +31,7 @@ public partial class FeaturedIngredients : DeferredContentView
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public bool IsLoading { get => (bool)GetValue(IsLoadingProperty); private set => SetValue(IsLoadingProperty, value); }
     public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
+    public bool HasIngredients { get => (bool)GetValue(HasIngredientsProperty); private set => SetValue(HasIngredientsProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public ObservableCollection<IngredientCardView> Ingredients { get; }
     public ICommand RefreshCommand { get; }
@@ -79,6 +81,7 @@ public partial class FeaturedIngredients : DeferredContentView
             Ingredients.Clear();
             foreach (var ingredient in grouped)
                 Ingredients.Add(new IngredientCardView(ingredient));
+            HasIngredients = Ingredients.Count > 0;
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {

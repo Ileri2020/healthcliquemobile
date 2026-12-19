@@ -47,10 +47,18 @@ public static class DesktopSyncDatabase
     private static string? _activeUserId;
     private static bool _sqliteProviderInitialized;
 
-    public static void ClearUserContext()
+    public static async Task ClearUserContextAsync()
     {
-        _connection = null;
-        _activeUserId = null;
+        await Gate.WaitAsync();
+        try
+        {
+            _connection = null;
+            _activeUserId = null;
+        }
+        finally
+        {
+            Gate.Release();
+        }
     }
 
     public static async Task SetUserAsync(string userId)
@@ -61,24 +69,7 @@ public static class DesktopSyncDatabase
         await Gate.WaitAsync();
         try
         {
-            if (string.Equals(_activeUserId, userId, StringComparison.Ordinal))
-                return;
-
-            var fileId = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes(userId)));
-            var path = Path.Combine(FileSystem.AppDataDirectory, $"healthclique-desktop-v2-{fileId}.db3");
-            if (!_sqliteProviderInitialized)
-            {
-                SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_e_sqlite3());
-                _sqliteProviderInitialized = true;
-            }
-            _connection = new SQLiteAsyncConnection(path);
-            await _connection.CreateTableAsync<DesktopSyncRecord>();
-            await _connection.CreateTableAsync<DesktopApiResponse>();
-            await _connection.CreateTableAsync<DesktopSyncModelState>();
-            await _connection.ExecuteAsync(
-                "CREATE UNIQUE INDEX IF NOT EXISTS IX_DesktopSyncRecord_Model_Record ON DesktopSyncRecord (ModelName, RecordId)");
-            _activeUserId = userId;
+            await ConfigureUserConnectionAsync(userId);
         }
         finally
         {
@@ -235,12 +226,42 @@ public static class DesktopSyncDatabase
 
     private static async Task<SQLiteAsyncConnection> GetConnectionAsync()
     {
-        var userId = CommerceSessionState.CurrentUser?.Id;
-        if (string.IsNullOrWhiteSpace(userId))
-            userId = _activeUserId ?? "public";
-        if (_connection is null || !string.Equals(_activeUserId, userId, StringComparison.Ordinal))
-            await SetUserAsync(userId);
-        return _connection!;
+        await Gate.WaitAsync();
+        try
+        {
+            var userId = CommerceSessionState.CurrentUser?.Id;
+            if (string.IsNullOrWhiteSpace(userId))
+                userId = _activeUserId ?? "public";
+            await ConfigureUserConnectionAsync(userId);
+            return _connection
+                ?? throw new InvalidOperationException("The desktop database connection was not initialized.");
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    private static async Task ConfigureUserConnectionAsync(string userId)
+    {
+        if (_connection is not null && string.Equals(_activeUserId, userId, StringComparison.Ordinal))
+            return;
+
+        var fileId = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(userId)));
+        var path = Path.Combine(FileSystem.AppDataDirectory, $"healthclique-desktop-v2-{fileId}.db3");
+        if (!_sqliteProviderInitialized)
+        {
+            SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_e_sqlite3());
+            _sqliteProviderInitialized = true;
+        }
+        _connection = new SQLiteAsyncConnection(path);
+        await _connection.CreateTableAsync<DesktopSyncRecord>();
+        await _connection.CreateTableAsync<DesktopApiResponse>();
+        await _connection.CreateTableAsync<DesktopSyncModelState>();
+        await _connection.ExecuteAsync(
+            "CREATE UNIQUE INDEX IF NOT EXISTS IX_DesktopSyncRecord_Model_Record ON DesktopSyncRecord (ModelName, RecordId)");
+        _activeUserId = userId;
     }
 
     private static DesktopSyncRecord Protect(DesktopSyncRecord record)

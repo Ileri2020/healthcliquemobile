@@ -48,6 +48,7 @@ public partial class PartnerBrands : DeferredContentView
     public string EditOrder { get => (string)GetValue(EditOrderProperty); set => SetValue(EditOrderProperty, value); }
     public string EditorTitle => _editingBrand is null ? "Add partner" : "Edit partner";
     public bool IsEmpty => !IsLoading && Brands.Count == 0;
+    public bool HasBrands => Brands.Count > 0;
     public ObservableCollection<PartnerBrand> Brands { get; } = [];
     public ICommand RefreshCommand { get; }
     public ICommand NewCommand { get; }
@@ -83,6 +84,7 @@ public partial class PartnerBrands : DeferredContentView
             foreach (var brand in brands.OrderBy(item => item.Order).ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase))
                 Brands.Add(brand);
             OnPropertyChanged(nameof(IsEmpty));
+            OnPropertyChanged(nameof(HasBrands));
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
@@ -93,6 +95,7 @@ public partial class PartnerBrands : DeferredContentView
             IsLoading = false;
             UpdateCommands();
             OnPropertyChanged(nameof(IsEmpty));
+            OnPropertyChanged(nameof(HasBrands));
         }
     }
 

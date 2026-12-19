@@ -6,7 +6,7 @@
     <Border x:Name="CardBorder"
             Padding="{Binding CardPadding, Source={x:Reference Root}}"
             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-            StrokeThickness="1"
+            StrokeThickness="{Binding StrokeThickness, Source={x:Reference Root}}"
             StrokeShape="RoundRectangle 12"
             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
         <VerticalStackLayout Spacing="8">

@@ -12,6 +12,7 @@ public partial class HomePage : ContentPage
     private readonly HashSet<DeferredContentView> _activatedHomeSections = [];
     private readonly HashSet<VisualElement> _activatedHomeSubsections = [];
     private DeferredContentView[] _deferredHomeSections = [];
+    private bool _sectionActivationQueued;
 
     public HomePage() : this(new MainViewModel())
     {
@@ -74,7 +75,6 @@ public partial class HomePage : ContentPage
         CommerceSessionState.CurrentUserChanged += OnCurrentUserChanged;
         HomeScroll.Scrolled += OnHomeScrolled;
         HomeScroll.SizeChanged += OnHomeLayoutChanged;
-        HomeContent.SizeChanged += OnHomeLayoutChanged;
         HomeProducts.PropertyChanged += OnHomeProductsPropertyChanged;
         UpdateSessionBindings();
         ActivateNearbySections();
@@ -85,15 +85,25 @@ public partial class HomePage : ContentPage
         CommerceSessionState.CurrentUserChanged -= OnCurrentUserChanged;
         HomeScroll.Scrolled -= OnHomeScrolled;
         HomeScroll.SizeChanged -= OnHomeLayoutChanged;
-        HomeContent.SizeChanged -= OnHomeLayoutChanged;
         HomeProducts.PropertyChanged -= OnHomeProductsPropertyChanged;
     }
 
     private void OnHomeScrolled(object? sender, ScrolledEventArgs args) =>
-        ActivateNearbySections();
+        QueueNearbySectionActivation();
 
     private void OnHomeLayoutChanged(object? sender, EventArgs args) =>
-        ActivateNearbySections();
+        QueueNearbySectionActivation();
+
+    private void QueueNearbySectionActivation()
+    {
+        if (_sectionActivationQueued || !IsLoaded) return;
+        _sectionActivationQueued = true;
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(100), () =>
+        {
+            _sectionActivationQueued = false;
+            if (IsLoaded) ActivateNearbySections();
+        });
+    }
 
     private void ActivateNearbySections()
     {
@@ -185,11 +195,7 @@ public partial class HomePage : ContentPage
         if (args.PropertyName is nameof(FeaturedProducts.HasLoadedFeatured)
             or nameof(FeaturedProducts.HasLoadedBrands))
         {
-            HomeProducts.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(50), () =>
-            {
-                if (IsLoaded)
-                    ActivateNearbySections();
-            });
+            QueueNearbySectionActivation();
         }
     }
 

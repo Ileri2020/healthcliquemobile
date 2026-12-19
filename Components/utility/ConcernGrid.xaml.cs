@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
@@ -35,9 +36,9 @@ public partial class ConcernGrid : ContentView
         if (width <= 0)
             return;
 
-        var columns = width < 600 ? 2 : 4;
+        var columns = width >= TailwindScale.BreakpointLg ? 8 : width >= TailwindScale.BreakpointSm ? 4 : 2;
         var availableWidth = Math.Max(0, width - 32);
-        var cardWidth = (availableWidth - columns * 10) / columns;
+        var cardWidth = (availableWidth - columns * 12) / columns;
         if (Math.Abs(CardWidth - cardWidth) > 1)
             CardWidth = cardWidth;
     }
