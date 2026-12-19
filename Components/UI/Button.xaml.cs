@@ -28,6 +28,8 @@ public partial class Button : ContentView
 {
     public static readonly BindableProperty TextProperty =
         BindableProperty.Create(nameof(Text), typeof(string), typeof(Button), string.Empty);
+    public static readonly BindableProperty ClassesProperty =
+        BindableProperty.Create(nameof(Classes), typeof(string), typeof(Button), string.Empty, propertyChanged: OnClassesChanged);
     public static readonly BindableProperty CommandProperty =
         BindableProperty.Create(nameof(Command), typeof(ICommand), typeof(Button));
     public static readonly BindableProperty CommandParameterProperty =
@@ -46,6 +48,8 @@ public partial class Button : ContentView
         BindableProperty.Create(nameof(ButtonPadding), typeof(Thickness), typeof(Button), new Thickness(16, 10), propertyChanged: OnVariantChanged);
     public static readonly BindableProperty FontSizeProperty =
         BindableProperty.Create(nameof(FontSize), typeof(double), typeof(Button), 14d, propertyChanged: OnVariantChanged);
+    public static readonly BindableProperty TextColorProperty =
+        BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(Button), null, propertyChanged: OnVariantChanged);
     public static readonly BindableProperty NativeStyleProperty =
         BindableProperty.Create(nameof(NativeStyle), typeof(Style), typeof(Button), propertyChanged: OnVariantChanged);
     public static readonly BindableProperty IsLoadingProperty =
@@ -58,6 +62,8 @@ public partial class Button : ContentView
     }
 
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+    /// <summary>Tailwind-style utility classes applied to the button shell and native button.</summary>
+    public string Classes { get => (string)GetValue(ClassesProperty); set => SetValue(ClassesProperty, value); }
     public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
     public object? CommandParameter { get => GetValue(CommandParameterProperty); set => SetValue(CommandParameterProperty, value); }
     public View? LeadingContent { get => (View?)GetValue(LeadingContentProperty); set => SetValue(LeadingContentProperty, value); }
@@ -67,6 +73,7 @@ public partial class Button : ContentView
     public double CornerRadius { get => (double)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
     public Thickness ButtonPadding { get => (Thickness)GetValue(ButtonPaddingProperty); set => SetValue(ButtonPaddingProperty, value); }
     public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
+    public Color? TextColor { get => (Color?)GetValue(TextColorProperty); set => SetValue(TextColorProperty, value); }
     /// <summary>Optional native Button style. Define it with BasedOn to extend a ThemeButton* style.</summary>
     public Style? NativeStyle { get => (Style?)GetValue(NativeStyleProperty); set => SetValue(NativeStyleProperty, value); }
     public bool IsLoading { get => (bool)GetValue(IsLoadingProperty); set => SetValue(IsLoadingProperty, value); }
@@ -74,6 +81,14 @@ public partial class Button : ContentView
 
     private static void OnVariantChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((Button)bindable).ApplyVariant();
+
+    private static void OnClassesChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var button = (Button)bindable;
+        var classes = (string?)newValue ?? string.Empty;
+        TailwindStyle.SetClasses(button, classes);
+        if (button.NativeButton is not null) TailwindStyle.SetClasses(button.NativeButton, classes);
+    }
 
     protected override void OnPropertyChanged(string? propertyName = null)
     {
@@ -101,6 +116,8 @@ public partial class Button : ContentView
         NativeButton.CornerRadius = (int)Math.Round(CornerRadius);
         NativeButton.Padding = padding;
         NativeButton.FontSize = fontSize;
+        if (TextColor is { } textColor)
+            NativeButton.TextColor = textColor;
         NativeButton.HeightRequest = height;
         NativeButton.WidthRequest = width;
         NativeButton.MinimumWidthRequest = 44;

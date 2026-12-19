@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -33,7 +34,7 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
     private async Task RenderAsync()
     {
         Workspace.Children.Clear();
-        AddLabel(_inventoryMode ? "Inventory analytics" : "Analytics dashboard", 28, true);
+        AddLabel(_inventoryMode ? "Inventory analytics" : "Analytics dashboard", TailwindScale.Text("3xl"), true);
         AddLabel(_inventoryMode
             ? "Inventory, sales, purchasing, expense, and profit summary."
             : "Store performance and activity for the selected period.");
@@ -45,19 +46,19 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
             var allowed = isAdmin || (_inventoryMode && string.Equals(user?.Role, "staff", StringComparison.OrdinalIgnoreCase));
             if (!allowed)
             {
-                AddLabel(_inventoryMode ? "Staff access is required." : "Administrator access is required.", 16, true, true);
+                AddLabel(_inventoryMode ? "Staff access is required." : "Administrator access is required.", TailwindScale.Text("base"), true, true);
                 Workspace.Children.Add(CreateButton("Open my account", async () => await PageLayout.NavigateToAsync("/account")));
                 return;
             }
 
             _fromPicker = new DatePicker { Date = _from };
             _toPicker = new DatePicker { Date = _to };
-            Workspace.Children.Add(new Label { Text = "From date" });
+            Workspace.Children.Add(SectionLabel("From date"));
             Workspace.Children.Add(_fromPicker);
-            Workspace.Children.Add(new Label { Text = "To date" });
+            Workspace.Children.Add(SectionLabel("To date"));
             Workspace.Children.Add(_toPicker);
             Workspace.Children.Add(CreateButton("Load analytics", LoadAnalyticsAsync));
-            _results = new VerticalStackLayout { Spacing = 8 };
+            _results = new VerticalStackLayout { Spacing = TailwindScale.Space(6) };
             Workspace.Children.Add(_results);
             await LoadAnalyticsAsync();
         }
@@ -106,9 +107,19 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
             AddLabel("The analytics service returned no summary data.");
             return;
         }
-        AddLabel(key.Equals("kpis", StringComparison.OrdinalIgnoreCase) ? "Key metrics" : "Inventory summary", 20, true);
+        AddLabel(key.Equals("kpis", StringComparison.OrdinalIgnoreCase) ? "Key metrics" : "Inventory summary", TailwindScale.Text("xl"), true);
+        var cards = new FlexLayout
+        {
+            Direction = Microsoft.Maui.Layouts.FlexDirection.Row,
+            Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap
+        };
         foreach (var property in summary.EnumerateObject())
-            (_results ?? Workspace).Children.Add(MetricCard(property.Name, FormatValue(property.Value)));
+        {
+            var card = MetricCard(property.Name, FormatValue(property.Value));
+            card.Margin = new Thickness(TailwindScale.Space(1.5));
+            cards.Children.Add(card);
+        }
+        (_results ?? Workspace).Children.Add(cards);
     }
 
     private void AddJsonArrays(JsonElement data)
@@ -119,17 +130,33 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
         {
             if (property.Value.ValueKind != JsonValueKind.Array || property.Value.GetArrayLength() == 0)
                 continue;
-            AddLabel($"{Humanize(property.Name)} · {property.Value.GetArrayLength()} records", 18, true);
+            AddLabel($"{Humanize(property.Name)} · {property.Value.GetArrayLength()} records", TailwindScale.Text("lg"), true);
             foreach (var item in property.Value.EnumerateArray().Take(12))
             {
                 if (item.ValueKind == JsonValueKind.Object)
                 {
                     var fields = item.EnumerateObject().Take(5)
                         .Select(field => $"{Humanize(field.Name)}: {FormatValue(field.Value)}");
-                    (_results ?? Workspace).Children.Add(new Label { Text = string.Join(" · ", fields), FontSize = 13 });
+                    (_results ?? Workspace).Children.Add(new Border
+                    {
+                        Padding = TailwindScale.Space(3),
+                        Margin = new Thickness(0, TailwindScale.Space(0.5)),
+                        Stroke = ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.Gray),
+                        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = TailwindScale.Space(2.5) },
+                        BackgroundColor = ThemeColor("ThemeCardLight", "ThemeCardDark", Colors.White),
+                        Content = new Label
+                        {
+                            Text = string.Join(" · ", fields), FontSize = TailwindScale.Text("sm"),
+                            TextColor = ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
+                        }
+                    });
                 }
                 else
-                    (_results ?? Workspace).Children.Add(new Label { Text = FormatValue(item), FontSize = 13 });
+                    (_results ?? Workspace).Children.Add(new Label
+                    {
+                        Text = FormatValue(item), FontSize = TailwindScale.Text("sm"),
+                        TextColor = ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
+                    });
             }
         }
     }
@@ -137,14 +164,17 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
     private static Border MetricCard(string title, string value) =>
         new()
         {
-            Padding = 12,
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
+            Padding = TailwindScale.Space(4),
+            Stroke = ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.Gray),
+            BackgroundColor = ThemeColor("ThemeCardLight", "ThemeCardDark", Colors.White),
+            WidthRequest = TailwindScale.Space(48),
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = TailwindScale.Space(3) },
             Content = new VerticalStackLayout
             {
                 Children =
                 {
-                    new Label { Text = Humanize(title), FontSize = 12 },
-                    new Label { Text = value, FontSize = 19, FontAttributes = FontAttributes.Bold }
+                    new Label { Text = Humanize(title), FontSize = TailwindScale.Text("xs"), TextColor = ThemeColor("ThemeMutedForegroundLight", "ThemeMutedForegroundDark", Colors.Gray) },
+                    new Label { Text = value, FontSize = TailwindScale.Text("xl"), FontAttributes = FontAttributes.Bold, TextColor = ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black) }
                 }
             }
         };
@@ -155,8 +185,16 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
             Text = text,
             FontSize = size,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = error ? Colors.Red : null
+            TextColor = ThemeColor(error ? "ThemeDestructiveLight" : "ThemeForegroundLight", error ? "ThemeDestructiveDark" : "ThemeForegroundDark", error ? Colors.Red : Colors.Black)
         });
+
+    private static Label SectionLabel(string text) => new()
+    {
+        Text = text,
+        FontSize = TailwindScale.Text("sm"),
+        FontAttributes = FontAttributes.Bold,
+        TextColor = ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
+    };
 
     private static string FormatValue(JsonElement value) => value.ValueKind switch
     {
@@ -176,8 +214,25 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
 
     private static Button CreateButton(string text, Func<Task> onClick)
     {
-        var button = new Button { Text = text };
+        var button = new Button
+        {
+            Text = text,
+            Style = Application.Current?.Resources["ThemeButtonPrimary"] as Style,
+            FontSize = TailwindScale.Text("sm")
+        };
         button.Clicked += async (_, _) => await onClick();
         return button;
+    }
+
+    private static Color ThemeColor(string lightKey, string darkKey, Color fallback)
+    {
+        var dark = Application.Current is { } app
+            && (app.UserAppTheme == AppTheme.Dark
+                || (app.UserAppTheme == AppTheme.Unspecified && app.RequestedTheme == AppTheme.Dark));
+        if (Application.Current is { } current
+            && current.Resources.TryGetValue(dark ? darkKey : lightKey, out var value)
+            && value is Color color)
+            return color;
+        return fallback;
     }
 }

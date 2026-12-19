@@ -4,12 +4,12 @@
              xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
              x:Class="EEE.Components.UI.Input"
              x:Name="Root">
-    <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
+    <VerticalStackLayout x:Name="InputLayout" Spacing="{StaticResource TWSpacing1}">
     <Label Text="{Binding DisplayLabel, Source={x:Reference Root}}"
            IsVisible="{Binding HasLabel, Source={x:Reference Root}}"
            FontSize="{StaticResource TWTextSm}" FontFamily="OpenSansSemibold"
            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-    <material:TextField Title="{Binding Placeholder, Source={x:Reference Root}}"
+    <material:TextField x:Name="NativeInput" Title="{Binding Placeholder, Source={x:Reference Root}}"
                         Style="{Binding FieldStyle, Source={x:Reference Root}}"
                         Text="{Binding Text, Source={x:Reference Root}, Mode=TwoWay}"
                         Keyboard="{Binding Keyboard, Source={x:Reference Root}}"

@@ -5,15 +5,17 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.CommonMedications"
              x:Name="Root">
-    <VerticalStackLayout Padding="{StaticResource TWSpacing3_5}" Spacing="{StaticResource TWSpacing3}">
-        <Grid ColumnDefinitions="*,Auto">
+    <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
+        <Grid ColumnDefinitions="*,Auto" Padding="16,0" MaximumWidthRequest="1280" HorizontalOptions="Center">
             <VerticalStackLayout>
                 <Label Text="Our Curated Selection" FontSize="12" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                 <Label Text="Featured Products" FontSize="26" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
             </VerticalStackLayout>
-            <ui:Button Grid.Column="1" Text="Refresh" Variant="Outline" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
+            <ui:Button Grid.Column="1" Text="Refresh" Variant="Outline"
+                       IsVisible="{Binding IsAdmin, Source={x:Reference Root}}"
+                       Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
         </Grid>
         <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}">
             <ui:SkeletonPlaceholder HeightRequest="240" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
@@ -25,7 +27,8 @@
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
         <ui:AutoPlayCarousel x:Name="ProductsCarousel" ItemsSource="{Binding Products, Source={x:Reference Root}}"
                              IsVisible="{Binding HasProducts, Source={x:Reference Root}}"
-                             HeightRequest="390"
+                             HeightRequest="330"
+                             MediumColumns="3" LargeColumns="4" ExtraLargeColumns="5" TwoXlColumns="5"
                              AutoPlayIntervalSeconds="3.5"
                              HorizontalScrollBarVisibility="Never">
             <ui:AutoPlayCarousel.ItemsLayout>
@@ -33,12 +36,12 @@
             </ui:AutoPlayCarousel.ItemsLayout>
             <ui:AutoPlayCarousel.ItemTemplate>
                 <DataTemplate>
-                    <Border WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference ProductsCarousel}}" HeightRequest="360" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                    <Border WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference ProductsCarousel}}" HeightRequest="310" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 14"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
                         <VerticalStackLayout Spacing="8">
-                            <ui:ResponsiveImage Source="{Binding ImageUrl}" Aspect="AspectFill" AspectRatio="1" MaximumImageHeight="160" />
-                            <VerticalStackLayout Padding="10" Spacing="6">
+                            <ui:ResponsiveImage Source="{Binding ImageUrl}" Aspect="AspectFit" AspectRatio="1" MaximumImageHeight="130" />
+                            <VerticalStackLayout Padding="8" Spacing="4">
                                 <Label Text="{Binding Category.Name}" FontSize="11"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                                 <Label Text="{Binding Name}" FontAttributes="Bold" LineBreakMode="TailTruncation"

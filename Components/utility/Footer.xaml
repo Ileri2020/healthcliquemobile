@@ -11,9 +11,11 @@
                TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Label Text="Healthcare essentials, delivered with care."
                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="16">
+        <ui:ResponsiveGrid ColumnDefinitions="*,*,*,*" ColumnSpacing="12"
+                           CompactColumns="2" SmallColumns="2" MediumColumns="4" LargeColumns="4" ExtraLargeColumns="4"
+                           CompactBreakpoint="640" SmallBreakpoint="768" LargeBreakpoint="1024" ExtraLargeBreakpoint="1280">
             <VerticalStackLayout Spacing="4">
-                <Label Text="Explore" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
+                <Label Text="Pages" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Home" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/home" />
@@ -29,7 +31,10 @@
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/cart" />
                 <Button Text="User account" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/account" />
-                <Label Text="Categories" FontAttributes="Bold" FontSize="17" Margin="0,10,0,6"
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                <Label Text="Categories" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="All categories" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/store" />
@@ -45,7 +50,7 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
 
-            <VerticalStackLayout Grid.Column="1" Spacing="4">
+            <VerticalStackLayout Grid.Column="2" Spacing="4">
                 <Label Text="Support" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Help centre" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
@@ -56,6 +61,11 @@
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/privacy" />
                 <Button Text="Terms of service" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/terms" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="3" Spacing="4">
+                <Label Text="Advert" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
+                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Advertise with us" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/contact" />
                 <Button Text="Health consult" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"

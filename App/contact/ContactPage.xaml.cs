@@ -4,6 +4,8 @@ namespace EEE.ClientApp.Pages;
 
 public partial class ContactPage : ContentPage
 {
+    private bool? _isCompactContactLayout;
+
     public ContactPage()
     {
         InitializeComponent();
@@ -24,6 +26,41 @@ public partial class ContactPage : ContentPage
         SupportChat.RequestFailed += async (_, exception) =>
             await DisplayAlertAsync("Chat unavailable", exception.Message, "OK");
         Loaded += async (_, _) => await LoadIdentityAsync();
+    }
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0)
+            return;
+
+        var compact = width < 1280;
+        if (_isCompactContactLayout == compact)
+            return;
+        _isCompactContactLayout = compact;
+
+        ContactColumns.ColumnDefinitions.Clear();
+        ContactColumns.RowDefinitions.Clear();
+        if (compact)
+        {
+            ContactColumns.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            ContactColumns.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            ContactColumns.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            Grid.SetRow(ContactDetailsColumn, 0);
+            Grid.SetColumn(ContactDetailsColumn, 0);
+            Grid.SetRow(ContactFormColumn, 1);
+            Grid.SetColumn(ContactFormColumn, 0);
+        }
+        else
+        {
+            ContactColumns.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            ContactColumns.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            ContactColumns.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            Grid.SetRow(ContactFormColumn, 0);
+            Grid.SetColumn(ContactFormColumn, 0);
+            Grid.SetRow(ContactDetailsColumn, 0);
+            Grid.SetColumn(ContactDetailsColumn, 1);
+        }
     }
 
     private async Task LoadIdentityAsync()

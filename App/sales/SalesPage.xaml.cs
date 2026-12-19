@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -99,12 +100,12 @@ public partial class SalesPage : ContentPage, IQueryAttributable
 
     private void AddNavigation()
     {
-        var links = new HorizontalStackLayout { Spacing = 8 };
+        var links = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         links.Children.Add(CreateButton("New sale", async () => await PageLayout.NavigateToAsync("/sales")));
         links.Children.Add(CreateButton("Today", async () => await PageLayout.NavigateToAsync($"/sales/daily?date={DateTime.Today:yyyy-MM-dd}")));
         links.Children.Add(CreateButton("All sales", async () => await PageLayout.NavigateToAsync("/sales/all")));
         links.Children.Add(CreateButton("Unstocked", async () => await PageLayout.NavigateToAsync("/sales/unstocked")));
-        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = 48 });
+        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = TailwindScale.Space(12) });
     }
 
     private async Task RenderSaleFormAsync(string? editId)
@@ -150,11 +151,11 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         Workspace.Children.Add(posPaid);
         Workspace.Children.Add(change);
 
-        var lineContainer = new VerticalStackLayout { Spacing = 8 };
+        var lineContainer = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         var linesHeading = CreateLabel("Products", 19, true);
         Workspace.Children.Add(linesHeading);
         Workspace.Children.Add(lineContainer);
-        var buttons = new HorizontalStackLayout { Spacing = 8 };
+        var buttons = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         buttons.Children.Add(CreateActionButton("Add product", () => AddSaleLine(lineContainer)));
         buttons.Children.Add(CreateButton(editId is null ? "Save sale" : "Save changes", async () =>
             await SaveSaleAsync(editId, customer.Text, payment.SelectedItem?.ToString() ?? string.Empty, cashPaid.Text, posPaid.Text, change.Text)));
@@ -212,9 +213,9 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         {
             ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)],
             RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
-            ColumnSpacing = 8,
-            RowSpacing = 6,
-            Padding = 10
+            ColumnSpacing = TailwindScale.Space(2),
+            RowSpacing = TailwindScale.Space(1.5),
+            Padding = TailwindScale.Space(2.5)
         };
         grid.Add(editor.Product);
         Grid.SetColumnSpan(editor.Product, 2);
@@ -225,9 +226,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
             container.Children.Remove(grid);
             _lineEditors.Remove(editor);
         }), 1, 2);
-        grid.BackgroundColor = Application.Current?.RequestedTheme == AppTheme.Dark
-            ? Color.FromArgb("#1F2937")
-            : Color.FromArgb("#F3F4F6");
+        grid.BackgroundColor = TailwindScale.ThemeColor("ThemeMutedLight", "ThemeMutedDark", Colors.LightGray);
         container.Children.Add(grid);
         _lineEditors.Add(editor);
         return editor;
@@ -358,7 +357,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
 
         foreach (var sale in sales)
         {
-            var detail = new VerticalStackLayout { Spacing = 4 };
+            var detail = new VerticalStackLayout { Spacing = TailwindScale.Space(1) };
             detail.Children.Add(CreateLabel((sale.CustomerName.Length == 0 ? "Sale" : sale.CustomerName), 17, true));
             detail.Children.Add(CreateLabel($"{InventoryApi.DateText(sale.Date ?? sale.RangeFrom)} · {sale.Rows.Count} products · {InventoryApi.MoneyText(sale.Total)}"));
             detail.Children.Add(CreateLabel($"Payment: {(string.IsNullOrWhiteSpace(sale.PaymentMethod) ? "—" : sale.PaymentMethod)} · Staff: {(string.IsNullOrWhiteSpace(sale.StaffName) ? "—" : sale.StaffName)}"));
@@ -378,7 +377,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         var date = sale.Date ?? sale.RangeFrom;
         Workspace.Children.Add(CreateCard(new VerticalStackLayout
         {
-            Spacing = 6,
+            Spacing = TailwindScale.Space(1.5),
             Children =
             {
                 CreateLabel($"Date: {InventoryApi.DateText(date)}"),
@@ -392,7 +391,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         foreach (var row in sale.Sales)
             Workspace.Children.Add(CreateCard(new VerticalStackLayout
             {
-                Spacing = 4,
+                Spacing = TailwindScale.Space(1),
                 Children =
                 {
                     CreateLabel(row.ProductName, 16, true),
@@ -413,7 +412,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         {
             Workspace.Children.Add(CreateCard(new VerticalStackLayout
             {
-                Spacing = 4,
+                Spacing = TailwindScale.Space(1),
                 Children =
                 {
                     CreateLabel(row.ProductName, 16, true),
@@ -466,8 +465,8 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         new()
         {
             Content = content,
-            Padding = 12,
-            Stroke = Color.FromArgb("#D1D5DB"),
+            Padding = TailwindScale.Space(3),
+            Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.Gray),
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 }
         };
 
@@ -480,7 +479,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         var grid = new Grid
         {
             ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)],
-            ColumnSpacing = 8
+            ColumnSpacing = TailwindScale.Space(2)
         };
         grid.Add(fromPicker);
         grid.Add(toPicker, 1);

@@ -3,12 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
+             xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.ClientApp.Pages.SignupPage"
              Title="Create account"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RootLayout x:Name="PageLayout" CurrentPath="/signup">
         <ScrollView>
-            <VerticalStackLayout Padding="16" Spacing="12">
+            <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing3}" HorizontalOptions="Center"
+                                 ui:TailwindStyle.Classes="w-full max-w-md mx-auto px-4 py-8 md:py-12">
                 <utility:Signup x:Name="SignupForm" />
             </VerticalStackLayout>
         </ScrollView>

@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -21,7 +22,7 @@ public partial class StaffPage : ContentPage
     private async Task RenderAsync()
     {
         Workspace.Children.Clear();
-        AddLabel("Register a customer", 28, true);
+        AddLabel("Register a customer", TailwindScale.Text("3xl"), true);
         AddLabel("Create a customer account directly in HealthClique. Email and phone number are optional.");
         try
         {
@@ -30,7 +31,7 @@ public partial class StaffPage : ContentPage
             if (!string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(user?.Role, "staff", StringComparison.OrdinalIgnoreCase))
             {
-                AddLabel("Staff or administrator access is required.", 16, true, true);
+                AddLabel("Staff or administrator access is required.", TailwindScale.Text("base"), true, true);
                 return;
             }
 
@@ -111,7 +112,7 @@ public partial class StaffPage : ContentPage
             Text = text,
             FontSize = size,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = error ? Colors.Red : null
+            TextColor = error ? TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red) : TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         };
         Workspace.Children.Add(label);
         return label;
@@ -119,7 +120,12 @@ public partial class StaffPage : ContentPage
 
     private static Button CreateButton(string text, Func<Task> onClick, bool outline = false)
     {
-        var button = new Button { Text = text };
+        var button = new Button
+        {
+            Text = text,
+            Style = Application.Current?.Resources[outline ? "ThemeButtonOutline" : "ThemeButtonPrimary"] as Style,
+            FontSize = TailwindScale.Text("sm")
+        };
         button.Clicked += async (_, _) => await onClick();
         return button;
     }

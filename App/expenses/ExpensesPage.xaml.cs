@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -69,7 +70,7 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
         Workspace.Children.Add(datePicker);
 
         _draftTotal = AddLabel("Draft total: ₦0", 18, true);
-        var rows = new VerticalStackLayout { Spacing = 8 };
+        var rows = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         Workspace.Children.Add(rows);
         _drafts.Clear();
         AddDraft(rows);
@@ -87,7 +88,7 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
     private void AddDraft(VerticalStackLayout container)
     {
         var draft = new ExpenseDraft();
-        var content = new VerticalStackLayout { Spacing = 6, Padding = 10 };
+        var content = new VerticalStackLayout { Spacing = TailwindScale.Space(1.5), Padding = TailwindScale.Space(2.5) };
         var panel = new Border
         {
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
@@ -100,7 +101,7 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
         var to = new DatePicker { Date = _date };
         var spanDates = new VerticalStackLayout
         {
-            Spacing = 4,
+            Spacing = TailwindScale.Space(1),
             IsVisible = false,
             Children =
             {
@@ -114,7 +115,7 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
         var rowGrid = new Grid
         {
             ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)],
-            ColumnSpacing = 8
+            ColumnSpacing = TailwindScale.Space(2)
         };
         rowGrid.Add(name);
         var remove = CreateButton("Remove", () =>
@@ -129,11 +130,11 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
         content.Children.Add(amount);
         content.Children.Add(new HorizontalStackLayout
         {
-            Spacing = 6,
+            Spacing = TailwindScale.Space(1.5),
             Children = { span, new Label { Text = "Shared across dates", VerticalTextAlignment = TextAlignment.Center } }
         });
         content.Children.Add(spanDates);
-        panel.BackgroundColor = Color.FromArgb("#F3F4F6");
+        panel.BackgroundColor = TailwindScale.ThemeColor("ThemeMutedLight", "ThemeMutedDark", Colors.LightGray);
         container.Children.Add(panel);
         draft.Name = name;
         draft.Amount = amount;
@@ -254,8 +255,8 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
                     : "Shared").ToList();
             var panel = new VerticalStackLayout
             {
-                Padding = 12,
-                Spacing = 5,
+                Padding = TailwindScale.Space(3),
+                Spacing = TailwindScale.Space(1.25),
                 Children =
                 {
                     new Label { Text = expense.Date.ToLocalTime().ToString("MMM d, yyyy"), FontAttributes = FontAttributes.Bold },
@@ -266,7 +267,7 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
             };
             Workspace.Children.Add(new Border
             {
-                Padding = 2,
+                Padding = TailwindScale.Space(0.5),
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
                 Content = panel
             });
@@ -275,11 +276,11 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
 
     private void AddNavigation()
     {
-        var links = new HorizontalStackLayout { Spacing = 8 };
+        var links = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         links.Children.Add(CreateButton("New expense", async () => await PageLayout.NavigateToAsync("/expenses")));
         links.Children.Add(CreateButton("All expenses", async () => await PageLayout.NavigateToAsync("/expenses/all")));
         links.Children.Add(CreateButton("Today", async () => await PageLayout.NavigateToAsync($"/expenses/{DateTime.Today:yyyy-MM-dd}")));
-        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = 48 });
+        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = TailwindScale.Space(12) });
     }
 
     private void UpdateDraftTotal()
@@ -306,7 +307,7 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
             Text = text,
             FontSize = size,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = error ? Colors.Red : null
+            TextColor = error ? TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red) : TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         };
         Workspace.Children.Add(label);
         return label;

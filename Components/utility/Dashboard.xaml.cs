@@ -1,4 +1,5 @@
 using EEE.ClientApp.Pages;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.Components.Utility;
 
@@ -76,19 +77,32 @@ public partial class Dashboard : ContentView
 
     private static Border CreateMetricCard(string title, string value) => new()
     {
-        Margin = new Thickness(4),
-        Padding = 12,
-        WidthRequest = 150,
-        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
+        Padding = TailwindScale.Space(4),
+        WidthRequest = TailwindScale.Space(48),
+        Stroke = ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.Gray),
+        BackgroundColor = ThemeColor("ThemeCardLight", "ThemeCardDark", Colors.White),
+        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = TailwindScale.Space(3) },
         Content = new VerticalStackLayout
         {
             Children =
             {
-                new Label { Text = title, FontSize = 12 },
-                new Label { Text = value, FontSize = 18, FontAttributes = FontAttributes.Bold }
+                new Label { Text = title, FontSize = TailwindScale.Text("xs"), TextColor = ThemeColor("ThemeMutedForegroundLight", "ThemeMutedForegroundDark", Colors.Gray) },
+                new Label { Text = value, FontSize = TailwindScale.Text("lg"), FontAttributes = FontAttributes.Bold, TextColor = ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black) }
             }
         }
     };
+
+    private static Color ThemeColor(string lightKey, string darkKey, Color fallback)
+    {
+        var dark = Application.Current is { } app
+            && (app.UserAppTheme == AppTheme.Dark
+                || (app.UserAppTheme == AppTheme.Unspecified && app.RequestedTheme == AppTheme.Dark));
+        if (Application.Current is { } current
+            && current.Resources.TryGetValue(dark ? darkKey : lightKey, out var value)
+            && value is Color color)
+            return color;
+        return fallback;
+    }
 
     private static string Format(System.Text.Json.JsonElement value) => value.ValueKind switch
     {

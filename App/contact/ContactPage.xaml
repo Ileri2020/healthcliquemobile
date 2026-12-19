@@ -3,33 +3,42 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
+             xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.ClientApp.Pages.ContactPage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
-    <app:RootLayout x:Name="PageLayout" CurrentPath="/contact">
-        <ScrollView>
-            <VerticalStackLayout Padding="16" Spacing="18">
-                <Label Text="Let's talk" FontSize="30" FontAttributes="Bold"
-                       TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                <Label Text="Send our team a message or chat with a pharmacist. Contact messages are sent securely to the HealthClique service."
-                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-                <Border Padding="16"
-                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                        StrokeShape="RoundRectangle 12"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Healthclique Limited" FontAttributes="Bold" FontSize="18" />
-                        <Label Text="Pharmacy support and medicine sourcing" />
-                        <Label Text="healthcliquespecialties@gmail.com" />
-                        <Label Text="+234 818 876 2448" />
-                        <Label Text="Nigeria" />
+    <app:RootLayout x:Name="PageLayout" CurrentPath="/contact" IsFullBleedContent="True">
+        <ScrollView VerticalScrollBarVisibility="Always">
+            <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing4}" HorizontalOptions="Center"
+                                 ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-8 md:px-8">
+                <Grid x:Name="ContactColumns" ColumnDefinitions="*,*" ColumnSpacing="30">
+                    <VerticalStackLayout x:Name="ContactFormColumn" Grid.Column="0" Spacing="{StaticResource TWSpacing4}" MaximumWidthRequest="640" HorizontalOptions="Center">
+                        <utility:ContactForm x:Name="ContactMessageForm" />
                     </VerticalStackLayout>
-                </Border>
-                <Label Text="Connect with us" FontSize="20" FontAttributes="Bold"
-                       TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                <utility:Social x:Name="ContactSocialLinks" />
-                <utility:ContactForm x:Name="ContactMessageForm" />
-                <Label Text="Chat with our team" FontSize="24" FontAttributes="Bold"
+                    <VerticalStackLayout x:Name="ContactDetailsColumn" Grid.Column="1" Spacing="{StaticResource TWSpacing3}" MaximumWidthRequest="480" HorizontalOptions="Center">
+                        <Label Text="Let's talk" FontSize="{StaticResource TWText3Xl}" FontAttributes="Bold"
+                               ui:ResponsiveTypography.MediumFontSize="{StaticResource TWText5Xl}"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                        <Label Text="Send our team a message or chat with a pharmacist. Contact messages are sent securely to the HealthClique service."
+                               TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                        <Border Padding="{StaticResource TWPadding4}"
+                                Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                            <VerticalStackLayout Spacing="{StaticResource TWSpacing1_5}">
+                                <Label Text="Healthclique Limited" FontAttributes="Bold" FontSize="{StaticResource TWTextLg}" />
+                                <Label Text="Pharmacy support and medicine sourcing" />
+                                <Label Text="healthcliquespecialties@gmail.com" />
+                                <Label Text="+234 818 876 2448" />
+                                <Label Text="Nigeria" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Label Text="Connect with us" FontSize="{StaticResource TWTextXl}" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                        <utility:Social x:Name="ContactSocialLinks" />
+                    </VerticalStackLayout>
+                </Grid>
+                <Label Text="Chat with our team" FontSize="{StaticResource TWText2Xl}" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                 <Label Text="Sign in to start or continue a private conversation with our pharmacy team."
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />

@@ -33,6 +33,7 @@ public partial class FeaturedProducts : DeferredContentView
         BrandGroups = [];
         InitializeComponent();
         RefreshCommand = new Command(async () => await RefreshAsync(), () => !IsLoading);
+        ExploreCommand = new Command(() => NavigationRequested?.Invoke(this, "/store"));
         AddToCartCommand = new Command<DiscoveryProduct>(product =>
         {
             if (product is not null)
@@ -67,11 +68,13 @@ public partial class FeaturedProducts : DeferredContentView
     public VisualElement BrandGroupsActivationRegion => BrandGroupsRegion;
     public VisualElement OralCareActivationRegion => OralCareRegion;
     public ICommand RefreshCommand { get; }
+    public ICommand ExploreCommand { get; }
     public ICommand AddToCartCommand { get; }
     public ICommand ToggleFeaturedCommand { get; }
     public ICommand ProductSelectedCommand { get; }
     public event Action<object?, DiscoveryProduct>? AddToCartRequested;
     public event Action<object?, DiscoveryProduct>? ProductSelected;
+    public event Action<object?, string>? NavigationRequested;
     public event Action<object?, Exception>? RequestFailed;
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>

@@ -22,6 +22,9 @@ public partial class PartnerBrands : DeferredContentView
 
     public PartnerBrands()
     {
+        BrandRowOne = [];
+        BrandRowTwo = [];
+        BrandRowThree = [];
         RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
         NewCommand = new Command(StartNew, () => IsAdmin);
         EditCommand = new Command<PartnerBrand>(StartEdit, brand => IsAdmin && brand is not null);
@@ -50,6 +53,9 @@ public partial class PartnerBrands : DeferredContentView
     public bool IsEmpty => !IsLoading && Brands.Count == 0;
     public bool HasBrands => Brands.Count > 0;
     public ObservableCollection<PartnerBrand> Brands { get; } = [];
+    public ObservableCollection<PartnerBrand> BrandRowOne { get; }
+    public ObservableCollection<PartnerBrand> BrandRowTwo { get; }
+    public ObservableCollection<PartnerBrand> BrandRowThree { get; }
     public ICommand RefreshCommand { get; }
     public ICommand NewCommand { get; }
     public ICommand EditCommand { get; }
@@ -83,6 +89,7 @@ public partial class PartnerBrands : DeferredContentView
             Brands.Clear();
             foreach (var brand in brands.OrderBy(item => item.Order).ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase))
                 Brands.Add(brand);
+            RefreshRows();
             OnPropertyChanged(nameof(IsEmpty));
             OnPropertyChanged(nameof(HasBrands));
         }
@@ -108,6 +115,13 @@ public partial class PartnerBrands : DeferredContentView
         EditOrder = (Brands.Count + 1).ToString();
         OnPropertyChanged(nameof(EditorTitle));
         IsEditorOpen = true;
+    }
+
+    private void RefreshRows()
+    {
+        BrandRowOne.Clear(); BrandRowTwo.Clear(); BrandRowThree.Clear();
+        foreach (var (brand, index) in Brands.Select((brand, index) => (brand, index)))
+            ((index % 3) switch { 0 => BrandRowOne, 1 => BrandRowTwo, _ => BrandRowThree }).Add(brand);
     }
 
     private void StartEdit(PartnerBrand? brand)
@@ -162,7 +176,9 @@ public partial class PartnerBrands : DeferredContentView
             using var response = await UtilityApi.SendAsync(HttpMethod.Delete,
                 UtilityApi.CreateUri(ApiBaseUrl, $"api/dbhandler?model=brand&id={Uri.EscapeDataString(brand.Id)}"), (object?)null);
             Brands.Remove(brand);
+            RefreshRows();
             OnPropertyChanged(nameof(IsEmpty));
+            OnPropertyChanged(nameof(HasBrands));
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or TaskCanceledException)
         {

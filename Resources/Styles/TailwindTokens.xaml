@@ -13,6 +13,7 @@
     <x:Double x:Key="TWSpacing3_5">14</x:Double>
     <x:Double x:Key="TWSpacing4">16</x:Double>
     <x:Double x:Key="TWSpacing5">20</x:Double>
+    <x:Double x:Key="TWSpacing5_5">22</x:Double>
     <x:Double x:Key="TWSpacing6">24</x:Double>
     <x:Double x:Key="TWSpacing7">28</x:Double>
     <x:Double x:Key="TWSpacing8">32</x:Double>
@@ -20,6 +21,7 @@
     <x:Double x:Key="TWSpacing10">40</x:Double>
     <x:Double x:Key="TWSpacing11">44</x:Double>
     <x:Double x:Key="TWSpacing12">48</x:Double>
+    <x:Double x:Key="TWSpacing13">52</x:Double>
     <x:Double x:Key="TWSpacing14">56</x:Double>
     <x:Double x:Key="TWSpacing16">64</x:Double>
     <x:Double x:Key="TWSpacing20">80</x:Double>
@@ -61,6 +63,7 @@
     <x:Double x:Key="TWSize20">80</x:Double>
     <x:Double x:Key="TWSize24">96</x:Double>
     <x:Double x:Key="TWSize28">112</x:Double>
+    <x:Double x:Key="TWSize30">120</x:Double>
     <x:Double x:Key="TWSize32">128</x:Double>
     <x:Double x:Key="TWSize36">144</x:Double>
     <x:Double x:Key="TWSize40">160</x:Double>
@@ -77,6 +80,7 @@
     <x:Double x:Key="TWSize72">288</x:Double>
     <x:Double x:Key="TWMinWidthSm">320</x:Double>
     <x:Double x:Key="TWMaxWidthProse">672</x:Double>
+    <x:Double x:Key="TWMaxWidthSearch">440</x:Double>
     <x:Double x:Key="TWMaxWidthScreenXl">1280</x:Double>
     <x:Double x:Key="TWContainerPadding">32</x:Double>
     <x:Double x:Key="TWContainerMaxWidth2Xl">1400</x:Double>
@@ -118,6 +122,10 @@
     <x:Double x:Key="TWText3Xl">30</x:Double>
     <x:Double x:Key="TWText4Xl">36</x:Double>
     <x:Double x:Key="TWText5Xl">48</x:Double>
+    <x:Double x:Key="TWText6Xl">60</x:Double>
+    <x:Double x:Key="TWText7Xl">72</x:Double>
+    <x:Double x:Key="TWText8Xl">96</x:Double>
+    <x:Double x:Key="TWText9Xl">128</x:Double>
     <x:Double x:Key="TWLeadingTight">1.15</x:Double>
     <x:Double x:Key="TWLeadingNormal">1.5</x:Double>
     <x:Double x:Key="TWLeadingRelaxed">1.625</x:Double>
@@ -145,8 +153,9 @@
     <x:Double x:Key="TWRounded3Xl">24</x:Double>
     <x:Double x:Key="TWBreakpointSm">640</x:Double>
     <x:Double x:Key="TWBreakpointMd">768</x:Double>
-    <x:Double x:Key="TWBreakpointLg">960</x:Double>
-    <x:Double x:Key="TWBreakpointXl">1240</x:Double>
+    <x:Double x:Key="TWBreakpointLg">1024</x:Double>
+    <x:Double x:Key="TWBreakpointXl">1280</x:Double>
+    <x:Double x:Key="TWBreakpoint2Xl">1536</x:Double>
     <x:Double x:Key="TWAspectSquare">1</x:Double>
     <x:Double x:Key="TWAspectVideo">1.7778</x:Double>
     <Thickness x:Key="TWPadding1">4</Thickness>
@@ -160,6 +169,7 @@
     <Thickness x:Key="TWPadding3_5">14</Thickness>
     <Thickness x:Key="TWPadding4">16</Thickness>
     <Thickness x:Key="TWPadding5">20</Thickness>
+    <Thickness x:Key="TWPadding5_5">22</Thickness>
     <Thickness x:Key="TWPadding6">24</Thickness>
     <Thickness x:Key="TWPadding7">28</Thickness>
     <Thickness x:Key="TWPadding8">32</Thickness>
@@ -167,6 +177,7 @@
     <Thickness x:Key="TWPadding10">40</Thickness>
     <Thickness x:Key="TWPadding11">44</Thickness>
     <Thickness x:Key="TWPadding12">48</Thickness>
+    <Thickness x:Key="TWPadding13">52</Thickness>
     <Thickness x:Key="TWPadding14">56</Thickness>
     <Thickness x:Key="TWPadding16">64</Thickness>
     <Thickness x:Key="TWPadding20">80</Thickness>

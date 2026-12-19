@@ -13,6 +13,8 @@ public partial class RootLayout : ContentView
 {
     public static readonly BindableProperty PageContentProperty =
         BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout));
+    public static readonly BindableProperty IsFullBleedContentProperty =
+        BindableProperty.Create(nameof(IsFullBleedContent), typeof(bool), typeof(RootLayout), false);
     public static readonly BindableProperty ApiBaseUrlProperty =
         BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(RootLayout), "https://healthcliquecare.com/");
     public static readonly BindableProperty CurrentPathProperty =
@@ -131,6 +133,13 @@ public partial class RootLayout : ContentView
         if (CommerceCartState.Shared is { } cartState)
             cartState.PropertyChanged += OnCartStatePropertyChanged;
         PageNav.NavigationFailed += (_, exception) => NavigationFailed?.Invoke(this, exception);
+        HeaderSearch.ProductSelected += async (_, product) => await NavigateToAsync($"/products/{Uri.EscapeDataString(product.Id)}");
+        DrawerSearch.ProductSelected += async (_, product) =>
+        {
+            IsDrawerOpen = false;
+            await NavigateToAsync($"/products/{Uri.EscapeDataString(product.Id)}");
+        };
+        PageNotifications.NavigationRequested += async (_, path) => await NavigateToAsync(path);
         _pageFooter.NavigationRequested += async (_, path) => await NavigateToAsync(path);
         _pageFooter.CategorySelected += (_, category) => CategorySelected?.Invoke(this, category);
         _pageFooter.RequestFailed += (_, exception) => RequestFailed?.Invoke(this, exception);
@@ -141,7 +150,7 @@ public partial class RootLayout : ContentView
         base.OnSizeAllocated(width, height);
         if (width > 0)
         {
-            var compact = width < 768;
+            var compact = width < 1024;
             if (IsCompactLayout != compact)
                 IsCompactLayout = compact;
         }
@@ -159,6 +168,7 @@ public partial class RootLayout : ContentView
     }
 
     public View? PageContent { get => (View?)GetValue(PageContentProperty); set => SetValue(PageContentProperty, value); }
+    public bool IsFullBleedContent { get => (bool)GetValue(IsFullBleedContentProperty); set => SetValue(IsFullBleedContentProperty, value); }
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
     public bool IsCartOpen { get => (bool)GetValue(IsCartOpenProperty); set => SetValue(IsCartOpenProperty, value); }
@@ -170,6 +180,9 @@ public partial class RootLayout : ContentView
     public bool IsUserSignedOut => CommerceSessionState.CurrentUser is null;
     public string CurrentUserName => CommerceSessionState.CurrentUser?.Name ?? "Guest";
     public string CurrentUserRole => CommerceSessionState.CurrentUser?.Role ?? "visitor";
+    public string CurrentUserId => CommerceSessionState.CurrentUser?.Id ?? string.Empty;
+    public bool IsHomePage => CurrentPath.Equals("/home", StringComparison.OrdinalIgnoreCase)
+        || CurrentPath.Equals("/", StringComparison.OrdinalIgnoreCase);
     public string CurrentUserAvatarUrl => !string.IsNullOrEmpty(CommerceSessionState.CurrentUser?.AvatarUrl) ? CommerceSessionState.CurrentUser.AvatarUrl : "https://res.cloudinary.com/dc5khnuiu/image/upload/v1752627019/uxokaq0djttd7gsslwj9.png";
     public string CurrentUserInitials => !string.IsNullOrWhiteSpace(CommerceSessionState.CurrentUser?.Name) ? CommerceSessionState.CurrentUser.Name[0].ToString().ToUpperInvariant() : "HC";
     public string ThemeToggleText => (Application.Current?.UserAppTheme == AppTheme.Dark || (Application.Current?.UserAppTheme == AppTheme.Unspecified && Application.Current?.RequestedTheme == AppTheme.Dark)) ? "☀️" : "🌙";
@@ -252,6 +265,7 @@ public partial class RootLayout : ContentView
         OnPropertyChanged(nameof(IsUserSignedOut));
         OnPropertyChanged(nameof(CurrentUserName));
         OnPropertyChanged(nameof(CurrentUserRole));
+        OnPropertyChanged(nameof(CurrentUserId));
         OnPropertyChanged(nameof(CurrentUserAvatarUrl));
         OnPropertyChanged(nameof(CurrentUserInitials));
         OnPropertyChanged(nameof(ThemeToggleText));
@@ -279,6 +293,7 @@ public partial class RootLayout : ContentView
     private void UpdateChromeContext()
     {
         PageNav.CurrentPath = CurrentPath;
+        PageNavbar.SearchContent = HeaderSearch;
         UpdateItemsActiveState();
         OnPropertyChanged(nameof(ShowAdvert));
         if (_pageFooter is not null)
@@ -311,11 +326,6 @@ public partial class RootLayout : ContentView
                 scrollView.Content = _pageFooter;
             }
             scrollView.VerticalScrollBarVisibility = ScrollBarVisibility.Default;
-        }
-        else if (PageContent is Layout pageLayout)
-        {
-            if (!pageLayout.Children.Contains(_pageFooter))
-                pageLayout.Children.Add(_pageFooter);
         }
 
         _pageChromeAttached = true;

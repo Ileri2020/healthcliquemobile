@@ -9,14 +9,13 @@
              Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
 
-    <app:RootLayout x:Name="PageLayout" CurrentPath="/home">
+    <app:RootLayout x:Name="PageLayout" CurrentPath="/home" IsFullBleedContent="True">
         <Grid>
             <ScrollView x:Name="HomeScroll" VerticalScrollBarVisibility="Default">
                 <VerticalStackLayout x:Name="HomeContent"
                                      Spacing="{StaticResource TWSpacing6}" Padding="0,0,0,96"
-                                     MaximumWidthRequest="1280"
-                                     HorizontalOptions="Center"
-                                     ui:TailwindLayout.MxAuto="True">
+                                     HorizontalOptions="FillAndExpand"
+                                     ui:TailwindStyle.Classes="w-full gap-6">
                     <utility:Hero x:Name="HomeHero"
                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                   UserRole="visitor"
@@ -52,25 +51,17 @@
                 </VerticalStackLayout>
             </ScrollView>
 
-            <!-- Fixed Contact Button (matching web app bottom-6 left-6) -->
-            <Border WidthRequest="{StaticResource TWIcon12}" HeightRequest="{StaticResource TWIcon12}"
-                    BackgroundColor="{StaticResource ThemeTransparent}"
-                    StrokeShape="RoundRectangle 28"
-                    Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
-                    StrokeThickness="2" HorizontalOptions="Start" VerticalOptions="End" Margin="24"
-                    InputTransparent="True" />
-            <Button x:Name="ContactButton" Text="💬"
-                    SemanticProperties.Description="Contact"
-                    CornerRadius="28"
-                    WidthRequest="{StaticResource TWIcon12}"
-                    HeightRequest="{StaticResource TWIcon12}"
-                    FontSize="{StaticResource TWIcon6}"
-                    Padding="0"
-                    HorizontalOptions="Start"
-                    VerticalOptions="End"
-                    Margin="24"
-                    Style="{StaticResource ThemeButtonPrimary}"
-                    Command="{Binding ContactCommand, Source={x:Reference HomeRoot}}" />
+            <!-- Fixed quick contact actions, anchored to the window corners. -->
+            <VerticalStackLayout Spacing="8" HorizontalOptions="Start" VerticalOptions="End" Margin="24,24,0,24">
+                <Button Text="☎" SemanticProperties.Description="Call to order" CornerRadius="28"
+                        WidthRequest="56" HeightRequest="56" FontSize="24" Padding="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
+                        TextColor="White" Command="{Binding CallCommand, Source={x:Reference HomeHero}}" />
+                <Button x:Name="ContactButton" Text="💬" SemanticProperties.Description="Chat with HealthClique"
+                        CornerRadius="28" WidthRequest="56" HeightRequest="56" FontSize="24" Padding="0"
+                        Style="{StaticResource ThemeButtonPrimary}"
+                        Command="{Binding ContactCommand, Source={x:Reference HomeHero}}" />
+            </VerticalStackLayout>
         </Grid>
     </app:RootLayout>
 </ContentPage>

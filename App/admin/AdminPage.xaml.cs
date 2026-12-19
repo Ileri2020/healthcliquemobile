@@ -1,4 +1,7 @@
 using EEE.Components.Utility;
+using Microsoft.Maui.Layouts;
+using TailwindScale = EEE.Components.UI.TailwindScale;
+using MauiButton = Microsoft.Maui.Controls.Button;
 
 namespace EEE.ClientApp.Pages;
 
@@ -15,7 +18,7 @@ public partial class AdminPage : ContentPage
     private async Task RenderAsync()
     {
         Workspace.Children.Clear();
-        AddLabel("Administration", 30, true);
+        AddLabel("Administration", TailwindScale.Text("3xl"), true);
         AddLabel("Manage users and operational workflows using the HealthClique service.");
         try
         {
@@ -23,7 +26,7 @@ public partial class AdminPage : ContentPage
             CommerceSessionState.CurrentUser = user;
             if (!string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase))
             {
-                AddLabel("Administrator access is required.", 16, true, true);
+                AddLabel("Administrator access is required.", TailwindScale.Text("base"), true, true);
                 Workspace.Children.Add(CreateButton("Open my account", async () => await PageLayout.NavigateToAsync("/account")));
                 return;
             }
@@ -39,13 +42,20 @@ public partial class AdminPage : ContentPage
                 ("Count", "/count"),
                 ("Expenses", "/expenses")
             };
+            var navigation = new FlexLayout { Direction = FlexDirection.Row, Wrap = FlexWrap.Wrap };
             foreach (var (title, route) in links)
-                Workspace.Children.Add(CreateButton(title, async () => await PageLayout.NavigateToAsync(route), outline: true));
+            {
+                var button = CreateButton(title, async () => await PageLayout.NavigateToAsync(route), outline: true);
+                button.WidthRequest = TailwindScale.Space(36);
+                button.Margin = new Thickness(TailwindScale.Space(1));
+                navigation.Children.Add(button);
+            }
+            Workspace.Children.Add(navigation);
 
             Workspace.Children.Add(new Label
             {
                 Text = "Database operations",
-                FontSize = 20,
+                FontSize = TailwindScale.Text("xl"),
                 FontAttributes = FontAttributes.Bold
             });
             Workspace.Children.Add(new Label
@@ -90,13 +100,32 @@ public partial class AdminPage : ContentPage
             Text = text,
             FontSize = size,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = error ? Colors.Red : null
+            TextColor = ThemeColor(error ? "ThemeDestructiveLight" : "ThemeForegroundLight", error ? Colors.Red : Colors.Black)
         });
 
-    private static Button CreateButton(string text, Func<Task> onClick, bool outline = false)
+    private static MauiButton CreateButton(string text, Func<Task> onClick, bool outline = false)
     {
-        var button = new Button { Text = text };
+        var button = new MauiButton
+        {
+            Text = text,
+            Style = Application.Current?.Resources[outline ? "ThemeButtonOutline" : "ThemeButtonPrimary"] as Style,
+            FontSize = TailwindScale.Text("sm"),
+            Padding = new Thickness(TailwindScale.Space(4), TailwindScale.Space(2.5))
+        };
         button.Clicked += async (_, _) => await onClick();
         return button;
+    }
+
+    private static Color ThemeColor(string key, Color fallback)
+    {
+        var dark = Application.Current is { } themeApp
+            && (themeApp.UserAppTheme == AppTheme.Dark
+                || (themeApp.UserAppTheme == AppTheme.Unspecified && themeApp.RequestedTheme == AppTheme.Dark));
+        var resourceKey = dark ? key.Replace("Light", "Dark", StringComparison.Ordinal) : key;
+        if (Application.Current is { } app
+            && app.Resources.TryGetValue(resourceKey, out var value)
+            && value is Color color)
+            return color;
+        return fallback;
     }
 }

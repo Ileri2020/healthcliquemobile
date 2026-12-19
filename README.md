@@ -69,6 +69,23 @@ The component namespace exports the same named compound parts as the web UI libr
 
 Parts accept nested MAUI views as content. The compound roots keep their bindable slots and item-based APIs; bind related `IsOpen` properties for overlay triggers, `SelectedKey` for composed tabs, and `Position`/`ItemCount` for carousel navigation. `Button` also accepts `LeadingContent` and `TrailingContent`. Input uses UraniumUI Material `TextField`; all components use the centralized light/dark palette in `Resources\Styles\ThemeColors.xaml`.
 
+### Tailwind-style native layout utilities
+
+`TailwindStyle` is the global XAML utility adapter. Use `ui:TailwindStyle.Classes` on MAUI views/layouts, or the `Classes` property on the shared `Button`, `Card`, `Input`, and `Badge` controls. The mapper applies native MAUI properties and recalculates `sm`, `md`, `lg`, `xl`, and `2xl` variants when the window or parent width changes.
+
+```xml
+<ui:TailwindGrid Columns="1" MediumColumns="2" LargeColumns="4" Gap="16"
+                 ui:TailwindStyle.Classes="grid-cols-1 md:grid-cols-2 lg:grid-cols-4" />
+
+<ui:Button Text="Shop" Classes="w-full max-w-20 mx-auto h-14 px-8 rounded-xl text-lg" />
+
+<VerticalStackLayout ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8 gap-6" />
+```
+
+Spacing numbers follow Tailwind's 4 dp unit (`p-2` = 8 dp, `m-4` = 16 dp, `p-5.5` = 22 dp). The scale includes directional spacing (`px`, `py`, `mt`, `gap-x`), fractions (`w-1/2`, `basis-1/3`), standard max-width names (`max-w-xl`, `max-w-7xl`), and bracket values such as `p-[30px]`, `m-[20vh]`, or `w-[50%]`. Utilities also cover flex direction/wrapping, grid columns on `TailwindGrid`, centering, visibility, overflow clipping, text sizing/alignment, font weight, line height, tracking, truncation, opacity, and border radius. These values are native device-independent measurements; use the window's logical width when comparing to CSS breakpoints.
+
+The adapter maps layout and metric utilities; it does not compile arbitrary browser CSS or turn a plain `Grid` into a MAUI `FlexLayout`. Use `TailwindGrid` and `TailwindFlexLayout` for those layout modes. Theme colors remain the centralized resources in `ThemeColors.xaml`, and interactive web-only behavior still needs a native component implementation.
+
 ### Utility components
 
 The web utilities are available from `EEE.Components.Utility`:

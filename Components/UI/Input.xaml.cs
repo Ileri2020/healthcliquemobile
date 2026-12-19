@@ -2,6 +2,7 @@ namespace EEE.Components.UI;
 
 public partial class Input : ContentView
 {
+    public static readonly BindableProperty ClassesProperty = BindableProperty.Create(nameof(Classes), typeof(string), typeof(Input), string.Empty, propertyChanged: OnClassesChanged);
     public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string), typeof(Input), string.Empty, BindingMode.TwoWay);
     public static readonly BindableProperty PlaceholderProperty = BindableProperty.Create(nameof(Placeholder), typeof(string), typeof(Input), string.Empty);
     public static readonly BindableProperty KeyboardProperty = BindableProperty.Create(nameof(Keyboard), typeof(Keyboard), typeof(Input), Keyboard.Default);
@@ -19,6 +20,8 @@ public partial class Input : ContentView
     public Input() => InitializeComponent();
 
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+    /// <summary>Tailwind-style utility classes forwarded to the input container and native field.</summary>
+    public string Classes { get => (string)GetValue(ClassesProperty); set => SetValue(ClassesProperty, value); }
     public string Placeholder { get => (string)GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
     public Keyboard Keyboard { get => (Keyboard)GetValue(KeyboardProperty); set => SetValue(KeyboardProperty, value); }
     public bool IsPassword { get => (bool)GetValue(IsPasswordProperty); set => SetValue(IsPasswordProperty, value); }
@@ -44,5 +47,14 @@ public partial class Input : ContentView
         input.OnPropertyChanged(nameof(HasLabel));
         input.OnPropertyChanged(nameof(HasHelper));
         input.OnPropertyChanged(nameof(HasError));
+    }
+
+    private static void OnClassesChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var input = (Input)bindable;
+        var classes = (string?)newValue ?? string.Empty;
+        TailwindStyle.SetClasses(input, classes);
+        if (input.InputLayout is not null) TailwindStyle.SetClasses(input.InputLayout, classes);
+        if (input.NativeInput is not null) TailwindStyle.SetClasses(input.NativeInput, classes);
     }
 }

@@ -4,6 +4,7 @@ public enum CardVariant { Default, Elevated, Outline, Ghost }
 
 public partial class Card : ContentView
 {
+    public static readonly BindableProperty ClassesProperty = BindableProperty.Create(nameof(Classes), typeof(string), typeof(Card), string.Empty, propertyChanged: OnClassesChanged);
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Card), string.Empty, propertyChanged: OnHeaderChanged);
     public static readonly BindableProperty SubtitleProperty = BindableProperty.Create(nameof(Subtitle), typeof(string), typeof(Card), string.Empty, propertyChanged: OnHeaderChanged);
     public static readonly BindableProperty HeaderContentProperty = BindableProperty.Create(nameof(HeaderContent), typeof(View), typeof(Card), propertyChanged: OnHeaderChanged);
@@ -25,6 +26,8 @@ public partial class Card : ContentView
     }
 
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
+    /// <summary>Tailwind-style utility classes applied to the card shell and outer constraint.</summary>
+    public string Classes { get => (string)GetValue(ClassesProperty); set => SetValue(ClassesProperty, value); }
     public string Subtitle { get => (string)GetValue(SubtitleProperty); set => SetValue(SubtitleProperty, value); }
     public View? HeaderContent { get => (View?)GetValue(HeaderContentProperty); set => SetValue(HeaderContentProperty, value); }
     public View? BodyContent { get => (View?)GetValue(BodyContentProperty); set => SetValue(BodyContentProperty, value); }
@@ -41,6 +44,14 @@ public partial class Card : ContentView
 
     private static void OnVariantChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((Card)bindable).ApplyVariant();
+
+    private static void OnClassesChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var card = (Card)bindable;
+        var classes = (string?)newValue ?? string.Empty;
+        TailwindStyle.SetClasses(card, classes);
+        if (card.CardBorder is not null) TailwindStyle.SetClasses(card.CardBorder, classes);
+    }
 
     private void ApplyVariant()
     {

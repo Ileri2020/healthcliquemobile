@@ -1,3 +1,5 @@
+using EEE.Components.UI;
+
 namespace EEE.ClientApp.Pages;
 
 public partial class AboutPage : ContentPage
@@ -45,7 +47,7 @@ public partial class AboutPage : ContentPage
     // ─── Stat countup animation ──────────────────────────────────────────────
     private async Task AnimateStatsAsync(CancellationToken cancellationToken)
     {
-        (int target, Label lbl)[] stats =
+        (int target, Microsoft.Maui.Controls.Label lbl)[] stats =
         [
             (15400, Stat0Label),
             (120,   Stat1Label),
@@ -82,8 +84,16 @@ public partial class AboutPage : ContentPage
     private void BuildChartBars()
     {
         int max = ChartValues.Max();
-        double chartHeight = 110;
-        Color barColor = Color.FromArgb("#22C55E"); // primary green
+        double chartHeight = TailwindScale.Space(30);
+        var barColor = Colors.Green;
+        var isDarkTheme = Application.Current is { } currentApp
+            && (currentApp.UserAppTheme == AppTheme.Dark
+                || (currentApp.UserAppTheme == AppTheme.Unspecified && currentApp.RequestedTheme == AppTheme.Dark));
+        var chartResourceKey = isDarkTheme ? "ThemeSuccessDark" : "ThemeSuccessLight";
+        if (Application.Current is { } app
+            && app.Resources.TryGetValue(chartResourceKey, out var chartColor)
+            && chartColor is Color themeColor)
+            barColor = themeColor;
 
         for (int col = 0; col < ChartValues.Length; col++)
         {

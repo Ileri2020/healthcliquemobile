@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
@@ -84,29 +85,47 @@ public partial class Hero : ContentView
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
-        var isCompact = width < 1024;
-        if (_isCompactLayout == isCompact || width <= 0)
+        if (width <= 0)
             return;
-
-        _isCompactLayout = isCompact;
-        UpdateHeroImageVisibility();
-        HeroGrid.ColumnDefinitions.Clear();
-        HeroGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        if (isCompact)
+        var isCompact = width < TailwindScale.BreakpointLg;
+        UpdateHeroImageVisibility(width);
+        if (_isCompactLayout != isCompact)
         {
-            HeroCopy.SetValue(Grid.RowSpanProperty, 2);
-            Grid.SetColumn(HeroImagePanel, 0);
-            Grid.SetRow(HeroImagePanel, 1);
-            HeroImagePanel.SetValue(Grid.RowSpanProperty, 1);
-        }
-        else
-        {
+            _isCompactLayout = isCompact;
+            UpdateHeroImageVisibility(width);
+            HeroGrid.ColumnDefinitions.Clear();
             HeroGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            HeroCopy.SetValue(Grid.RowSpanProperty, 2);
-            Grid.SetColumn(HeroImagePanel, 1);
-            Grid.SetRow(HeroImagePanel, 0);
-            HeroImagePanel.SetValue(Grid.RowSpanProperty, 2);
+            HeroGrid.RowDefinitions.Clear();
+            if (isCompact)
+            {
+                HeroGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                HeroGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                Grid.SetRow(HeroCopy, 0);
+                Grid.SetColumn(HeroCopy, 0);
+                Grid.SetColumn(HeroImagePanel, 0);
+                Grid.SetRow(HeroImagePanel, 1);
+                HeroImagePanel.SetValue(Grid.RowSpanProperty, 1);
+            }
+            else
+            {
+                HeroGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+                HeroGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+                Grid.SetRow(HeroCopy, 0);
+                Grid.SetColumn(HeroCopy, 0);
+                Grid.SetColumn(HeroImagePanel, 1);
+                Grid.SetRow(HeroImagePanel, 0);
+                HeroImagePanel.SetValue(Grid.RowSpanProperty, 1);
+            }
+            HeroActions.Columns = isCompact ? 1 : 2;
         }
+
+        var imageSize = isCompact
+            ? Math.Clamp(width * 0.72, 240, 360)
+            : Math.Clamp((width - 32 - TailwindScale.Space(12)) / 2, 360, 576);
+        if (Math.Abs(HeroImagePanel.HeightRequest - imageSize) > 1)
+            HeroImagePanel.HeightRequest = imageSize;
+        if (Math.Abs(HeroImageBorder.HeightRequest - imageSize) > 1)
+            HeroImageBorder.HeightRequest = imageSize;
     }
 
     private static void OnHeroImageChanged(BindableObject bindable, object oldValue, object newValue)
@@ -116,8 +135,8 @@ public partial class Hero : ContentView
         hero.UpdateHeroImageVisibility();
     }
 
-    private void UpdateHeroImageVisibility() =>
-        HeroImagePanel.IsVisible = _isCompactLayout == false && HasHeroImage;
+    private void UpdateHeroImageVisibility(double? width = null) =>
+        HeroImagePanel.IsVisible = HasHeroImage && (width ?? Width) >= TailwindScale.BreakpointMd;
 
     private void StartMessageRotation()
     {

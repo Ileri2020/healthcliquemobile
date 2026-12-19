@@ -5,12 +5,20 @@
              x:Class="EEE.Components.Utility.GlobalSearch"
              x:Name="Root">
     <VerticalStackLayout Spacing="6">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <ui:Input Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
-                      Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"
-                      ReturnType="Search" />
-            <ui:Button Grid.Column="1" Text="Search" Command="{Binding SearchCommand, Source={x:Reference Root}}" />
-        </Grid>
+        <Border x:Name="SearchFrame" Padding="8,4,6,4" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                StrokeThickness="1" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"
+                Shadow="{StaticResource TWShadowSm}">
+            <Grid ColumnDefinitions="*,52" ColumnSpacing="8" HeightRequest="52">
+                <ui:Input Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+                          Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"
+                          ReturnType="Search" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="⌕" FontSize="25" CornerRadius="11" Padding="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}"
+                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentForegroundLight}, Dark={StaticResource ThemeAccentForegroundDark}}"
+                        Command="{Binding SearchCommand, Source={x:Reference Root}}"
+                        SemanticProperties.Description="Search products" />
+            </Grid>
+        </Border>
         <ui:ResponsiveGrid x:Name="FilterPanel" ColumnDefinitions="*,*" ColumnSpacing="8">
             <Picker Title="Category" ItemsSource="{Binding Categories, Source={x:Reference Root}}"
                     SelectedItem="{Binding SelectedCategory, Source={x:Reference Root}, Mode=TwoWay}"

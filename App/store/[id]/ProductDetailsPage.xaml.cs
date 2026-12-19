@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows.Input;
 using EEE.Components.Utility;
+using EEE.Components.UI;
 using EEE.ClientApp;
 using Microsoft.Maui.ApplicationModel;
 
@@ -16,6 +17,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
     private bool _descriptionExpanded;
     private int _selectedBulkPriceIndex;
     private bool? _isCompactLayout;
+    private bool? _isWideLayout;
 
     public ProductDetailsPage()
     {
@@ -45,19 +47,28 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
             return;
 
         var isCompact = width < 640;
-        if (_isCompactLayout == isCompact)
-            return;
-
-        _isCompactLayout = isCompact;
-        ActionGrid.ColumnDefinitions.Clear();
-        ActionGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        if (!isCompact)
+        if (_isCompactLayout != isCompact)
+        {
+            _isCompactLayout = isCompact;
+            ActionGrid.ColumnDefinitions.Clear();
             ActionGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        ActionGrid.RowDefinitions.Clear();
-        ActionGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        if (isCompact)
+            if (!isCompact)
+                ActionGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            ActionGrid.RowDefinitions.Clear();
             ActionGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        NotifyProductChanged();
+            if (isCompact)
+                ActionGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            NotifyProductChanged();
+        }
+
+        var isWide = width >= TailwindScale.BreakpointMd;
+        if (_isWideLayout != isWide)
+        {
+            _isWideLayout = isWide;
+            var imageHeight = TailwindScale.Space(isWide ? 120 : 72);
+            ProductImageCarousel.HeightRequest = imageHeight;
+            SingleProductImage.HeightRequest = imageHeight;
+        }
     }
 
     public DiscoveryProduct? Product { get; private set; }

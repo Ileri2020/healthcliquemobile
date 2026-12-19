@@ -3,11 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="EEE.Components.UI.Badge"
              x:Name="Root">
-    <Border Padding="10,4"
+    <Border x:Name="BadgeBorder" Padding="10,4"
             StrokeThickness="0"
             StrokeShape="RoundRectangle 10"
             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}">
-        <Label Text="{Binding Text, Source={x:Reference Root}}"
+        <Label x:Name="BadgeLabel" Text="{Binding Text, Source={x:Reference Root}}"
                FontSize="12"
                TextColor="{AppThemeBinding Light={StaticResource ThemeSecondaryForegroundLight}, Dark={StaticResource ThemeSecondaryForegroundDark}}" />
     </Border>

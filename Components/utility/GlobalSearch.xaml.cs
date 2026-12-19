@@ -14,6 +14,7 @@ public partial class GlobalSearch : ContentView
     public static readonly BindableProperty UseOnlineDataProperty = BindableProperty.Create(nameof(UseOnlineData), typeof(bool), typeof(GlobalSearch), false, propertyChanged: OnDataSourceChanged);
     public static readonly BindableProperty PlaceholderProperty = BindableProperty.Create(nameof(Placeholder), typeof(string), typeof(GlobalSearch), "Search products...");
     public static readonly BindableProperty ClassNameProperty = BindableProperty.Create(nameof(ClassName), typeof(string), typeof(GlobalSearch), string.Empty);
+    public static readonly BindableProperty ShowOuterBorderProperty = BindableProperty.Create(nameof(ShowOuterBorder), typeof(bool), typeof(GlobalSearch), true, propertyChanged: OnOuterBorderChanged);
     public static readonly BindableProperty ShowFiltersProperty = BindableProperty.Create(nameof(ShowFilters), typeof(bool), typeof(GlobalSearch), true, propertyChanged: OnShowFiltersChanged);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(GlobalSearch), "customer", propertyChanged: OnFilterChanged);
     public static readonly BindableProperty SearchTextProperty = BindableProperty.Create(nameof(SearchText), typeof(string), typeof(GlobalSearch), string.Empty, BindingMode.TwoWay, propertyChanged: OnSearchTextChanged);
@@ -42,6 +43,7 @@ public partial class GlobalSearch : ContentView
     public bool UseOnlineData { get => (bool)GetValue(UseOnlineDataProperty); set => SetValue(UseOnlineDataProperty, value); }
     public string Placeholder { get => (string)GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
     public string ClassName { get => (string)GetValue(ClassNameProperty); set => SetValue(ClassNameProperty, value); }
+    public bool ShowOuterBorder { get => (bool)GetValue(ShowOuterBorderProperty); set => SetValue(ShowOuterBorderProperty, value); }
     public bool ShowFilters { get => (bool)GetValue(ShowFiltersProperty); set => SetValue(ShowFiltersProperty, value); }
     public string UserRole { get => (string)GetValue(UserRoleProperty); set => SetValue(UserRoleProperty, value); }
     public string SearchText { get => (string)GetValue(SearchTextProperty); set => SetValue(SearchTextProperty, value); }
@@ -69,6 +71,15 @@ public partial class GlobalSearch : ContentView
         control.PriceRangePicker.IsVisible = visible;
         if (visible && control.IsLoaded)
             _ = control.LoadFiltersAsync();
+    }
+
+    private static void OnOuterBorderChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is not GlobalSearch control || control.SearchFrame is null) return;
+        var visible = (bool)newValue;
+        control.SearchFrame.StrokeThickness = visible ? 1 : 0;
+        control.SearchFrame.Padding = visible ? new Thickness(8, 4, 6, 4) : new Thickness(0);
+        control.SearchFrame.Shadow = visible ? new Shadow { Brush = Colors.Black, Opacity = 0.08f, Radius = 8, Offset = new Point(0, 2) } : null;
     }
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>

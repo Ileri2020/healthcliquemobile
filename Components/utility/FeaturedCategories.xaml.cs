@@ -31,6 +31,8 @@ public partial class FeaturedCategories : DeferredContentView
     {
         Categories = [];
         VisibleCategories = [];
+        CategoryRowOne = [];
+        CategoryRowTwo = [];
         InitializeComponent();
         RefreshCommand = new Command(async () => await LoadAsync());
         NewCommand = new Command(BeginCreate, () => IsAdmin && !IsLoading);
@@ -64,6 +66,8 @@ public partial class FeaturedCategories : DeferredContentView
     public string ExpandText { get => (string)GetValue(ExpandTextProperty); private set => SetValue(ExpandTextProperty, value); }
     public ObservableCollection<CategoryCardView> Categories { get; }
     public ObservableCollection<CategoryCardView> VisibleCategories { get; }
+    public ObservableCollection<CategoryCardView> CategoryRowOne { get; }
+    public ObservableCollection<CategoryCardView> CategoryRowTwo { get; }
     public ICommand RefreshCommand { get; }
     public ICommand NewCommand { get; }
     public ICommand EditCommand { get; }
@@ -136,8 +140,13 @@ public partial class FeaturedCategories : DeferredContentView
     private void RefreshVisibleCategories()
     {
         VisibleCategories.Clear();
-        foreach (var category in IsExpanded ? Categories : Categories.Take(6))
+        CategoryRowOne.Clear();
+        CategoryRowTwo.Clear();
+        foreach (var (category, index) in Categories.Select((category, index) => (category, index)))
+        {
             VisibleCategories.Add(category);
+            (index % 2 == 0 ? CategoryRowOne : CategoryRowTwo).Add(category);
+        }
     }
 
     private void BeginCreate()

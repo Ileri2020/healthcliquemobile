@@ -4,8 +4,10 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.ProfileImage"
              x:Name="Root">
-    <VerticalStackLayout Spacing="8">
-        <Image Source="{Binding ImageUrl, Source={x:Reference Root}}" HeightRequest="160" WidthRequest="160"
+    <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
+        <Image Source="{Binding ImageUrl, Source={x:Reference Root}}"
+               HeightRequest="{Binding ImageSize, Source={x:Reference Root}}"
+               WidthRequest="{Binding ImageSize, Source={x:Reference Root}}"
                Aspect="AspectFill" HorizontalOptions="Center" />
         <ui:Button Text="Choose profile image" Variant="Outline"
                    Command="{Binding PickCommand, Source={x:Reference Root}}" />

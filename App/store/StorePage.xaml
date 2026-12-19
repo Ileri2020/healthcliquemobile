@@ -17,41 +17,43 @@
                             UserRole="visitor"
                             IsAdmin="False">
                 <utility:Stocks.HeaderContent>
-                    <VerticalStackLayout Padding="14" Spacing="14" HorizontalOptions="Center" MaximumWidthRequest="1280">
-                        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="12" CompactBreakpoint="640">
-                            <Border Padding="14"
-                                    StrokeThickness="0"
+                    <VerticalStackLayout Padding="{StaticResource TWPadding3_5}" Spacing="{StaticResource TWSpacing3_5}" HorizontalOptions="FillAndExpand" MaximumWidthRequest="1280">
+                        <Border Padding="10" StrokeThickness="0" StrokeShape="RoundRectangle 20" BackgroundColor="#F0F8E5">
+                        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}" CompactBreakpoint="640">
+                            <Border Padding="{StaticResource TWPadding3_5}"
+                                    Stroke="#D8EAB9" StrokeThickness="1"
                                     StrokeShape="RoundRectangle 12"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}">
-                                <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="10" CompactBreakpoint="480">
-                                    <VerticalStackLayout Spacing="3">
-                                        <Label Text="Need help?" FontSize="16" FontAttributes="Bold"
+                                    BackgroundColor="#F8FCEB">
+                                <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TWSpacing2_5}" CompactBreakpoint="480">
+                                    <VerticalStackLayout Spacing="{StaticResource TWSpacing0_5}">
+                                        <Label Text="Need help?" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
                                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                         <Label Text="Our pharmacists are ready to consult."
                                                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                                     </VerticalStackLayout>
-                                    <ui:Button Grid.Column="1" Text="Talk now"
+                                    <ui:Button Grid.Column="1" Text="TALK NOW"
                                                Command="{Binding ContactCommand, Source={x:Reference StoreRoot}}" />
                                 </ui:ResponsiveGrid>
                             </Border>
-                            <Border Grid.Column="1" Padding="14"
-                                    StrokeThickness="0"
+                            <Border Grid.Column="1" Padding="{StaticResource TWPadding3_5}"
+                                    Stroke="#F1D78C" StrokeThickness="1"
                                     StrokeShape="RoundRectangle 12"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}">
-                                <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="10" CompactBreakpoint="480">
-                                    <VerticalStackLayout Spacing="3">
-                                        <Label Text="Scarce medicine?" FontSize="16" FontAttributes="Bold"
+                                    BackgroundColor="#FBF8E7">
+                                <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TWSpacing2_5}" CompactBreakpoint="480">
+                                    <VerticalStackLayout Spacing="{StaticResource TWSpacing0_5}">
+                                        <Label Text="Scarce medicine?" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
                                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                         <Label Text="Order special formulations or hard-to-find drugs."
                                                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                                     </VerticalStackLayout>
-                                    <ui:Button Grid.Column="1" Text="Order special" Variant="Outline"
+                                    <ui:Button Grid.Column="1" Text="ORDER SPECIAL" Variant="Outline"
                                                Command="{Binding OpenSpecialOrderCommand, Source={x:Reference StoreRoot}}" />
                                 </ui:ResponsiveGrid>
                             </Border>
                         </ui:ResponsiveGrid>
+                        </Border>
 
-                        <Grid MaximumWidthRequest="700" HorizontalOptions="Center">
+                        <Grid MaximumWidthRequest="{StaticResource TWMaxWidthProse}" HorizontalOptions="Center">
                             <utility:GlobalSearch x:Name="StoreSearch"
                                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                                   UserRole="visitor"

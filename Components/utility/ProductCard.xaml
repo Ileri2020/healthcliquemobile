@@ -6,8 +6,8 @@
              x:Class="EEE.Components.Utility.ProductCard"
              x:Name="Root"
              MaximumWidthRequest="360"
-             MaximumHeightRequest="560"
-             HorizontalOptions="Center">
+             MaximumHeightRequest="460"
+             HorizontalOptions="Fill">
     <Grid>
         <ui:Card CardPadding="8">
             <ui:Card.BodyContent>
@@ -28,10 +28,13 @@
                     <Label Text="{Binding Product.Name, Source={x:Reference Root}}" FontSize="16" FontAttributes="Bold"
                            MaxLines="2" HeightRequest="44" LineBreakMode="TailTruncation"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                    <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                        <Label Text="★★★★★" FontSize="17" CharacterSpacing="-1" TextColor="#F4B400" />
+                        <Label Text="5.0" FontSize="12" VerticalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                    </HorizontalStackLayout>
                     <Label Text="{Binding PriceText, Source={x:Reference Root}}" FontAttributes="Bold"
                            TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                    <Label Text="{Binding RatingText, Source={x:Reference Root}}" FontSize="12"
-                           TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
                     <ui:Button Text="Add to cart" HorizontalOptions="Fill"
                                Command="{Binding AddToCartCommand, Source={x:Reference Root}}" />
                     <ui:Button Text="Delete" Variant="Destructive"

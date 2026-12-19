@@ -12,6 +12,7 @@ public partial class ProfileImage : ContentView
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(ProfileImage), string.Empty);
     public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(ProfileImage), string.Empty);
     public static readonly BindableProperty ImageUrlProperty = BindableProperty.Create(nameof(ImageUrl), typeof(string), typeof(ProfileImage), string.Empty);
+    public static readonly BindableProperty ImageSizeProperty = BindableProperty.Create(nameof(ImageSize), typeof(double), typeof(ProfileImage), 160d);
     public static readonly BindableProperty SelectedFileNameProperty = BindableProperty.Create(nameof(SelectedFileName), typeof(string), typeof(ProfileImage), "No image selected");
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(ProfileImage), false, propertyChanged: OnLoadingChanged);
     public static readonly BindableProperty CanUploadProperty = BindableProperty.Create(nameof(CanUpload), typeof(bool), typeof(ProfileImage), false);
@@ -29,6 +30,7 @@ public partial class ProfileImage : ContentView
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string UserId { get => (string)GetValue(UserIdProperty); set => SetValue(UserIdProperty, value); }
     public string ImageUrl { get => (string)GetValue(ImageUrlProperty); set => SetValue(ImageUrlProperty, value); }
+    public double ImageSize { get => (double)GetValue(ImageSizeProperty); set => SetValue(ImageSizeProperty, value); }
     public string SelectedFileName { get => (string)GetValue(SelectedFileNameProperty); private set => SetValue(SelectedFileNameProperty, value); }
     public bool IsLoading { get => (bool)GetValue(IsLoadingProperty); private set => SetValue(IsLoadingProperty, value); }
     public bool CanUpload { get => (bool)GetValue(CanUploadProperty); private set => SetValue(CanUploadProperty, value); }

@@ -1,101 +1,137 @@
 using System.Collections;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 
 namespace EEE.Components.UI;
 
-public sealed class AutoPlayCarousel : CarouselView
+/// <summary>A responsive horizontal rail with a continuous, duplicated scrolling track.</summary>
+public sealed class AutoPlayCarousel : ContentView
 {
+    private readonly ScrollView _scroll;
+    private readonly HorizontalStackLayout _track;
+    private readonly ObservableCollection<object?> _loopItems = [];
     private IDispatcherTimer? _timer;
-    private bool _isAdvancing;
-    public static readonly BindableProperty ResponsiveItemWidthProperty =
-        BindableProperty.Create(nameof(ResponsiveItemWidth), typeof(double), typeof(AutoPlayCarousel), 0d);
+    private INotifyCollectionChanged? _notifyingSource;
+    private double _offset;
+    private double _cycleWidth;
+    private DateTime _lastTick;
+    private bool _isScrolling;
 
-    public static readonly BindableProperty AutoPlayProperty =
-        BindableProperty.Create(nameof(AutoPlay), typeof(bool), typeof(AutoPlayCarousel), true, propertyChanged: OnAutoPlayChanged);
-
-    public static readonly BindableProperty AutoPlayIntervalSecondsProperty =
-        BindableProperty.Create(nameof(AutoPlayIntervalSeconds), typeof(double), typeof(AutoPlayCarousel), 3.5d, propertyChanged: OnAutoPlayChanged);
-
-    public static readonly BindableProperty AutoPlayReverseProperty =
-        BindableProperty.Create(nameof(AutoPlayReverse), typeof(bool), typeof(AutoPlayCarousel), false);
+    public static readonly BindableProperty ItemsSourceProperty = BindableProperty.Create(nameof(ItemsSource), typeof(IEnumerable), typeof(AutoPlayCarousel), propertyChanged: OnItemsChanged);
+    public static readonly BindableProperty ItemTemplateProperty = BindableProperty.Create(nameof(ItemTemplate), typeof(DataTemplate), typeof(AutoPlayCarousel), propertyChanged: OnTemplateChanged);
+    public static readonly BindableProperty ItemsLayoutProperty = BindableProperty.Create(nameof(ItemsLayout), typeof(IItemsLayout), typeof(AutoPlayCarousel), propertyChanged: OnLayoutChanged);
+    public static readonly BindableProperty HorizontalScrollBarVisibilityProperty = BindableProperty.Create(nameof(HorizontalScrollBarVisibility), typeof(ScrollBarVisibility), typeof(AutoPlayCarousel), ScrollBarVisibility.Never, propertyChanged: (b, o, n) => ((AutoPlayCarousel)b)._scroll.HorizontalScrollBarVisibility = (ScrollBarVisibility)n);
+    public static readonly BindableProperty ResponsiveItemWidthProperty = BindableProperty.Create(nameof(ResponsiveItemWidth), typeof(double), typeof(AutoPlayCarousel), 0d);
+    public static readonly BindableProperty AutoPlayProperty = BindableProperty.Create(nameof(AutoPlay), typeof(bool), typeof(AutoPlayCarousel), true, propertyChanged: OnPlaybackChanged);
+    public static readonly BindableProperty AutoPlayIntervalSecondsProperty = BindableProperty.Create(nameof(AutoPlayIntervalSeconds), typeof(double), typeof(AutoPlayCarousel), 3.5d, propertyChanged: OnPlaybackChanged);
+    public static readonly BindableProperty AutoPlayReverseProperty = BindableProperty.Create(nameof(AutoPlayReverse), typeof(bool), typeof(AutoPlayCarousel), false, propertyChanged: OnPlaybackChanged);
+    public static readonly BindableProperty SmallColumnsProperty = BindableProperty.Create(nameof(SmallColumns), typeof(int), typeof(AutoPlayCarousel), 2, propertyChanged: OnColumnsChanged);
+    public static readonly BindableProperty MediumColumnsProperty = BindableProperty.Create(nameof(MediumColumns), typeof(int), typeof(AutoPlayCarousel), 3, propertyChanged: OnColumnsChanged);
+    public static readonly BindableProperty LargeColumnsProperty = BindableProperty.Create(nameof(LargeColumns), typeof(int), typeof(AutoPlayCarousel), 5, propertyChanged: OnColumnsChanged);
+    public static readonly BindableProperty ExtraLargeColumnsProperty = BindableProperty.Create(nameof(ExtraLargeColumns), typeof(int), typeof(AutoPlayCarousel), 5, propertyChanged: OnColumnsChanged);
+    public static readonly BindableProperty TwoXlColumnsProperty = BindableProperty.Create(nameof(TwoXlColumns), typeof(int), typeof(AutoPlayCarousel), 5, propertyChanged: OnColumnsChanged);
 
     public AutoPlayCarousel()
     {
-        // Avoid programmatic position changes while WinUI is updating deferred item sources.
-        Loop = !OperatingSystem.IsWindows();
+        _track = new HorizontalStackLayout();
+        _scroll = new ScrollView { Orientation = ScrollOrientation.Horizontal, HorizontalScrollBarVisibility = ScrollBarVisibility.Never, Content = _track };
+        Content = _scroll;
+        HorizontalOptions = LayoutOptions.Fill;
+        ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Horizontal);
         SizeChanged += (_, _) => UpdateResponsiveItemWidth();
         Loaded += (_, _) => StartAutoPlay();
         Unloaded += (_, _) => StopAutoPlay();
     }
 
+    public IEnumerable? ItemsSource { get => (IEnumerable?)GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
+    public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
+    public IItemsLayout ItemsLayout { get => (IItemsLayout)GetValue(ItemsLayoutProperty); set => SetValue(ItemsLayoutProperty, value); }
+    public ScrollBarVisibility HorizontalScrollBarVisibility { get => (ScrollBarVisibility)GetValue(HorizontalScrollBarVisibilityProperty); set => SetValue(HorizontalScrollBarVisibilityProperty, value); }
     public bool AutoPlay { get => (bool)GetValue(AutoPlayProperty); set => SetValue(AutoPlayProperty, value); }
     public double AutoPlayIntervalSeconds { get => (double)GetValue(AutoPlayIntervalSecondsProperty); set => SetValue(AutoPlayIntervalSecondsProperty, value); }
     public bool AutoPlayReverse { get => (bool)GetValue(AutoPlayReverseProperty); set => SetValue(AutoPlayReverseProperty, value); }
-    /// <summary>Card width for responsive horizontal carousels: two cards on phones, more on wider windows.</summary>
+    public int SmallColumns { get => (int)GetValue(SmallColumnsProperty); set => SetValue(SmallColumnsProperty, value); }
+    public int MediumColumns { get => (int)GetValue(MediumColumnsProperty); set => SetValue(MediumColumnsProperty, value); }
+    public int LargeColumns { get => (int)GetValue(LargeColumnsProperty); set => SetValue(LargeColumnsProperty, value); }
+    public int ExtraLargeColumns { get => (int)GetValue(ExtraLargeColumnsProperty); set => SetValue(ExtraLargeColumnsProperty, value); }
+    public int TwoXlColumns { get => (int)GetValue(TwoXlColumnsProperty); set => SetValue(TwoXlColumnsProperty, value); }
     public double ResponsiveItemWidth { get => (double)GetValue(ResponsiveItemWidthProperty); private set => SetValue(ResponsiveItemWidthProperty, value); }
+    public int Position => ItemsSource?.Cast<object?>().Count() is int count && count > 0 ? (int)(_offset / Math.Max(1, ResponsiveItemWidth)) % count : 0;
+
+    private static void OnItemsChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var rail = (AutoPlayCarousel)bindable;
+        if (rail._notifyingSource is not null) rail._notifyingSource.CollectionChanged -= rail.OnSourceChanged;
+        rail._notifyingSource = newValue as INotifyCollectionChanged;
+        if (rail._notifyingSource is not null) rail._notifyingSource.CollectionChanged += rail.OnSourceChanged;
+        rail.RebuildTrack();
+    }
+    private static void OnTemplateChanged(BindableObject b, object o, object n) => ((AutoPlayCarousel)b).RebuildTrack();
+    private static void OnLayoutChanged(BindableObject b, object o, object n) => ((AutoPlayCarousel)b).UpdateSpacing();
+    private static void OnColumnsChanged(BindableObject b, object o, object n) => ((AutoPlayCarousel)b).UpdateResponsiveItemWidth();
+    private static void OnPlaybackChanged(BindableObject b, object o, object n) { var rail = (AutoPlayCarousel)b; rail.RebuildTrack(); if (rail.IsLoaded) rail.StartAutoPlay(); }
+    private void OnSourceChanged(object? sender, NotifyCollectionChangedEventArgs e) => RebuildTrack();
+
+    private void RebuildTrack()
+    {
+        _loopItems.Clear();
+        var values = ItemsSource?.Cast<object?>().ToList() ?? [];
+        foreach (var item in values) _loopItems.Add(item);
+        if (AutoPlay)
+            foreach (var item in values) _loopItems.Add(item);
+        BindableLayout.SetItemsSource(_track, _loopItems);
+        BindableLayout.SetItemTemplate(_track, ItemTemplate);
+        _offset = AutoPlayReverse ? _cycleWidth : 0;
+        UpdateSpacing();
+        UpdateResponsiveItemWidth();
+    }
+
+    private void UpdateSpacing()
+    {
+        _track.Spacing = ItemsLayout is LinearItemsLayout linear ? linear.ItemSpacing : TailwindScale.Space(2.5);
+    }
 
     private void UpdateResponsiveItemWidth()
     {
-        if (Width <= 0)
-            return;
-
-        var visibleItems = TailwindScale.Columns(Width);
-        var itemSpacing = ItemsLayout is LinearItemsLayout linear ? linear.ItemSpacing : TailwindScale.Space(2.5);
-        var width = Math.Min(300, (Width - itemSpacing * (visibleItems - 1)) / visibleItems);
-        if (width > 0 && Math.Abs(ResponsiveItemWidth - width) > 1)
-            ResponsiveItemWidth = width;
-    }
-
-    private static void OnAutoPlayChanged(BindableObject bindable, object oldValue, object newValue)
-    {
-        var carousel = (AutoPlayCarousel)bindable;
-        if (carousel.IsLoaded)
-            carousel.StartAutoPlay();
+        var width = Width;
+        if (width <= 0) return;
+        var columns = width >= TailwindScale.Breakpoint2Xl ? TwoXlColumns : width >= TailwindScale.BreakpointXl ? ExtraLargeColumns : width >= TailwindScale.BreakpointLg ? LargeColumns : width >= TailwindScale.BreakpointMd ? MediumColumns : width >= TailwindScale.BreakpointSm ? SmallColumns : 2;
+        columns = Math.Max(1, columns);
+        var result = Math.Min(360, (width - _track.Spacing * (columns - 1)) / columns);
+        if (result > 0 && Math.Abs(ResponsiveItemWidth - result) > 1) ResponsiveItemWidth = result;
+        var count = ItemsSource?.Cast<object?>().Count() ?? 0;
+        _cycleWidth = count * (ResponsiveItemWidth + _track.Spacing);
+        if (AutoPlayReverse && Math.Abs(_offset) < 0.1) _offset = _cycleWidth;
+        _ = _scroll.ScrollToAsync(_offset, 0, false);
     }
 
     private void StartAutoPlay()
     {
         StopAutoPlay();
-        if (!AutoPlay || OperatingSystem.IsWindows())
-            return;
-
+        if (!AutoPlay || (ItemsSource?.Cast<object?>().Count() ?? 0) < 2) return;
+        if (AutoPlayReverse && _offset == 0) _offset = _cycleWidth;
+        _lastTick = DateTime.UtcNow;
         _timer = Dispatcher.CreateTimer();
-        _timer.Interval = TimeSpan.FromSeconds(Math.Max(1, AutoPlayIntervalSeconds));
-        _timer.Tick += OnAutoPlayTick;
+        _timer.Interval = TimeSpan.FromMilliseconds(16);
+        _timer.Tick += OnTick;
         _timer.Start();
     }
 
-    private async void OnAutoPlayTick(object? sender, EventArgs args)
+    private async void OnTick(object? sender, EventArgs e)
     {
-        var itemCount = ItemsSource switch
-        {
-            ICollection collection => collection.Count,
-            IEnumerable enumerable => enumerable.Cast<object?>().Count(),
-            _ => 0
-        };
-        if (_isAdvancing || itemCount < 2 || !IsLoaded || !AutoPlay)
-            return;
-
-        _isAdvancing = true;
-        try
-        {
-            // CarouselView's native loop keeps a continuous circular track. ScrollTo ensures
-            // timer-driven advances animate just like the website's autoplay carousels.
-            var current = Math.Clamp(Position, 0, itemCount - 1);
-            var next = AutoPlayReverse
-                ? (current == 0 ? itemCount - 1 : current - 1)
-                : (current == itemCount - 1 ? 0 : current + 1);
-            ScrollTo(next, position: ScrollToPosition.Center, animate: true);
-            await Task.Delay(80);
-        }
-        finally
-        {
-            _isAdvancing = false;
-        }
+        if (_cycleWidth <= 0 || !IsLoaded || !AutoPlay || _isScrolling) return;
+        var now = DateTime.UtcNow;
+        var elapsed = Math.Min((now - _lastTick).TotalSeconds, 0.05);
+        _lastTick = now;
+        var speed = Math.Max(12, ResponsiveItemWidth / Math.Max(8, AutoPlayIntervalSeconds));
+        _offset += (AutoPlayReverse ? -1 : 1) * speed * elapsed;
+        if (!AutoPlayReverse && _offset >= _cycleWidth * 2) _offset -= _cycleWidth;
+        if (AutoPlayReverse && _offset <= 0) _offset += _cycleWidth;
+        _isScrolling = true;
+        try { await _scroll.ScrollToAsync(_offset, 0, false); }
+        catch (InvalidOperationException) { }
+        finally { _isScrolling = false; }
     }
 
-    private void StopAutoPlay()
-    {
-        _timer?.Stop();
-        _timer = null;
-    }
+    private void StopAutoPlay() { _timer?.Stop(); _timer = null; }
 }

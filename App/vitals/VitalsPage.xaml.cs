@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -75,7 +76,7 @@ public partial class VitalsPage : ContentPage
             Workspace.Children.Add(_bloodSugar);
             Workspace.Children.Add(CreateButton("Save reading", SaveReadingAsync));
             AddLabel("Reading history", 20, true);
-            _readingList = new VerticalStackLayout { Spacing = 8 };
+            _readingList = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
             Workspace.Children.Add(_readingList);
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
@@ -103,11 +104,13 @@ public partial class VitalsPage : ContentPage
                 var bloodSugar = reading.BloodSugar.HasValue ? $" · Blood sugar {reading.BloodSugar.Value:N1} mg/dL" : string.Empty;
                 _readingList.Children.Add(new Border
                 {
-                    Padding = 12,
-                    StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
+                    Padding = TailwindScale.Space(3),
+                    Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
+                    BackgroundColor = TailwindScale.ThemeColor("ThemeCardLight", "ThemeCardDark", Colors.White),
+                    StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = TailwindScale.Space(2.5) },
                     Content = new VerticalStackLayout
                     {
-                        Spacing = 5,
+                        Spacing = TailwindScale.Space(1.25),
                         Children =
                         {
                             new Label { Text = reading.RecordedAt.ToLocalTime().ToString("MMM d, yyyy", CultureInfo.CurrentCulture), FontAttributes = FontAttributes.Bold },
@@ -119,7 +122,7 @@ public partial class VitalsPage : ContentPage
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
-            _readingList.Children.Add(new Label { Text = $"Unable to load readings: {exception.Message}", TextColor = Colors.Red });
+            _readingList.Children.Add(new Label { Text = $"Unable to load readings: {exception.Message}", TextColor = TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red) });
         }
     }
 
@@ -185,12 +188,12 @@ public partial class VitalsPage : ContentPage
             Text = text,
             FontSize = size,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = error ? Colors.Red : null
+            TextColor = error ? TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red) : TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         });
 
     private static Button CreateButton(string text, Func<Task> onClick)
     {
-        var button = new Button { Text = text };
+        var button = new Button { Text = text, Style = Application.Current?.Resources["ThemeButtonPrimary"] as Style, FontSize = TailwindScale.Text("sm") };
         button.Clicked += async (_, _) => await onClick();
         return button;
     }

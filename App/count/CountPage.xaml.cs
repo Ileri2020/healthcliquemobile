@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -107,7 +108,7 @@ public partial class CountPage : ContentPage, IQueryAttributable
 
         var search = new Entry { Placeholder = "Filter products" };
         Workspace.Children.Add(search);
-        var rows = new VerticalStackLayout { Spacing = 8 };
+        var rows = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         Workspace.Children.Add(rows);
         var productCards = new Dictionary<StockCountProduct, Border>();
 
@@ -127,8 +128,8 @@ public partial class CountPage : ContentPage, IQueryAttributable
                     var expiry = new DatePicker { Date = existingExpiry ?? _date };
                     var panel = new VerticalStackLayout
                     {
-                        Padding = 10,
-                        Spacing = 5,
+                        Padding = TailwindScale.Space(2.5),
+                        Spacing = TailwindScale.Space(1.25),
                         Children =
                         {
                             new Label { Text = product.ProductName, FontAttributes = FontAttributes.Bold },
@@ -137,11 +138,11 @@ public partial class CountPage : ContentPage, IQueryAttributable
                             new Label { Text = "Expiry date" },
                             expiry
                         },
-                        BackgroundColor = Color.FromArgb("#F3F4F6")
+                        BackgroundColor = TailwindScale.ThemeColor("ThemeMutedLight", "ThemeMutedDark", Colors.LightGray)
                     };
                     var card = new Border
                     {
-                        Padding = 2,
+                        Padding = TailwindScale.Space(0.5),
                         StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
                         Content = panel
                     };
@@ -290,11 +291,11 @@ public partial class CountPage : ContentPage, IQueryAttributable
     {
         var card = new Border
         {
-            Padding = 12,
+            Padding = TailwindScale.Space(3),
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
             Content = new VerticalStackLayout
             {
-                Spacing = 5,
+                Spacing = TailwindScale.Space(1.25),
                 Children =
                 {
                     new Label { Text = session.Date.ToLocalTime().ToString("MMM d, yyyy"), FontAttributes = FontAttributes.Bold },
@@ -319,8 +320,8 @@ public partial class CountPage : ContentPage, IQueryAttributable
             var difference = line.DifferencePcs ?? (line.CountedPcs.HasValue ? line.CountedPcs.Value - line.ExpectedPcs : (double?)null);
             var panel = new VerticalStackLayout
             {
-                Padding = 10,
-                Spacing = 4,
+                Padding = TailwindScale.Space(2.5),
+                Spacing = TailwindScale.Space(1),
                 Children =
                 {
                     new Label { Text = line.ProductName, FontAttributes = FontAttributes.Bold },
@@ -331,7 +332,7 @@ public partial class CountPage : ContentPage, IQueryAttributable
             };
             Workspace.Children.Add(new Border
             {
-                Padding = 2,
+                Padding = TailwindScale.Space(0.5),
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
                 Content = panel
             });
@@ -361,11 +362,11 @@ public partial class CountPage : ContentPage, IQueryAttributable
 
     private void AddNavigation()
     {
-        var links = new HorizontalStackLayout { Spacing = 8 };
+        var links = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         links.Children.Add(CreateButton("New count", async () => await PageLayout.NavigateToAsync("/count")));
         links.Children.Add(CreateButton("Count history", async () => await PageLayout.NavigateToAsync("/count/all")));
         links.Children.Add(CreateButton("Expenses", async () => await PageLayout.NavigateToAsync("/expenses")));
-        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = 48 });
+        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = TailwindScale.Space(12) });
     }
 
     private void AddHeading(string title, string subtitle)
@@ -381,7 +382,7 @@ public partial class CountPage : ContentPage, IQueryAttributable
             Text = text,
             FontSize = size,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = error ? Colors.Red : null
+            TextColor = error ? TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red) : TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         };
         Workspace.Children.Add(label);
         return label;

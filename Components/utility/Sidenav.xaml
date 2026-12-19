@@ -19,26 +19,26 @@
                 </BoxView.GestureRecognizers>
             </BoxView>
             <Border WidthRequest="{Binding PanelWidth, Source={x:Reference Root}}"
-                    Padding="16"
+                    Padding="{StaticResource TWPadding4}"
                     HorizontalOptions="Start"
                     VerticalOptions="Fill"
                     Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                     BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource TWSpacing3}">
                     <Grid ColumnDefinitions="*,Auto">
-                        <VerticalStackLayout Spacing="6">
-                            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <VerticalStackLayout Spacing="{StaticResource TWSpacing1_5}">
+                            <HorizontalStackLayout Spacing="{StaticResource TWSpacing2}" VerticalOptions="Center">
                                 <Image Source="{AppThemeBinding Light=greenlogo.png, Dark=whitelogo.png}" HeightRequest="36" WidthRequest="110" Aspect="AspectFit" />
                             </HorizontalStackLayout>
                             <Label Text="{Binding Title, Source={x:Reference Root}}"
-                                   FontSize="16"
+                                   FontSize="{StaticResource TWTextBase}"
                                    FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                         </VerticalStackLayout>
                         <ui:Button Grid.Column="1" Text="Close" Variant="Ghost" Command="{Binding CloseCommand, Source={x:Reference Root}}" />
                     </Grid>
                     <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Default">
-                        <VerticalStackLayout Spacing="2"
+                        <VerticalStackLayout Spacing="{StaticResource TWSpacing0_5}"
                                              BindableLayout.ItemsSource="{Binding Items, Source={x:Reference Root}}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate>
@@ -56,14 +56,14 @@
                                                 <Setter Property="BackgroundColor" Value="Transparent" />
                                             </DataTrigger>
                                         </Border.Triggers>
-                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource TWSpacing2_5}" VerticalOptions="Center">
                                             <Border WidthRequest="30"
                                                     HeightRequest="30"
                                                     StrokeThickness="0"
                                                     StrokeShape="RoundRectangle 6">
                                                 <Border.Triggers>
                                                     <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="#33FFFFFF" />
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryTintLight}, Dark={StaticResource ThemePrimaryTintDark}}" />
                                                     </DataTrigger>
                                                     <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="False">
                                                         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}" />
@@ -76,7 +76,7 @@
 
                                             <Label Grid.Column="1"
                                                    Text="{Binding Title}"
-                                                   FontSize="14"
+                                                   FontSize="{StaticResource TWTextSm}"
                                                    FontFamily="OpenSansSemibold"
                                                    VerticalOptions="Center">
                                                 <Label.Triggers>
@@ -93,7 +93,7 @@
 
                                             <Label Grid.Column="2"
                                                    Text="›"
-                                                   FontSize="18"
+                                                   FontSize="{StaticResource TWTextLg}"
                                                    FontAttributes="Bold"
                                                    VerticalOptions="Center">
                                                 <Label.Triggers>

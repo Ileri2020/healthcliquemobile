@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -97,13 +98,13 @@ public partial class StockPage : ContentPage, IQueryAttributable
 
     private void AddNavigation()
     {
-        var links = new HorizontalStackLayout { Spacing = 8 };
+        var links = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         links.Children.Add(CreateButton("New purchase", async () => await PageLayout.NavigateToAsync("/stock")));
         links.Children.Add(CreateButton("History", async () => await PageLayout.NavigateToAsync("/stock/all")));
         links.Children.Add(CreateButton("Products", async () => await PageLayout.NavigateToAsync("/stock/products")));
         links.Children.Add(CreateButton("Stock count", async () => await PageLayout.NavigateToAsync("/stock/count")));
         links.Children.Add(CreateButton("Count history", async () => await PageLayout.NavigateToAsync("/stock/count/all")));
-        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = 48 });
+        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = TailwindScale.Space(12) });
     }
 
     private async Task RenderStockFormAsync(string? editId)
@@ -124,10 +125,10 @@ public partial class StockPage : ContentPage, IQueryAttributable
         Workspace.Children.Add(representative);
         Workspace.Children.Add(amountPaid);
 
-        var lineContainer = new VerticalStackLayout { Spacing = 8 };
+        var lineContainer = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         Workspace.Children.Add(CreateLabel("Products", 19, true));
         Workspace.Children.Add(lineContainer);
-        var buttons = new HorizontalStackLayout { Spacing = 8 };
+        var buttons = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         buttons.Children.Add(CreateActionButton("Add product", () => AddStockLine(lineContainer)));
         buttons.Children.Add(CreateButton(editId is null ? "Save purchase" : "Save changes", async () =>
             await SaveStockAsync(company.Text, representative.Text, amountPaid.Text)));
@@ -196,9 +197,9 @@ public partial class StockPage : ContentPage, IQueryAttributable
                 new RowDefinition(GridLength.Auto),
                 new RowDefinition(GridLength.Auto)
             ],
-            ColumnSpacing = 8,
-            RowSpacing = 5,
-            Padding = 10
+            ColumnSpacing = TailwindScale.Space(2),
+            RowSpacing = TailwindScale.Space(1.25),
+            Padding = TailwindScale.Space(2.5)
         };
         grid.Add(editor.Product);
         grid.Add(editor.CartonQty, 0, 1);
@@ -216,9 +217,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
             container.Children.Remove(grid);
             _stockEditors.Remove(editor);
         }), 1, 6);
-        grid.BackgroundColor = Application.Current?.RequestedTheme == AppTheme.Dark
-            ? Color.FromArgb("#1F2937")
-            : Color.FromArgb("#F3F4F6");
+        grid.BackgroundColor = TailwindScale.ThemeColor("ThemeMutedLight", "ThemeMutedDark", Colors.LightGray);
         container.Children.Add(grid);
         _stockEditors.Add(editor);
         return editor;
@@ -334,7 +333,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
         {
             var card = new VerticalStackLayout
             {
-                Spacing = 4,
+                Spacing = TailwindScale.Space(1),
                 Children =
                 {
                     CreateLabel(InventoryApi.DateText(stock.Date ?? stock.RangeFrom), 16, true),
@@ -357,7 +356,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
         var purchase = await InventoryApi.GetAsync<InventoryStockRecord>(PageLayout.ApiBaseUrl, $"api/inventory/stock/{Uri.EscapeDataString(id)}");
         Workspace.Children.Add(CreateCard(new VerticalStackLayout
         {
-            Spacing = 6,
+            Spacing = TailwindScale.Space(1.5),
             Children =
             {
                 CreateLabel($"Purchase date: {InventoryApi.DateText(purchase.Date)}"),
@@ -370,7 +369,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
         {
             Workspace.Children.Add(CreateCard(new VerticalStackLayout
             {
-                Spacing = 4,
+                Spacing = TailwindScale.Space(1),
                 Children =
                 {
                     CreateLabel(row.ProductName, 16, true),
@@ -391,7 +390,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
         AddMessage("Loading product availability...");
         var products = await InventoryApi.GetAsync<List<InventoryProductAvailability>>(PageLayout.ApiBaseUrl, "api/inventory/products/availability");
         Workspace.Children.RemoveAt(Workspace.Children.Count - 1);
-        var resultView = new VerticalStackLayout { Spacing = 8 };
+        var resultView = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         Workspace.Children.Add(resultView);
         void UpdateProducts()
         {
@@ -407,7 +406,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
             {
                 resultView.Children.Add(CreateCard(new VerticalStackLayout
                 {
-                    Spacing = 4,
+                    Spacing = TailwindScale.Space(1),
                     Children =
                     {
                         CreateLabel(product.ProductName, 16, true),
@@ -435,7 +434,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
         };
         Workspace.Children.Add(date);
         _countSearch = new Entry { Placeholder = "Filter products" };
-        _countRows = new VerticalStackLayout { Spacing = 8 };
+        _countRows = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         Workspace.Children.Add(_countSearch);
         Workspace.Children.Add(_countRows);
         AddMessage("Loading products to count...");
@@ -473,7 +472,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
             }
             _countRows.Children.Add(CreateCard(new VerticalStackLayout
             {
-                Spacing = 5,
+                Spacing = TailwindScale.Space(1.25),
                 Children =
                 {
                     CreateLabel(product.ProductName, 16, true),
@@ -541,13 +540,13 @@ public partial class StockPage : ContentPage, IQueryAttributable
             AddMessage("No stock counts found for this date range.");
             return;
         }
-        var detailArea = new VerticalStackLayout { Spacing = 8 };
+        var detailArea = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         Workspace.Children.Add(detailArea);
         foreach (var count in counts)
         {
             var card = new VerticalStackLayout
             {
-                Spacing = 4,
+                Spacing = TailwindScale.Space(1),
                 Children =
                 {
                     CreateLabel(InventoryApi.DateText(count.Date), 16, true),
@@ -562,7 +561,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
                 foreach (var line in count.Lines)
                     detailArea.Children.Add(CreateCard(new VerticalStackLayout
                     {
-                        Spacing = 4,
+                        Spacing = TailwindScale.Space(1),
                         Children =
                         {
                             CreateLabel(line.ProductName, 15, true),
@@ -614,8 +613,8 @@ public partial class StockPage : ContentPage, IQueryAttributable
         new()
         {
             Content = content,
-            Padding = 12,
-            Stroke = Color.FromArgb("#D1D5DB"),
+            Padding = TailwindScale.Space(3),
+            Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.Gray),
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 }
         };
 
@@ -626,7 +625,7 @@ public partial class StockPage : ContentPage, IQueryAttributable
         var grid = new Grid
         {
             ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)],
-            ColumnSpacing = 8
+            ColumnSpacing = TailwindScale.Space(2)
         };
         grid.Add(fromPicker);
         grid.Add(toPicker, 1);

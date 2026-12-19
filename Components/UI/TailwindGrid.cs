@@ -8,6 +8,7 @@ public sealed class TailwindGrid : Grid
     public static readonly BindableProperty MediumColumnsProperty = BindableProperty.Create(nameof(MediumColumns), typeof(int), typeof(TailwindGrid), 0, propertyChanged: OnConfigurationChanged);
     public static readonly BindableProperty LargeColumnsProperty = BindableProperty.Create(nameof(LargeColumns), typeof(int), typeof(TailwindGrid), 0, propertyChanged: OnConfigurationChanged);
     public static readonly BindableProperty ExtraLargeColumnsProperty = BindableProperty.Create(nameof(ExtraLargeColumns), typeof(int), typeof(TailwindGrid), 0, propertyChanged: OnConfigurationChanged);
+    public static readonly BindableProperty TwoXlColumnsProperty = BindableProperty.Create(nameof(TwoXlColumns), typeof(int), typeof(TailwindGrid), 0, propertyChanged: OnConfigurationChanged);
     public static readonly BindableProperty GapProperty = BindableProperty.Create(nameof(Gap), typeof(double), typeof(TailwindGrid), -1d, propertyChanged: OnConfigurationChanged);
     public static readonly BindableProperty RowGapProperty = BindableProperty.Create(nameof(RowGap), typeof(double), typeof(TailwindGrid), -1d, propertyChanged: OnConfigurationChanged);
 
@@ -20,6 +21,7 @@ public sealed class TailwindGrid : Grid
     public int MediumColumns { get => (int)GetValue(MediumColumnsProperty); set => SetValue(MediumColumnsProperty, value); }
     public int LargeColumns { get => (int)GetValue(LargeColumnsProperty); set => SetValue(LargeColumnsProperty, value); }
     public int ExtraLargeColumns { get => (int)GetValue(ExtraLargeColumnsProperty); set => SetValue(ExtraLargeColumnsProperty, value); }
+    public int TwoXlColumns { get => (int)GetValue(TwoXlColumnsProperty); set => SetValue(TwoXlColumnsProperty, value); }
     public double Gap { get => (double)GetValue(GapProperty); set => SetValue(GapProperty, value); }
     public double RowGap { get => (double)GetValue(RowGapProperty); set => SetValue(RowGapProperty, value); }
 
@@ -57,7 +59,9 @@ public sealed class TailwindGrid : Grid
         });
     }
 
-    private int ColumnsForWidth(double width) => width >= TailwindScale.BreakpointXl
+    private int ColumnsForWidth(double width) => width >= TailwindScale.Breakpoint2Xl
+        ? Fallback(TwoXlColumns, ExtraLargeColumns, LargeColumns, MediumColumns, SmallColumns, Columns)
+        : width >= TailwindScale.BreakpointXl
         ? Fallback(ExtraLargeColumns, LargeColumns, MediumColumns, SmallColumns, Columns)
         : width >= TailwindScale.BreakpointLg ? Fallback(LargeColumns, MediumColumns, SmallColumns, Columns)
         : width >= TailwindScale.BreakpointMd ? Fallback(MediumColumns, SmallColumns, Columns)

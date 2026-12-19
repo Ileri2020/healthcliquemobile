@@ -8,11 +8,13 @@
              x:Name="AccountRoot"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
-    <app:RootLayout x:Name="PageLayout" CurrentPath="/account">
-        <ScrollView>
-            <VerticalStackLayout Padding="16" Spacing="16">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="My account" FontSize="28" FontAttributes="Bold"
+    <app:RootLayout x:Name="PageLayout" CurrentPath="/account" IsFullBleedContent="True">
+        <ScrollView VerticalScrollBarVisibility="Always">
+            <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing4}"
+                                 HorizontalOptions="Center"
+                                 ui:TailwindStyle.Classes="w-full max-w-5xl mx-auto px-4 py-8 md:px-8">
+                <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
+                    <Label Text="My account" FontSize="{StaticResource TWText3Xl}" FontAttributes="Bold"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                     <Label Text="Manage your HealthClique profile and account settings."
                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
@@ -24,25 +26,30 @@
                        IsVisible="{Binding HasStatus, Source={x:Reference AccountRoot}}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
 
-                <utility:Login x:Name="AccountLogin"
-                               IsVisible="{Binding IsLoginVisible, Source={x:Reference AccountRoot}}"
-                               ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
-                <utility:Signup x:Name="AccountSignup"
-                                IsVisible="{Binding IsSignupVisible, Source={x:Reference AccountRoot}}"
-                                ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+                <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="24" CompactBreakpoint="900"
+                                   IsVisible="{Binding IsSignedOut, Source={x:Reference AccountRoot}}">
+                    <utility:Login x:Name="AccountLogin" Grid.Column="0"
+                                   MaximumWidthRequest="500" HorizontalOptions="Center"
+                                   IsVisible="{Binding IsLoginVisible, Source={x:Reference AccountRoot}}"
+                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+                    <utility:Signup x:Name="AccountSignup" Grid.Column="1"
+                                    MaximumWidthRequest="500" HorizontalOptions="Center"
+                                    IsVisible="{Binding IsSignupVisible, Source={x:Reference AccountRoot}}"
+                                    ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
+                </ui:ResponsiveGrid>
 
-                <VerticalStackLayout IsVisible="{Binding IsSignedIn, Source={x:Reference AccountRoot}}" Spacing="14">
-                    <ui:Card CardPadding="16">
+                <VerticalStackLayout IsVisible="{Binding IsSignedIn, Source={x:Reference AccountRoot}}" Spacing="{StaticResource TWSpacing3_5}">
+                    <ui:Card CardPadding="{StaticResource TWPadding4}">
                         <ui:Card.BodyContent>
-                            <VerticalStackLayout Spacing="8">
+                            <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
                                 <Label Text="{Binding CurrentUser.Name, Source={x:Reference AccountRoot}}"
-                                       FontSize="22" FontAttributes="Bold"
+                                       FontSize="{StaticResource TWText2Xl}" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <Label Text="{Binding CurrentUser.Email, Source={x:Reference AccountRoot}}"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                                 <Label Text="{Binding RoleText, Source={x:Reference AccountRoot}}"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                                <HorizontalStackLayout Spacing="8">
+                                <ui:TailwindFlexLayout Direction="Row" Wrap="Wrap" Gap="{StaticResource TWSpacing2}">
                                     <utility:UserEdit x:Name="EditProfile"
                                                       ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}" />
                                     <ui:Button Text="Export CSV"
@@ -50,7 +57,7 @@
                                                Command="{Binding ExportCsvCommand, Source={x:Reference AccountRoot}}" />
                                     <ui:Button Text="Sign out" Variant="Outline"
                                                Command="{Binding SignOutCommand, Source={x:Reference AccountRoot}}" />
-                                </HorizontalStackLayout>
+                                </ui:TailwindFlexLayout>
                             </VerticalStackLayout>
                         </ui:Card.BodyContent>
                     </ui:Card>
@@ -58,14 +65,69 @@
                     <utility:ProfileImage x:Name="ProfilePhoto"
                                           ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                           UserId="{Binding CurrentUser.Id, Source={x:Reference AccountRoot}}"
-                                          ImageUrl="{Binding CurrentUser.AvatarUrl, Source={x:Reference AccountRoot}}" />
+                                          ImageUrl="{Binding CurrentUser.AvatarUrl, Source={x:Reference AccountRoot}}"
+                                          ImageSize="{StaticResource TWSize24}" />
+
+                    <ui:Card CardPadding="{StaticResource TWPadding4}">
+                        <ui:Card.BodyContent>
+                            <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
+                                <Label Text="Wallet balance" FontSize="{StaticResource TWTextXs}" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                <Label Text="{Binding WalletBalanceText, Source={x:Reference AccountRoot}}"
+                                       FontSize="{StaticResource TWText3Xl}" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                            </VerticalStackLayout>
+                        </ui:Card.BodyContent>
+                    </ui:Card>
+
+                    <ui:Card CardPadding="{StaticResource TWPadding4}">
+                        <ui:Card.BodyContent>
+                            <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
+                                <Label Text="Profile information" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                <ui:ResponsiveGrid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                                                   CompactColumns="1" SmallColumns="1" MediumColumns="2" LargeColumns="2" ExtraLargeColumns="2"
+                                                   ColumnSpacing="{StaticResource TWSpacing4}" RowSpacing="{StaticResource TWSpacing3}">
+                                    <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="{StaticResource TWSpacing0_5}">
+                                        <Label Text="Full name" FontSize="{StaticResource TWTextXs}" TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                        <Label Text="{Binding CurrentUser.Name, Source={x:Reference AccountRoot}}" FontSize="{StaticResource TWTextSm}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="{StaticResource TWSpacing0_5}">
+                                        <Label Text="Email address" FontSize="{StaticResource TWTextXs}" TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                        <Label Text="{Binding CurrentUser.Email, Source={x:Reference AccountRoot}}" FontSize="{StaticResource TWTextSm}" LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="{StaticResource TWSpacing0_5}">
+                                        <Label Text="Phone" FontSize="{StaticResource TWTextXs}" TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                        <Label Text="{Binding CurrentUser.Contact, Source={x:Reference AccountRoot}}" FontSize="{StaticResource TWTextSm}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="{StaticResource TWSpacing0_5}">
+                                        <Label Text="Shipping addresses" FontSize="{StaticResource TWTextXs}" TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                        <Label Text="{Binding CurrentUser.Addresses.Count, Source={x:Reference AccountRoot}, StringFormat='{0} saved'}" FontSize="{StaticResource TWTextSm}" />
+                                    </VerticalStackLayout>
+                                </ui:ResponsiveGrid>
+                            </VerticalStackLayout>
+                        </ui:Card.BodyContent>
+                    </ui:Card>
+
+                    <ui:Card CardPadding="{StaticResource TWPadding4}">
+                        <ui:Card.BodyContent>
+                            <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
+                                <Label Text="Quick links" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold" />
+                                <ui:TailwindFlexLayout Direction="Row" Wrap="Wrap" Gap="{StaticResource TWSpacing2}">
+                                    <ui:Button Text="My orders" Variant="Outline" Command="{Binding OpenOrdersCommand, Source={x:Reference AccountRoot}}" />
+                                    <ui:Button Text="Shopping cart" Variant="Outline" Command="{Binding OpenCartCommand, Source={x:Reference AccountRoot}}" />
+                                    <ui:Button Text="Contact support" Variant="Outline" Command="{Binding OpenSupportCommand, Source={x:Reference AccountRoot}}" />
+                                </ui:TailwindFlexLayout>
+                            </VerticalStackLayout>
+                        </ui:Card.BodyContent>
+                    </ui:Card>
 
                     <Border IsVisible="{Binding IsAffiliate, Source={x:Reference AccountRoot}}"
-                            Padding="14"
+                            Padding="{StaticResource TWPadding3_5}"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 12">
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="Affiliate program" FontSize="18" FontAttributes="Bold" />
+                        <VerticalStackLayout Spacing="{StaticResource TWSpacing1_5}">
+                            <Label Text="Affiliate program" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold" />
                             <Label Text="{Binding AffiliateId, Source={x:Reference AccountRoot}}" />
                             <Label Text="{Binding AffiliateLink, Source={x:Reference AccountRoot}}"
                                    LineBreakMode="WordWrap"
@@ -89,17 +151,17 @@
                                             UserRole="{Binding CurrentUser.Role, Source={x:Reference AccountRoot}}"
                                             IsVisible="{Binding IsCustomer, Source={x:Reference AccountRoot}}" />
 
-                    <VerticalStackLayout IsVisible="{Binding HasInventoryAccess, Source={x:Reference AccountRoot}}" Spacing="10">
-                        <Label Text="Inventory workspace" FontSize="20" FontAttributes="Bold"
+                    <VerticalStackLayout IsVisible="{Binding HasInventoryAccess, Source={x:Reference AccountRoot}}" Spacing="{StaticResource TWSpacing2_5}">
+                        <Label Text="Inventory workspace" FontSize="{StaticResource TWTextXl}" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                        <HorizontalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="{StaticResource TWSpacing2}">
                             <ui:Button Text="Sales" Command="{Binding OpenSalesCommand, Source={x:Reference AccountRoot}}" />
                             <ui:Button Text="Stock" Variant="Outline" Command="{Binding OpenStockCommand, Source={x:Reference AccountRoot}}" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
 
-                    <VerticalStackLayout IsVisible="{Binding IsAdmin, Source={x:Reference AccountRoot}}" Spacing="12">
-                        <Label Text="Administration" FontSize="20" FontAttributes="Bold"
+                    <VerticalStackLayout IsVisible="{Binding IsAdmin, Source={x:Reference AccountRoot}}" Spacing="{StaticResource TWSpacing3}">
+                        <Label Text="Administration" FontSize="{StaticResource TWTextXl}" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                         <utility:AdminUserManager x:Name="UserManager"
                                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"

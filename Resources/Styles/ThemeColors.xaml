@@ -46,6 +46,16 @@
     <Color x:Key="ThemeTransparent">#00000000</Color>
     <Color x:Key="ThemeWhite">#FFFFFF</Color>
     <Color x:Key="ThemeBlack">#000000</Color>
+    <Color x:Key="ThemeFeatureTileLight">#EAF5EE</Color>
+    <Color x:Key="ThemeFeatureTileDark">#17372B</Color>
+    <Color x:Key="ThemeSuccessLight">#22C55E</Color>
+    <Color x:Key="ThemeSuccessDark">#4ADE80</Color>
+    <Color x:Key="ThemeSuccessSurfaceLight">#EAF8F0</Color>
+    <Color x:Key="ThemeSuccessSurfaceDark">#17372B</Color>
+    <Color x:Key="ThemeVisionLight">#6366F1</Color>
+    <Color x:Key="ThemeVisionDark">#A5B4FC</Color>
+    <Color x:Key="ThemePrimaryTintLight">#26000000</Color>
+    <Color x:Key="ThemePrimaryTintDark">#26FFFFFF</Color>
 
     <Style x:Key="ThemeButtonPrimary" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />

@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -67,7 +68,7 @@ public partial class SheetPage : ContentPage, IQueryAttributable
                 _page = 0;
                 await LoadDataAsync();
             }));
-            _results = new VerticalStackLayout { Spacing = 8 };
+            _results = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
             Workspace.Children.Add(_results);
             _initialized = true;
             await LoadDataAsync();
@@ -107,7 +108,7 @@ public partial class SheetPage : ContentPage, IQueryAttributable
         if (_results is null)
             return;
         _results.Children.Clear();
-        AddResultLabel($"{_model} · {_total:N0} record(s) · Page {_page + 1}", 16, true);
+        AddResultLabel($"{_model} · {_total:N0} record(s) · Page {_page + 1}", TailwindScale.Text("base"), true);
 
         if (_records.Count == 0)
             AddResultLabel("No records match this search.");
@@ -117,18 +118,20 @@ public partial class SheetPage : ContentPage, IQueryAttributable
                 ? record.EnumerateObject().Where(property => property.Name is not "id" and not "version").Take(8)
                     .Select(property => $"{Humanize(property.Name)}: {Summarize(property.Value)}")
                 : [record.ToString()];
-            var details = new VerticalStackLayout { Spacing = 4 };
+            var details = new VerticalStackLayout { Spacing = TailwindScale.Space(1) };
             foreach (var field in fields)
-                details.Children.Add(new Label { Text = field, FontSize = 13 });
+                details.Children.Add(new Label { Text = field, FontSize = TailwindScale.Text("sm"), TextColor = TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black) });
             _results.Children.Add(new Border
             {
-                Padding = 10,
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
+                Padding = TailwindScale.Space(2.5),
+                Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
+                BackgroundColor = TailwindScale.ThemeColor("ThemeCardLight", "ThemeCardDark", Colors.White),
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = TailwindScale.Space(2.5) },
                 Content = details
             });
         }
 
-        var paging = new HorizontalStackLayout { Spacing = 8 };
+        var paging = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         paging.Children.Add(CreateButton("Previous", async () =>
         {
             if (_page > 0)
@@ -155,7 +158,7 @@ public partial class SheetPage : ContentPage, IQueryAttributable
             Text = text,
             FontSize = size,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = error ? Colors.Red : null
+            TextColor = error ? TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red) : TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         });
 
     private void AddResultLabel(string text, double size = 14, bool bold = false, bool error = false) =>
@@ -164,7 +167,7 @@ public partial class SheetPage : ContentPage, IQueryAttributable
             Text = text,
             FontSize = size,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = error ? Colors.Red : null
+            TextColor = error ? TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red) : TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         });
 
     private static string Summarize(JsonElement value) => value.ValueKind switch

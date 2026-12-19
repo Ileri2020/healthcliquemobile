@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.Dashboard"
              x:Name="Root">
-    <VerticalStackLayout Spacing="10">
-        <Label Text="Operations dashboard" FontSize="20" FontAttributes="Bold" />
+    <VerticalStackLayout Spacing="{StaticResource TWSpacing2_5}">
+        <Label Text="Operations dashboard" FontSize="{StaticResource TWTextXl}" FontAttributes="Bold"
+               TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
         <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
                            IsVisible="{Binding IsLoading, Source={x:Reference Root}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <FlexLayout x:Name="MetricCards" Wrap="Wrap" Direction="Row" />
+        <ui:TailwindFlexLayout x:Name="MetricCards" Wrap="Wrap" Direction="Row" Gap="{StaticResource TWSpacing2}" />
     </VerticalStackLayout>
 </ContentView>

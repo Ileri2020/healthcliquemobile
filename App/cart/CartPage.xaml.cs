@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Text.Json;
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
@@ -30,9 +31,9 @@ public partial class CartPage : ContentPage, IQueryAttributable
         Workspace.Children.Add(new Label
         {
             Text = "Your cart",
-            FontSize = 30,
+            FontSize = TailwindScale.Text("3xl"),
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#176B57")
+            TextColor = TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         });
 
         try
@@ -70,7 +71,7 @@ public partial class CartPage : ContentPage, IQueryAttributable
             Workspace.Children.Add(new Label
             {
                 Text = $"Cart service unavailable: {exception.Message}",
-                TextColor = Colors.Red
+                TextColor = TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red)
             });
         }
     }
@@ -80,7 +81,7 @@ public partial class CartPage : ContentPage, IQueryAttributable
         Workspace.Children.Add(new Label
         {
             Text = "Saved orders",
-            FontSize = 22,
+            FontSize = TailwindScale.Text("2xl"),
             FontAttributes = FontAttributes.Bold
         });
         var path = string.Equals(_user?.Role, "admin", StringComparison.OrdinalIgnoreCase)
@@ -121,15 +122,17 @@ public partial class CartPage : ContentPage, IQueryAttributable
             var description = $"{order.Name ?? "Order"} · {order.Status} · ₦{order.Total:N0}";
             var card = new Border
             {
-                Padding = 12,
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                Padding = TailwindScale.Space(4),
+                Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
+                BackgroundColor = TailwindScale.ThemeColor("ThemeCardLight", "ThemeCardDark", Colors.White),
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = TailwindScale.Space(3) },
                 Content = new VerticalStackLayout
                 {
-                    Spacing = 6,
+                    Spacing = TailwindScale.Space(1.5),
                     Children =
                     {
                         new Label { Text = description, FontAttributes = FontAttributes.Bold },
-                        new Label { Text = $"{order.Products.Count} item(s)", FontSize = 13 }
+                        new Label { Text = $"{order.Products.Count} item(s)", FontSize = TailwindScale.Text("sm") }
                     }
                 }
             };
@@ -160,7 +163,12 @@ public partial class CartPage : ContentPage, IQueryAttributable
 
     private static Button CreateButton(string text, Func<Task> onClick)
     {
-        var button = new Button { Text = text };
+        var button = new Button
+        {
+            Text = text,
+            Style = Application.Current?.Resources["ThemeButtonOutline"] as Style,
+            FontSize = TailwindScale.Text("sm")
+        };
         button.Clicked += async (_, _) => await onClick();
         return button;
     }

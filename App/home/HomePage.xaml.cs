@@ -57,6 +57,7 @@ public partial class HomePage : ContentPage
 
         HomeProducts.AddToCartRequested += (_, product) => CommerceCartState.Shared.Add(product);
         HomeProducts.ProductSelected += async (_, product) => await OpenProductAsync(product.Id);
+        HomeProducts.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
 
         PageLayout.CategorySelected += async (_, category) =>
             await OpenStoreAsync($"categoryName={Uri.EscapeDataString(category.Name)}");

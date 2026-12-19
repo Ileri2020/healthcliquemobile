@@ -1,4 +1,6 @@
 using EEE.Components.Utility;
+using TailwindScale = EEE.Components.UI.TailwindScale;
+using TailwindStyle = EEE.Components.UI.TailwindStyle;
 
 namespace EEE.ClientApp.Pages;
 
@@ -10,28 +12,49 @@ public abstract class StaticInfoPage : ContentPage
     protected StaticInfoPage(string title, string path, string intro, params (string Title, string Body)[] sections)
     {
         Title = title;
-        _content = new VerticalStackLayout { Padding = 18, Spacing = 14 };
+        _content = new VerticalStackLayout
+        {
+            Padding = 0,
+            Spacing = TailwindScale.Space(6),
+            HorizontalOptions = LayoutOptions.Center
+        };
+        TailwindStyle.SetClasses(_content, "w-full max-w-5xl mx-auto px-4 py-12 md:px-8 gap-6");
         _content.Children.Add(new Label
         {
             Text = title,
-            FontSize = 30,
+            FontSize = TailwindScale.Text("3xl"),
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#176B57")
+            TextColor = TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         });
-        _content.Children.Add(new Label { Text = intro, FontSize = 16 });
+        _content.Children.Add(new Label
+        {
+            Text = intro,
+            FontSize = TailwindScale.Text("base"),
+            TextColor = TailwindScale.ThemeColor("ThemeMutedForegroundLight", "ThemeMutedForegroundDark", Colors.Gray)
+        });
         foreach (var section in sections)
         {
             _content.Children.Add(new Border
             {
-                Padding = 14,
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                Padding = TailwindScale.Space(4),
+                Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
+                BackgroundColor = TailwindScale.ThemeColor("ThemeCardLight", "ThemeCardDark", Colors.White),
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = TailwindScale.Space(3) },
                 Content = new VerticalStackLayout
                 {
-                    Spacing = 6,
+                    Spacing = TailwindScale.Space(2),
                     Children =
                     {
-                        new Label { Text = section.Title, FontSize = 18, FontAttributes = FontAttributes.Bold },
-                        new Label { Text = section.Body }
+                        new Label
+                        {
+                            Text = section.Title, FontSize = TailwindScale.Text("lg"), FontAttributes = FontAttributes.Bold,
+                            TextColor = TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
+                        },
+                        new Label
+                        {
+                            Text = section.Body,
+                            TextColor = TailwindScale.ThemeColor("ThemeMutedForegroundLight", "ThemeMutedForegroundDark", Colors.Gray)
+                        }
                     }
                 }
             });
@@ -46,7 +69,12 @@ public abstract class StaticInfoPage : ContentPage
 
     protected void AddExternalLink(string title, string path)
     {
-        var button = new Button { Text = title };
+        var button = new Button
+        {
+            Text = title,
+            FontSize = TailwindScale.Text("sm"),
+            Style = Application.Current?.Resources["ThemeButtonOutline"] as Style
+        };
         button.Clicked += async (_, _) =>
         {
             var target = path.StartsWith("http://", StringComparison.OrdinalIgnoreCase)

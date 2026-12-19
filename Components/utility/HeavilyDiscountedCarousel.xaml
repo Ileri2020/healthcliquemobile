@@ -5,10 +5,10 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.HeavilyDiscountedCarousel"
              x:Name="Root">
-    <VerticalStackLayout Padding="14" Spacing="12"
+    <VerticalStackLayout Padding="0,14" Spacing="12"
                          IsVisible="{Binding ShouldShow, Source={x:Reference Root}}"
                          BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="14,0" MaximumWidthRequest="1280" HorizontalOptions="Center">
             <VerticalStackLayout Spacing="4">
                 <Label Text="RAPID SALE" FontSize="13" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentForegroundLight}, Dark={StaticResource ThemeAccentForegroundDark}}" />
@@ -35,6 +35,7 @@
         <ui:AutoPlayCarousel x:Name="DealsCarouselOne" ItemsSource="{Binding RowOne, Source={x:Reference Root}}"
                              IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
                              HeightRequest="340"
+                             MediumColumns="3" LargeColumns="4" ExtraLargeColumns="5" TwoXlColumns="5"
                              AutoPlayIntervalSeconds="3.5"
                              HorizontalScrollBarVisibility="Never">
             <ui:AutoPlayCarousel.ItemsLayout>
@@ -77,6 +78,7 @@
         <ui:AutoPlayCarousel x:Name="DealsCarouselTwo" ItemsSource="{Binding RowTwo, Source={x:Reference Root}}"
                              IsVisible="{Binding HasDisplayItems, Source={x:Reference Root}}"
                              HeightRequest="340"
+                             MediumColumns="3" LargeColumns="4" ExtraLargeColumns="5" TwoXlColumns="5"
                              AutoPlayIntervalSeconds="3.5"
                              AutoPlayReverse="True"
                              HorizontalScrollBarVisibility="Never">

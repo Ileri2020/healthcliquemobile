@@ -104,6 +104,8 @@ public sealed class CommerceChatUser
     public string Contact { get; set; } = string.Empty;
     public string Role { get; set; } = "customer";
     public string AvatarUrl { get; set; } = string.Empty;
+    public double WalletBalance { get; set; }
+    public string WalletCurrency { get; set; } = "₦";
     public bool AcceptedTerms { get; set; }
     public bool AcceptedPrivacy { get; set; }
     public bool AcceptedReturns { get; set; }
@@ -160,4 +162,7 @@ public sealed class CommerceConcern
     public string Name { get; set; } = string.Empty;
     public string Category { get; set; } = string.Empty;
     public string IconText { get; set; } = string.Empty;
+    public string IconSource { get; set; } = string.Empty;
+    public Color IconBackground { get; set; } = Color.FromArgb("#EAF5EE");
+    public Color IconColor { get; set; } = Color.FromArgb("#0073E6");
 }

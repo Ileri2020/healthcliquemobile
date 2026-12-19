@@ -4,30 +4,33 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.Advert"
              x:Name="Root">
-    <VerticalStackLayout Spacing="8">
-        <Grid HeightRequest="30"
-              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}">
+    <VerticalStackLayout Spacing="0">
+        <Border StrokeThickness="0" Shadow="{StaticResource TWShadowSm}">
+        <Grid HeightRequest="32" BackgroundColor="#3F8153">
             <CarouselView x:Name="AdvertCarousel"
                           ItemsSource="{Binding ActiveAdverts, Source={x:Reference Root}}"
                           Loop="True"
                           IsVisible="{Binding HasActiveAdverts, Source={x:Reference Root}}"
-                          HeightRequest="30">
+                          HeightRequest="32">
             <CarouselView.ItemTemplate>
                 <DataTemplate>
                     <Label Text="{Binding Text}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
-                           TextColor="{AppThemeBinding Light={StaticResource ThemeSecondaryForegroundLight}, Dark={StaticResource ThemeSecondaryForegroundDark}}" />
+                           FontFamily="Georgia" FontSize="13" FontAttributes="Bold" MaxLines="1" LineBreakMode="TailTruncation"
+                           TextColor="White" />
                 </DataTemplate>
             </CarouselView.ItemTemplate>
             </CarouselView>
             <Label Text="Welcome to HealthClique!"
                    IsVisible="{Binding HasNoActiveAdverts, Source={x:Reference Root}}"
                    HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
-                   TextColor="{AppThemeBinding Light={StaticResource ThemeSecondaryForegroundLight}, Dark={StaticResource ThemeSecondaryForegroundDark}}" />
+                   FontFamily="Georgia" FontSize="13" FontAttributes="Bold"
+                   TextColor="White" />
             <ui:Button Text="Edit adverts" Variant="Ghost"
-                       HorizontalOptions="End" HeightRequest="30" Padding="8,0"
+                       HorizontalOptions="End" HeightRequest="30" Padding="8,0" TextColor="White"
                        IsVisible="{Binding CanShowEditButton, Source={x:Reference Root}}"
                        Command="{Binding OpenEditorCommand, Source={x:Reference Root}}" />
         </Grid>
+        </Border>
         <VerticalStackLayout IsVisible="{Binding CanShowEditor, Source={x:Reference Root}}" Spacing="10" Padding="12">
             <Label Text="Advertisement messages" FontSize="20" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />

@@ -25,6 +25,9 @@ public partial class AccountPage : ContentPage
         OpenStockCommand = new Command(async () => await PageLayout.NavigateToAsync("/stock"));
         CopyAffiliateLinkCommand = new Command(async () => await CopyAffiliateLinkAsync());
         ExportCsvCommand = new Command(async () => await ExportAccountCsvAsync());
+        OpenOrdersCommand = new Command(async () => await PageLayout.NavigateToAsync("/orders"));
+        OpenCartCommand = new Command(async () => await PageLayout.NavigateToAsync("/cart"));
+        OpenSupportCommand = new Command(async () => await PageLayout.NavigateToAsync("/contact"));
         AccountLogin.SignUpHostCommand = new Command(() => IsSigningUp = true);
         AccountLogin.LoginSucceeded += (_, user) => SetCurrentUser(user);
         AccountLogin.SocialSignInRequested += async (_, provider) =>
@@ -101,6 +104,7 @@ public partial class AccountPage : ContentPage
                 return;
             _currentUser = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(WalletBalanceText));
             OnPropertyChanged(nameof(RoleText));
             OnPropertyChanged(nameof(HasInventoryAccess));
             OnPropertyChanged(nameof(IsCustomer));
@@ -206,7 +210,7 @@ public partial class AccountPage : ContentPage
         }
     }
     public bool IsLoginVisible => !IsSignedIn && !IsSigningUp;
-    public bool IsSignupVisible => !IsSignedIn && IsSigningUp;
+    public bool IsSignupVisible => !IsSignedIn;
     public bool IsLoading
     {
         get => _isLoading;
@@ -222,6 +226,7 @@ public partial class AccountPage : ContentPage
     public bool HasStatus { get => _hasStatus; private set { _hasStatus = value; OnPropertyChanged(); } }
     public string StatusMessage { get => _statusMessage; private set { _statusMessage = value; OnPropertyChanged(); } }
     public string RoleText => $"Account type: {CurrentUser?.Role ?? "customer"}";
+    public string WalletBalanceText => $"{CurrentUser?.WalletCurrency ?? "₦"}{CurrentUser?.WalletBalance ?? 0:N2}";
     public bool IsAdmin => string.Equals(CurrentUser?.Role, "admin", StringComparison.OrdinalIgnoreCase);
     public bool IsAffiliate => CurrentUser?.IsAffiliate == true;
     public bool IsNotAffiliate => IsSignedIn && !IsAffiliate;
@@ -231,6 +236,9 @@ public partial class AccountPage : ContentPage
         : $"{PageLayout.ApiBaseUrl.TrimEnd('/')}/?affiliate={Uri.EscapeDataString(AffiliateId)}";
     public ICommand CopyAffiliateLinkCommand { get; }
     public ICommand ExportCsvCommand { get; }
+    public ICommand OpenOrdersCommand { get; }
+    public ICommand OpenCartCommand { get; }
+    public ICommand OpenSupportCommand { get; }
     public bool HasInventoryAccess => IsAdmin || string.Equals(CurrentUser?.Role, "staff", StringComparison.OrdinalIgnoreCase);
     public bool IsCustomer => CurrentUser is not null && !HasInventoryAccess
         && !CurrentUser.Role.Equals("professional", StringComparison.OrdinalIgnoreCase)

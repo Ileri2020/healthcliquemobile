@@ -16,6 +16,8 @@ public partial class NotificationUI : ContentView
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(NotificationUI), string.Empty, propertyChanged: OnSessionChanged);
     public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(NotificationUI), string.Empty, propertyChanged: OnSessionChanged);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(NotificationUI), string.Empty);
+    public static readonly BindableProperty CompactProperty = BindableProperty.Create(nameof(Compact), typeof(bool), typeof(NotificationUI), false,
+        propertyChanged: (bindable, oldValue, newValue) => ((NotificationUI)bindable).OnPropertyChanged(nameof(IsFullView)));
     public static readonly BindableProperty UnreadCountProperty = BindableProperty.Create(nameof(UnreadCount), typeof(int), typeof(NotificationUI), 0);
     public static readonly BindableProperty IsToastVisibleProperty = BindableProperty.Create(nameof(IsToastVisible), typeof(bool), typeof(NotificationUI), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(NotificationUI), false);
@@ -44,6 +46,8 @@ public partial class NotificationUI : ContentView
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string UserId { get => (string)GetValue(UserIdProperty); set => SetValue(UserIdProperty, value); }
     public string UserRole { get => (string)GetValue(UserRoleProperty); set => SetValue(UserRoleProperty, value); }
+    public bool Compact { get => (bool)GetValue(CompactProperty); set => SetValue(CompactProperty, value); }
+    public bool IsFullView => !Compact;
     public int UnreadCount { get => (int)GetValue(UnreadCountProperty); private set => SetValue(UnreadCountProperty, value); }
     public bool IsToastVisible { get => (bool)GetValue(IsToastVisibleProperty); private set => SetValue(IsToastVisibleProperty, value); }
     public bool HasUnread => UnreadCount > 0;
