@@ -12,6 +12,7 @@ public partial class FeaturedCategories : DeferredContentView
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private FileResult? _imageFile;
     private DiscoveryCategory? _editingCategory;
+    private bool _hasLoaded;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(FeaturedCategories), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(FeaturedCategories), false, propertyChanged: OnAdminChanged);
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedCategories), false);
@@ -34,7 +35,7 @@ public partial class FeaturedCategories : DeferredContentView
         CategoryRowOne = [];
         CategoryRowTwo = [];
         InitializeComponent();
-        RefreshCommand = new Command(async () => await LoadAsync());
+        RefreshCommand = new Command(async () => await LoadAsync(force: true));
         NewCommand = new Command(BeginCreate, () => IsAdmin && !IsLoading);
         EditCommand = new Command<DiscoveryCategory>(BeginEdit, category => IsAdmin && category is not null && !IsLoading);
         DeleteCommand = new Command<DiscoveryCategory>(async category => await DeleteAsync(category), category => IsAdmin && category is not null && !IsLoading);
@@ -94,7 +95,7 @@ public partial class FeaturedCategories : DeferredContentView
     }
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((FeaturedCategories)bindable).LoadAsync();
+        _ = ((FeaturedCategories)bindable).LoadAsync(force: true);
 
     protected override void OnLoadEnabled() => _ = LoadAsync();
 
@@ -108,9 +109,9 @@ public partial class FeaturedCategories : DeferredContentView
         control.RefreshVisibleCategories();
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool force = false)
     {
-        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
             return;
         IsLoading = true;
         HasStatus = false;
@@ -133,6 +134,7 @@ public partial class FeaturedCategories : DeferredContentView
         finally
         {
             IsLoading = false;
+            _hasLoaded = true;
             UpdateCommands();
         }
     }

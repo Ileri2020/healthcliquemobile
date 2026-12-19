@@ -4,8 +4,8 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.Footer"
              x:Name="Root">
-    <VerticalStackLayout Padding="20" Spacing="16"
-                          IsVisible="{Binding ShowFooter, Source={x:Reference Root}}"
+    <VerticalStackLayout Padding="20" Spacing="16" HorizontalOptions="Fill"
+                         IsVisible="{Binding ShowFooter, Source={x:Reference Root}}"
                           BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}">
         <Label Text="{Binding SiteName, Source={x:Reference Root}}" FontSize="24" FontAttributes="Bold"
                TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />

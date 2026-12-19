@@ -113,7 +113,7 @@ public partial class HomePage : ContentPage
             return;
 
         var scrollTop = HomeScroll.ScrollY;
-        var prefetchDistance = Math.Clamp(viewportHeight * 0.3, 180, 360);
+        var prefetchDistance = Math.Clamp(viewportHeight * 0.2, 120, 240);
         var activationTop = Math.Max(0, scrollTop - prefetchDistance);
         var activationBottom = scrollTop + viewportHeight + prefetchDistance;
 

@@ -11,11 +11,14 @@ public sealed class AutoPlayCarousel : ContentView
     private readonly HorizontalStackLayout _track;
     private readonly ObservableCollection<object?> _loopItems = [];
     private IDispatcherTimer? _timer;
+    private ScrollView? _ancestorScrollView;
     private INotifyCollectionChanged? _notifyingSource;
     private double _offset;
     private double _cycleWidth;
     private DateTime _lastTick;
     private bool _isScrolling;
+    private bool _trackRebuildQueued;
+    private int _itemCount;
 
     public static readonly BindableProperty ItemsSourceProperty = BindableProperty.Create(nameof(ItemsSource), typeof(IEnumerable), typeof(AutoPlayCarousel), propertyChanged: OnItemsChanged);
     public static readonly BindableProperty ItemTemplateProperty = BindableProperty.Create(nameof(ItemTemplate), typeof(DataTemplate), typeof(AutoPlayCarousel), propertyChanged: OnTemplateChanged);
@@ -38,9 +41,13 @@ public sealed class AutoPlayCarousel : ContentView
         Content = _scroll;
         HorizontalOptions = LayoutOptions.Fill;
         ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Horizontal);
-        SizeChanged += (_, _) => UpdateResponsiveItemWidth();
-        Loaded += (_, _) => StartAutoPlay();
-        Unloaded += (_, _) => StopAutoPlay();
+        SizeChanged += (_, _) =>
+        {
+            UpdateResponsiveItemWidth();
+            UpdateAutoPlayState();
+        };
+        Loaded += OnCarouselLoaded;
+        Unloaded += OnCarouselUnloaded;
     }
 
     public IEnumerable? ItemsSource { get => (IEnumerable?)GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
@@ -70,12 +77,23 @@ public sealed class AutoPlayCarousel : ContentView
     private static void OnLayoutChanged(BindableObject b, object o, object n) => ((AutoPlayCarousel)b).UpdateSpacing();
     private static void OnColumnsChanged(BindableObject b, object o, object n) => ((AutoPlayCarousel)b).UpdateResponsiveItemWidth();
     private static void OnPlaybackChanged(BindableObject b, object o, object n) { var rail = (AutoPlayCarousel)b; rail.RebuildTrack(); if (rail.IsLoaded) rail.StartAutoPlay(); }
-    private void OnSourceChanged(object? sender, NotifyCollectionChangedEventArgs e) => RebuildTrack();
+    private void OnSourceChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (_trackRebuildQueued)
+            return;
+        _trackRebuildQueued = true;
+        Dispatcher.Dispatch(() =>
+        {
+            _trackRebuildQueued = false;
+            RebuildTrack();
+        });
+    }
 
     private void RebuildTrack()
     {
         _loopItems.Clear();
         var values = ItemsSource?.Cast<object?>().ToList() ?? [];
+        _itemCount = values.Count;
         foreach (var item in values) _loopItems.Add(item);
         if (AutoPlay)
             foreach (var item in values) _loopItems.Add(item);
@@ -84,6 +102,7 @@ public sealed class AutoPlayCarousel : ContentView
         _offset = AutoPlayReverse ? _cycleWidth : 0;
         UpdateSpacing();
         UpdateResponsiveItemWidth();
+        UpdateAutoPlayState();
     }
 
     private void UpdateSpacing()
@@ -99,20 +118,95 @@ public sealed class AutoPlayCarousel : ContentView
         columns = Math.Max(1, columns);
         var result = Math.Min(360, (width - _track.Spacing * (columns - 1)) / columns);
         if (result > 0 && Math.Abs(ResponsiveItemWidth - result) > 1) ResponsiveItemWidth = result;
-        var count = ItemsSource?.Cast<object?>().Count() ?? 0;
-        _cycleWidth = count * (ResponsiveItemWidth + _track.Spacing);
+        _cycleWidth = _itemCount * (ResponsiveItemWidth + _track.Spacing);
         if (AutoPlayReverse && Math.Abs(_offset) < 0.1) _offset = _cycleWidth;
         _ = _scroll.ScrollToAsync(_offset, 0, false);
     }
 
+    private void OnCarouselLoaded(object? sender, EventArgs args)
+    {
+        AttachToAncestorScrollView();
+        UpdateAutoPlayState();
+    }
+
+    private void OnCarouselUnloaded(object? sender, EventArgs args)
+    {
+        DetachFromAncestorScrollView();
+        StopAutoPlay();
+    }
+
+    protected override void OnPropertyChanged(string? propertyName = null)
+    {
+        base.OnPropertyChanged(propertyName);
+        if (propertyName == nameof(IsVisible))
+            UpdateAutoPlayState();
+    }
+
+    private void AttachToAncestorScrollView()
+    {
+        DetachFromAncestorScrollView();
+        Element? current = Parent;
+        while (current is not null && current is not ScrollView)
+            current = current.Parent;
+
+        _ancestorScrollView = current as ScrollView;
+        if (_ancestorScrollView is not null)
+        {
+            _ancestorScrollView.Scrolled += OnAncestorScrolled;
+            _ancestorScrollView.SizeChanged += OnAncestorSizeChanged;
+        }
+    }
+
+    private void DetachFromAncestorScrollView()
+    {
+        if (_ancestorScrollView is null)
+            return;
+        _ancestorScrollView.Scrolled -= OnAncestorScrolled;
+        _ancestorScrollView.SizeChanged -= OnAncestorSizeChanged;
+        _ancestorScrollView = null;
+    }
+
+    private void OnAncestorScrolled(object? sender, ScrolledEventArgs args) => UpdateAutoPlayState();
+    private void OnAncestorSizeChanged(object? sender, EventArgs args) => UpdateAutoPlayState();
+
+    private void UpdateAutoPlayState()
+    {
+        if (CanPlayInViewport())
+            StartAutoPlay();
+        else
+            StopAutoPlay();
+    }
+
+    private bool CanPlayInViewport()
+    {
+        if (!IsLoaded || !IsVisible || !AutoPlay || _itemCount < 2)
+            return false;
+        if (_ancestorScrollView is null)
+            return true;
+
+        var top = 0d;
+        Element? current = this;
+        while (current is VisualElement visual && !ReferenceEquals(current, _ancestorScrollView))
+        {
+            top += visual.Bounds.Y;
+            current = visual.Parent;
+        }
+        if (!ReferenceEquals(current, _ancestorScrollView))
+            return false;
+
+        var visibleTop = top - _ancestorScrollView.ScrollY;
+        const double prefetchMargin = 160;
+        return visibleTop < _ancestorScrollView.Height + prefetchMargin
+            && visibleTop + Height > -prefetchMargin;
+    }
+
     private void StartAutoPlay()
     {
-        StopAutoPlay();
-        if (!AutoPlay || (ItemsSource?.Cast<object?>().Count() ?? 0) < 2) return;
+        if (_timer is not null || !CanPlayInViewport()) return;
         if (AutoPlayReverse && _offset == 0) _offset = _cycleWidth;
         _lastTick = DateTime.UtcNow;
         _timer = Dispatcher.CreateTimer();
-        _timer.Interval = TimeSpan.FromMilliseconds(16);
+        _timer.Interval = TimeSpan.FromMilliseconds(33);
         _timer.Tick += OnTick;
         _timer.Start();
     }

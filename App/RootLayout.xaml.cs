@@ -54,6 +54,7 @@ public partial class RootLayout : ContentView
 
     private bool _navigationEventsSubscribed;
     private bool _pageChromeAttached;
+    private bool _sessionChecked;
     private Footer? _pageFooter;
 
     public RootLayout()
@@ -124,7 +125,12 @@ public partial class RootLayout : ContentView
         InitializeComponent();
         UpdateDrawerState(false);
         UpdateCartDialogState(false);
-        _pageFooter = new Footer { ApiBaseUrl = ApiBaseUrl, CurrentPath = CurrentPath };
+        _pageFooter = new Footer
+        {
+            ApiBaseUrl = ApiBaseUrl,
+            CurrentPath = CurrentPath,
+            HorizontalOptions = LayoutOptions.Fill
+        };
         PageAdvert.OperationFailed += (_, exception) => RequestFailed?.Invoke(this, exception);
         PageNav.Items = DesktopNavItems;
         PageNav.CurrentPath = CurrentPath;
@@ -232,13 +238,17 @@ public partial class RootLayout : ContentView
         }
 
         UpdateNavigationItems();
-        try
+        if (!_sessionChecked)
         {
-            CommerceSessionState.CurrentUser = await UtilityApi.GetSignedInUserAsync(ApiBaseUrl);
-        }
-        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
-        {
-            CommerceSessionState.CurrentUser = null;
+            _sessionChecked = true;
+            try
+            {
+                CommerceSessionState.CurrentUser = await UtilityApi.GetSignedInUserAsync(ApiBaseUrl);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+            {
+                CommerceSessionState.CurrentUser = null;
+            }
         }
         NotifyUserStateChanged();
     }
@@ -313,19 +323,17 @@ public partial class RootLayout : ContentView
                 if (!layout.Children.Contains(_pageFooter))
                     layout.Children.Add(_pageFooter);
             }
-            else if (scrollView.Content is View singleView)
-            {
-                var stack = new VerticalStackLayout { Spacing = 0 };
-                scrollView.Content = null;
-                stack.Children.Add(singleView);
-                stack.Children.Add(_pageFooter);
-                scrollView.Content = stack;
-            }
-            else
+            else if (scrollView.Content is null)
             {
                 scrollView.Content = _pageFooter;
             }
+
             scrollView.VerticalScrollBarVisibility = ScrollBarVisibility.Default;
+        }
+        else if (FindCollectionView(PageContent)?.Footer is Layout footerLayout
+                 && !footerLayout.Children.Contains(_pageFooter))
+        {
+            footerLayout.Children.Add(_pageFooter);
         }
 
         _pageChromeAttached = true;
@@ -344,6 +352,26 @@ public partial class RootLayout : ContentView
             foreach (var child in layout.Children)
             {
                 var result = FindScrollView(child as View);
+                if (result is not null)
+                    return result;
+            }
+        }
+        return null;
+    }
+
+    private static CollectionView? FindCollectionView(View? view)
+    {
+        if (view is CollectionView collectionView)
+            return collectionView;
+        if (view is ContentView contentView)
+            return FindCollectionView(contentView.Content);
+        if (view is Border border)
+            return FindCollectionView(border.Content);
+        if (view is Layout layout)
+        {
+            foreach (var child in layout.Children)
+            {
+                var result = FindCollectionView(child as View);
                 if (result is not null)
                     return result;
             }

@@ -9,6 +9,7 @@ namespace EEE.Components.Utility;
 public partial class Footer : ContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private bool _hasLoadedCategories;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(Footer), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty CurrentPathProperty = BindableProperty.Create(nameof(CurrentPath), typeof(string), typeof(Footer), "/", propertyChanged: OnPathChanged);
     public static readonly BindableProperty SiteNameProperty = BindableProperty.Create(nameof(SiteName), typeof(string), typeof(Footer), "Health Clique");
@@ -58,8 +59,11 @@ public partial class Footer : ContentView
     public event Action<object?, DiscoveryCategory>? CategorySelected;
     public event Action<object?, Exception>? RequestFailed;
 
-    private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((Footer)bindable).LoadCategoriesAsync();
+    private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is Footer footer && footer.IsLoaded)
+            _ = footer.LoadCategoriesAsync(force: true);
+    }
 
     private static void OnPathChanged(BindableObject bindable, object oldValue, object newValue)
     {
@@ -73,9 +77,9 @@ public partial class Footer : ContentView
             || path.StartsWith("expenses/", StringComparison.OrdinalIgnoreCase));
     }
 
-    private async Task LoadCategoriesAsync()
+    private async Task LoadCategoriesAsync(bool force = false)
     {
-        if (string.IsNullOrWhiteSpace(ApiBaseUrl) || IsLoading)
+        if (string.IsNullOrWhiteSpace(ApiBaseUrl) || IsLoading || (!force && _hasLoadedCategories))
             return;
         IsLoading = true;
         try
@@ -87,6 +91,7 @@ public partial class Footer : ContentView
             Categories.Clear();
             foreach (var category in categories.Take(5))
                 Categories.Add(category);
+            _hasLoadedCategories = true;
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {

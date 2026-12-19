@@ -10,6 +10,7 @@ public partial class PartnerBrands : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private PartnerBrand? _editingBrand;
+    private bool _hasLoaded;
 
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(PartnerBrands), string.Empty, propertyChanged: OnApiChanged);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(PartnerBrands), false, propertyChanged: OnAdminChanged);
@@ -25,7 +26,7 @@ public partial class PartnerBrands : DeferredContentView
         BrandRowOne = [];
         BrandRowTwo = [];
         BrandRowThree = [];
-        RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
+        RefreshCommand = new Command(async () => await LoadAsync(force: true), () => !IsLoading);
         NewCommand = new Command(StartNew, () => IsAdmin);
         EditCommand = new Command<PartnerBrand>(StartEdit, brand => IsAdmin && brand is not null);
         DeleteCommand = new Command<PartnerBrand>(async brand => await DeleteAsync(brand), brand => IsAdmin && brand is not null);
@@ -68,16 +69,16 @@ public partial class PartnerBrands : DeferredContentView
     public event Action<object?, PartnerBrand>? BrandSelected;
 
     private static void OnApiChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((PartnerBrands)bindable).LoadAsync();
+        _ = ((PartnerBrands)bindable).LoadAsync(force: true);
 
     private static void OnAdminChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((PartnerBrands)bindable).UpdateCommands();
 
     protected override void OnLoadEnabled() => _ = LoadAsync();
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool force = false)
     {
-        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
             return;
         IsLoading = true;
         HasStatus = false;
@@ -100,6 +101,7 @@ public partial class PartnerBrands : DeferredContentView
         finally
         {
             IsLoading = false;
+            _hasLoaded = true;
             UpdateCommands();
             OnPropertyChanged(nameof(IsEmpty));
             OnPropertyChanged(nameof(HasBrands));

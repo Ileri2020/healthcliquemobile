@@ -7,6 +7,8 @@ namespace EEE.Components.Utility;
 
 public partial class ProductCard : ContentView
 {
+    private static readonly object WishlistCacheLock = new();
+    private static readonly Dictionary<string, (DateTime CachedAt, Task<HashSet<string>> Request)> WishlistCache = new(StringComparer.Ordinal);
     private bool _isLoadingWishlist;
 
     public static readonly BindableProperty ProductProperty = BindableProperty.Create(nameof(Product), typeof(DiscoveryProduct), typeof(ProductCard), propertyChanged: OnProductChanged);
@@ -160,6 +162,7 @@ public partial class ProductCard : ContentView
             var result = await response.Content.ReadFromJsonAsync<WishlistToggleResult>()
                 ?? throw new System.Text.Json.JsonException("The wishlist endpoint returned an empty response.");
             IsInWishlist = result.Added;
+            UpdateWishlistCache(ApiBaseUrl, UserId, Product.Id, result.Added);
             ToggleWishlistRequested?.Invoke(this, Product);
             HasStatus = false;
         }
@@ -173,22 +176,73 @@ public partial class ProductCard : ContentView
     {
         if (_isLoadingWishlist || Product is null || string.IsNullOrWhiteSpace(ApiBaseUrl) || string.IsNullOrWhiteSpace(UserId))
             return;
+        var productId = Product.Id;
+        var apiBaseUrl = ApiBaseUrl;
+        var userId = UserId;
+        var cacheKey = $"{apiBaseUrl.TrimEnd('/')}|{userId}";
+        Task<HashSet<string>>? request = null;
         _isLoadingWishlist = true;
         try
         {
-            using var response = await UtilityApi.SendAsync(HttpMethod.Get,
-                UtilityApi.CreateUri(ApiBaseUrl, "api/wishlist"), (object?)null);
-            var result = await response.Content.ReadFromJsonAsync<WishlistProducts>()
-                ?? throw new System.Text.Json.JsonException("The wishlist endpoint returned an empty response.");
-            IsInWishlist = result.ProductIds.Contains(Product.Id, StringComparer.Ordinal);
+            request = GetWishlistRequest(cacheKey, apiBaseUrl);
+            var productIds = await request;
+            if (Product?.Id == productId && ApiBaseUrl == apiBaseUrl && UserId == userId)
+                IsInWishlist = productIds.Contains(productId);
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or System.Text.Json.JsonException or TaskCanceledException)
         {
+            lock (WishlistCacheLock)
+            {
+                if (request is not null && WishlistCache.TryGetValue(cacheKey, out var cached)
+                    && ReferenceEquals(cached.Request, request))
+                    WishlistCache.Remove(cacheKey);
+            }
             SetError(exception);
         }
         finally
         {
             _isLoadingWishlist = false;
+        }
+    }
+
+    private static async Task<HashSet<string>> FetchWishlistProductIdsAsync(string apiBaseUrl)
+    {
+        using var response = await UtilityApi.SendAsync(HttpMethod.Get,
+            UtilityApi.CreateUri(apiBaseUrl, "api/wishlist"), (object?)null);
+        var result = await response.Content.ReadFromJsonAsync<WishlistProducts>()
+            ?? throw new System.Text.Json.JsonException("The wishlist endpoint returned an empty response.");
+        return result.ProductIds.ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static Task<HashSet<string>> GetWishlistRequest(string key, string apiBaseUrl)
+    {
+        lock (WishlistCacheLock)
+        {
+            if (WishlistCache.TryGetValue(key, out var existing)
+                && DateTime.UtcNow - existing.CachedAt <= TimeSpan.FromMinutes(2))
+                return existing.Request;
+
+            var request = FetchWishlistProductIdsAsync(apiBaseUrl);
+            WishlistCache[key] = (DateTime.UtcNow, request);
+            return request;
+        }
+    }
+
+    private static void UpdateWishlistCache(string apiBaseUrl, string userId, string productId, bool isInWishlist)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+            return;
+        var key = $"{apiBaseUrl.TrimEnd('/')}|{userId}";
+        lock (WishlistCacheLock)
+        {
+            if (!WishlistCache.TryGetValue(key, out var existing) || !existing.Request.IsCompletedSuccessfully)
+                return;
+            var productIds = new HashSet<string>(existing.Request.Result, StringComparer.Ordinal);
+            if (isInWishlist)
+                productIds.Add(productId);
+            else
+                productIds.Remove(productId);
+            WishlistCache[key] = (DateTime.UtcNow, Task.FromResult(productIds));
         }
     }
 

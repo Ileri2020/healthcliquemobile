@@ -6,7 +6,7 @@
              x:Class="EEE.Components.Utility.FeaturedCategories"
              x:Name="Root">
     <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
-        <Grid ColumnDefinitions="*,Auto" Padding="16,0" MaximumWidthRequest="1280" HorizontalOptions="Center">
+        <Grid ColumnDefinitions="*,Auto" Padding="16,0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <VerticalStackLayout Spacing="2">
                 <Label Text="Shop All Categories" FontSize="26" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />

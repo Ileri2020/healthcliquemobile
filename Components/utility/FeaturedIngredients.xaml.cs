@@ -9,6 +9,7 @@ namespace EEE.Components.Utility;
 public partial class FeaturedIngredients : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private bool _hasLoaded;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(FeaturedIngredients), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedIngredients), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(FeaturedIngredients), false);
@@ -19,7 +20,7 @@ public partial class FeaturedIngredients : DeferredContentView
     {
         Ingredients = [];
         InitializeComponent();
-        RefreshCommand = new Command(async () => await LoadAsync());
+        RefreshCommand = new Command(async () => await LoadAsync(force: true));
         SelectCommand = new Command<DiscoveryIngredientGroup>(ingredient =>
         {
             if (ingredient is not null)
@@ -40,13 +41,13 @@ public partial class FeaturedIngredients : DeferredContentView
     public event Action<object?, Exception>? RequestFailed;
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((FeaturedIngredients)bindable).LoadAsync();
+        _ = ((FeaturedIngredients)bindable).LoadAsync(force: true);
 
     protected override void OnLoadEnabled() => _ = LoadAsync();
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool force = false)
     {
-        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
             return;
         IsLoading = true;
         HasStatus = false;
@@ -92,6 +93,7 @@ public partial class FeaturedIngredients : DeferredContentView
         finally
         {
             IsLoading = false;
+            _hasLoaded = true;
         }
     }
 

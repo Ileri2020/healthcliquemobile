@@ -8,7 +8,7 @@
     <VerticalStackLayout Padding="0,14" Spacing="12"
                          IsVisible="{Binding ShouldShow, Source={x:Reference Root}}"
                          BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="14,0" MaximumWidthRequest="1280" HorizontalOptions="Center">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="14,0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <VerticalStackLayout Spacing="4">
                 <Label Text="RAPID SALE" FontSize="13" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentForegroundLight}, Dark={StaticResource ThemeAccentForegroundDark}}" />

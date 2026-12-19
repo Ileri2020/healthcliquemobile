@@ -29,7 +29,7 @@
     </ContentView.Resources>
     <Grid x:Name="HeroGrid" RowDefinitions="Auto" ColumnDefinitions="*"
           ColumnSpacing="48" RowSpacing="24" Padding="16,32"
-          ui:TailwindStyle.Classes="w-full py-8 md:py-16">
+          ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto py-8 md:py-16">
         <VerticalStackLayout x:Name="HeroCopy" Grid.Row="0" Grid.Column="0" Spacing="24" VerticalOptions="Center"
                              ui:TailwindStyle.Classes="gap-6">
             <VerticalStackLayout Spacing="16">

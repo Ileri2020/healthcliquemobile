@@ -10,6 +10,7 @@ public partial class CommonMedications : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly Dictionary<string, string> _featuredIds = [];
+    private bool _hasLoaded;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(CommonMedications), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(CommonMedications), false, propertyChanged: OnAdminChanged);
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(CommonMedications), false, propertyChanged: OnLoadingChanged);
@@ -21,7 +22,7 @@ public partial class CommonMedications : DeferredContentView
     {
         Products = [];
         InitializeComponent();
-        RefreshCommand = new Command(async () => await LoadAsync(), () => !IsLoading);
+        RefreshCommand = new Command(async () => await LoadAsync(force: true), () => !IsLoading);
         AddToCartCommand = new Command<CommerceProduct>(AddToCart);
         ToggleFeaturedCommand = new Command<CommerceProduct>(async product => await ToggleFeaturedAsync(product), product => IsAdmin && !IsLoading);
         Loaded += async (_, _) => await LoadAsync();
@@ -51,16 +52,16 @@ public partial class CommonMedications : DeferredContentView
         ((CommonMedications)bindable).UpdateCommandAvailability();
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((CommonMedications)bindable).LoadAsync();
+        _ = ((CommonMedications)bindable).LoadAsync(force: true);
 
     private void UpdateCommandAvailability() =>
         (ToggleFeaturedCommand as Command<CommerceProduct>)?.ChangeCanExecute();
 
     protected override void OnLoadEnabled() => _ = LoadAsync();
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool force = false)
     {
-        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
             return;
         IsLoading = true;
         HasStatus = false;
@@ -95,6 +96,7 @@ public partial class CommonMedications : DeferredContentView
         finally
         {
             IsLoading = false;
+            _hasLoaded = true;
         }
     }
 

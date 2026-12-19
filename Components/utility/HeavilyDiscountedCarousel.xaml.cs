@@ -11,9 +11,10 @@ public partial class HeavilyDiscountedCarousel : DeferredContentView
     private const int ProductOptionPageSize = 8;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private CancellationTokenSource? _productOptionsSearch;
-    public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, propertyChanged: OnSourceChanged);
-    public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, propertyChanged: OnSourceChanged);
-    public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(HeavilyDiscountedCarousel), "visitor", propertyChanged: OnSourceChanged);
+    private bool _hasLoaded;
+    public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, propertyChanged: OnApiBaseUrlChanged);
+    public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, propertyChanged: OnIdentityChanged);
+    public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(HeavilyDiscountedCarousel), "visitor", propertyChanged: OnIdentityChanged);
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
     public static readonly BindableProperty IsManageOpenProperty = BindableProperty.Create(nameof(IsManageOpen), typeof(bool), typeof(HeavilyDiscountedCarousel), false);
     public static readonly BindableProperty ProductSearchProperty = BindableProperty.Create(nameof(ProductSearch), typeof(string), typeof(HeavilyDiscountedCarousel), string.Empty, BindingMode.TwoWay, propertyChanged: OnProductSearchChanged);
@@ -37,7 +38,7 @@ public partial class HeavilyDiscountedCarousel : DeferredContentView
         ProductOptions = [];
         MySubmissions = [];
         InitializeComponent();
-        RefreshCommand = new Command(async () => await LoadAsync());
+        RefreshCommand = new Command(async () => await LoadAsync(force: true));
         NavigateCommand = new Command<string>(path =>
         {
             if (!string.IsNullOrWhiteSpace(path))
@@ -129,8 +130,15 @@ public partial class HeavilyDiscountedCarousel : DeferredContentView
     public event Action<object?, DiscoveryProduct>? ProductSelected;
     public event Action<object?, Exception>? RequestFailed;
 
-    private static void OnSourceChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((HeavilyDiscountedCarousel)bindable).LoadAsync();
+    private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
+        _ = ((HeavilyDiscountedCarousel)bindable).LoadAsync(force: true);
+
+    private static void OnIdentityChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var carousel = (HeavilyDiscountedCarousel)bindable;
+        carousel.UpdateRoleFlags();
+        carousel.RefreshRows();
+    }
 
     protected override void OnLoadEnabled() => _ = LoadAsync();
 
@@ -141,9 +149,9 @@ public partial class HeavilyDiscountedCarousel : DeferredContentView
         _ = control.DebouncedProductOptionsSearchAsync();
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool force = false)
     {
-        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
             return;
         UpdateRoleFlags();
         IsLoading = true;
@@ -164,6 +172,7 @@ public partial class HeavilyDiscountedCarousel : DeferredContentView
         finally
         {
             IsLoading = false;
+            _hasLoaded = true;
             RefreshRows();
             if (IsManageOpen)
                 await LoadProductOptionsAsync();
