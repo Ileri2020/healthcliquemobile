@@ -47,8 +47,9 @@ public partial class SalesPage : ContentPage, IQueryAttributable
             AddNavigation();
             AddMessage("Checking inventory access...");
 
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = user;
+            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null)
+                CommerceSessionState.CurrentUser = user;
             if (user is null
                 || (!string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase)
                     && !string.Equals(user.Role, "staff", StringComparison.OrdinalIgnoreCase)))
@@ -110,20 +111,6 @@ public partial class SalesPage : ContentPage, IQueryAttributable
 
     private async Task RenderSaleFormAsync(string? editId)
     {
-        try
-        {
-            var catalog = await InventoryApi.GetAsync<InventorySalesCatalog>(
-                PageLayout.ApiBaseUrl,
-                "api/inventory/sales/catalog");
-            _stockPricing.Clear();
-            foreach (var (name, pricing) in catalog.StockPricing)
-                _stockPricing[name.Trim()] = pricing;
-        }
-        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
-        {
-            AddMessage($"Product pricing could not be loaded. Enter prices manually. {exception.Message}", true);
-        }
-
         Workspace.Children.Add(CreateLabel("Sale date"));
         var datePicker = new DatePicker { Date = _selectedDate, MaximumDate = DateTime.Today.AddYears(2) };
         datePicker.DateSelected += (_, args) =>
@@ -162,11 +149,14 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         Workspace.Children.Add(buttons);
 
         AddSaleLine(lineContainer);
+        _ = LoadSaleCatalogAsync();
         if (editId is null)
             return;
 
-        AddMessage("Loading saved sale...");
+        var loading = AddSkeletonCards(2);
         var record = await InventoryApi.GetAsync<InventorySaleRecord>(PageLayout.ApiBaseUrl, $"api/inventory/sales/{Uri.EscapeDataString(editId)}");
+        foreach (var skeleton in loading)
+            Workspace.Children.Remove(skeleton);
         _selectedDate = record.Date?.ToLocalTime().Date ?? record.RangeFrom?.ToLocalTime().Date ?? _selectedDate;
         _rangeTo = record.Date is null ? record.RangeTo?.ToLocalTime().Date : null;
         datePicker.Date = _selectedDate;
@@ -189,6 +179,21 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         cashPaid.Text = record.CashPaid?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         posPaid.Text = record.PosPayment?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         change.Text = record.Change?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+    }
+
+    private async Task LoadSaleCatalogAsync()
+    {
+        try
+        {
+            var catalog = await InventoryApi.GetAsync<InventorySalesCatalog>(PageLayout.ApiBaseUrl, "api/inventory/sales/catalog");
+            _stockPricing.Clear();
+            foreach (var (name, pricing) in catalog.StockPricing)
+                _stockPricing[name.Trim()] = pricing;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+        {
+            AddMessage("Product pricing could not be loaded. Enter prices manually.", true);
+        }
     }
 
     private SaleLineEditor AddSaleLine(VerticalStackLayout container)
@@ -261,6 +266,8 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         {
             var section = new
             {
+                staffId = CommerceSessionState.CurrentUser?.Id ?? string.Empty,
+                staffName = CommerceSessionState.CurrentUser?.Name ?? "HealthClique Desktop Staff",
                 customerName = customerName?.Trim() ?? string.Empty,
                 paymentMethod = payment,
                 cashPaid = ParseNumber(cashText),
@@ -280,6 +287,8 @@ public partial class SalesPage : ContentPage, IQueryAttributable
                 };
             var request = new
             {
+                staffId = CommerceSessionState.CurrentUser?.Id ?? string.Empty,
+                staffName = CommerceSessionState.CurrentUser?.Name ?? "HealthClique Desktop Staff",
                 date,
                 sections = new[] { section }
             };
@@ -344,9 +353,10 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         }
 
         var query = string.IsNullOrWhiteSpace(from) ? string.Empty : $"?from={Uri.EscapeDataString(from)}&to={Uri.EscapeDataString(to)}";
-        AddMessage("Loading sales...");
+        var loading = AddSkeletonCards(4);
         var sales = await InventoryApi.GetAsync<List<InventorySaleRecord>>(PageLayout.ApiBaseUrl, $"api/inventory/sales{query}");
-        Workspace.Children.RemoveAt(Workspace.Children.Count - 1);
+        foreach (var skeleton in loading)
+            Workspace.Children.Remove(skeleton);
         var total = sales.Sum(sale => sale.Total ?? sale.Rows.Sum(row => row.Amount ?? row.Total ?? 0));
         Workspace.Children.Add(CreateLabel($"{sales.Count} transactions · Total {InventoryApi.MoneyText(total)}", 16, true));
         if (sales.Count == 0)
@@ -373,7 +383,10 @@ public partial class SalesPage : ContentPage, IQueryAttributable
             AddMessage("A sale ID is required.", true);
             return;
         }
+        var loading = AddSkeletonCards(3);
         var sale = await InventoryApi.GetAsync<InventorySaleRecord>(PageLayout.ApiBaseUrl, $"api/inventory/sales/{Uri.EscapeDataString(id)}");
+        foreach (var skeleton in loading)
+            Workspace.Children.Remove(skeleton);
         var date = sale.Date ?? sale.RangeFrom;
         Workspace.Children.Add(CreateCard(new VerticalStackLayout
         {
@@ -404,9 +417,10 @@ public partial class SalesPage : ContentPage, IQueryAttributable
 
     private async Task RenderUnstockedAsync()
     {
-        AddMessage("Loading unstocked sales...");
+        var loading = AddSkeletonCards(4);
         var report = await InventoryApi.GetAsync<InventoryUnstockedReport>(PageLayout.ApiBaseUrl, "api/inventory/products/unstocked-sales");
-        Workspace.Children.RemoveAt(Workspace.Children.Count - 1);
+        foreach (var skeleton in loading)
+            Workspace.Children.Remove(skeleton);
         Workspace.Children.Add(CreateLabel($"{report.Rows.Count} unstocked sale rows · {report.LossRows.Count} loss rows", 16, true));
         foreach (var row in report.Rows)
         {
@@ -432,6 +446,34 @@ public partial class SalesPage : ContentPage, IQueryAttributable
 
     private void AddMessage(string text, bool isError = false) =>
         Workspace.Children.Add(CreateLabel(text, 14, false, isError));
+
+    private List<View> AddSkeletonCards(int count)
+    {
+        var cards = new List<View>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var card = new Border
+            {
+                Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
+                StrokeThickness = 1,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                Padding = TailwindScale.Space(4),
+                Content = new VerticalStackLayout
+                {
+                    Spacing = TailwindScale.Space(2),
+                    Children =
+                    {
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 20, WidthRequest = 190 },
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 14, HorizontalOptions = LayoutOptions.Fill },
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 14, WidthRequest = 240 }
+                    }
+                }
+            };
+            Workspace.Children.Add(card);
+            cards.Add(card);
+        }
+        return cards;
+    }
 
     private static Label CreateLabel(string text, double size = 14, bool bold = false, bool isError = false) =>
         new()

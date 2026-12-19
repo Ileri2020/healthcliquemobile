@@ -38,8 +38,8 @@ public partial class CartPage : ContentPage, IQueryAttributable
 
         try
         {
-            _user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = _user;
+            _user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (_user is not null) CommerceSessionState.CurrentUser = _user;
             if (!string.IsNullOrWhiteSpace(_selectedCartId))
             {
                 await RenderCartDetailsAsync(_selectedCartId);

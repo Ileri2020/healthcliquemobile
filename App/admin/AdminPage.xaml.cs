@@ -22,8 +22,8 @@ public partial class AdminPage : ContentPage
         AddLabel("Manage users and operational workflows using the HealthClique service.");
         try
         {
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = user;
+            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null) CommerceSessionState.CurrentUser = user;
             if (!string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase))
             {
                 AddLabel("Administrator access is required.", TailwindScale.Text("base"), true, true);

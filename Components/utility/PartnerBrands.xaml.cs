@@ -8,6 +8,7 @@ namespace EEE.Components.Utility;
 
 public partial class PartnerBrands : DeferredContentView
 {
+    private const int MaxHomeCarouselBrands = 36;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private PartnerBrand? _editingBrand;
     private bool _hasLoaded;
@@ -84,7 +85,7 @@ public partial class PartnerBrands : DeferredContentView
         HasStatus = false;
         try
         {
-            using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=brand&limit=200"), (object?)null);
+            using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=brand&limit=80"), (object?)null);
             var brands = await response.Content.ReadFromJsonAsync<List<PartnerBrand>>(JsonOptions)
                 ?? throw new JsonException("The brand endpoint returned an empty response.");
             Brands.Clear();
@@ -122,7 +123,7 @@ public partial class PartnerBrands : DeferredContentView
     private void RefreshRows()
     {
         BrandRowOne.Clear(); BrandRowTwo.Clear(); BrandRowThree.Clear();
-        foreach (var (brand, index) in Brands.Select((brand, index) => (brand, index)))
+        foreach (var (brand, index) in Brands.Take(MaxHomeCarouselBrands).Select((brand, index) => (brand, index)))
             ((index % 3) switch { 0 => BrandRowOne, 1 => BrandRowTwo, _ => BrandRowThree }).Add(brand);
     }
 

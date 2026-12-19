@@ -8,10 +8,13 @@
         <Border x:Name="SearchFrame" Padding="8,4,6,4" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                 StrokeThickness="1" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"
                 Shadow="{StaticResource TWShadowSm}">
-            <Grid ColumnDefinitions="*,52" ColumnSpacing="8" HeightRequest="52">
-                <ui:Input Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
-                          Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"
-                          ReturnType="Search" VerticalOptions="Center" />
+            <Grid ColumnDefinitions="*,52" ColumnSpacing="8" HeightRequest="52" MinimumWidthRequest="0">
+                <Entry Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+                       Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"
+                       ReturnType="Search" HorizontalOptions="Fill" VerticalOptions="Center"
+                       MinimumWidthRequest="0" FontSize="14"
+                       PlaceholderColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}"
+                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Grid.Column="1" Text="⌕" FontSize="25" CornerRadius="11" Padding="0"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}"
                         TextColor="{AppThemeBinding Light={StaticResource ThemeAccentForegroundLight}, Dark={StaticResource ThemeAccentForegroundDark}}"
@@ -33,8 +36,8 @@
                 SelectedItem="{Binding SelectedPriceRange, Source={x:Reference Root}, Mode=TwoWay}"
                 TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
                 TitleColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-        <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
-                           IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
+        <ActivityIndicator IsRunning="{Binding IsIndicatorVisible, Source={x:Reference Root}}"
+                           IsVisible="{Binding IsIndicatorVisible, Source={x:Reference Root}}"
                            Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <CollectionView ItemsSource="{Binding Results, Source={x:Reference Root}}"
                         IsVisible="{Binding ShowResults, Source={x:Reference Root}}"

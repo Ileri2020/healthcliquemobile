@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using Microsoft.Maui.Devices;
 
 namespace EEE.Components.UI;
 
@@ -206,7 +207,9 @@ public sealed class AutoPlayCarousel : ContentView
         if (AutoPlayReverse && _offset == 0) _offset = _cycleWidth;
         _lastTick = DateTime.UtcNow;
         _timer = Dispatcher.CreateTimer();
-        _timer.Interval = TimeSpan.FromMilliseconds(33);
+        // Keep carousel motion light on mobile while preserving the desktop cadence.
+        var framesPerSecond = DeviceInfo.Idiom == DeviceIdiom.Phone ? 14d : 16d;
+        _timer.Interval = TimeSpan.FromSeconds(1d / framesPerSecond);
         _timer.Tick += OnTick;
         _timer.Start();
     }
@@ -215,7 +218,7 @@ public sealed class AutoPlayCarousel : ContentView
     {
         if (_cycleWidth <= 0 || !IsLoaded || !AutoPlay || _isScrolling) return;
         var now = DateTime.UtcNow;
-        var elapsed = Math.Min((now - _lastTick).TotalSeconds, 0.05);
+        var elapsed = Math.Min((now - _lastTick).TotalSeconds, 0.1);
         _lastTick = now;
         var speed = Math.Max(12, ResponsiveItemWidth / Math.Max(8, AutoPlayIntervalSeconds));
         _offset += (AutoPlayReverse ? -1 : 1) * speed * elapsed;

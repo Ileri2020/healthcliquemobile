@@ -40,8 +40,8 @@ public partial class SheetPage : ContentPage, IQueryAttributable
         AddLabel("Browse the catalog dataset from the HealthClique admin service.");
         try
         {
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = user;
+            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null) CommerceSessionState.CurrentUser = user;
             if (!string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase))
             {
                 AddLabel("Administrator access is required.", 16, true, true);

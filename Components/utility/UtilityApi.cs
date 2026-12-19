@@ -5,6 +5,8 @@ using System.Text.Json.Nodes;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Security.Cryptography;
+using Microsoft.Maui.Networking;
 
 namespace EEE.Components.Utility;
 
@@ -22,6 +24,7 @@ internal static class UtilityApi
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 #if WINDOWS
     private const string DesktopUserKey = "healthclique.desktop.signed-in-user.v1";
+    private const string DesktopCredentialKey = "healthclique.desktop.login-verifier.v1";
     private static string? _desktopCacheIdentity;
     private static readonly HashSet<string> WritableDbHandlerModels = new(StringComparer.Ordinal)
     {
@@ -197,6 +200,13 @@ internal static class UtilityApi
 
     public static async Task<CommerceChatUser> SignInAsync(string baseUrl, string email, string password, CancellationToken cancellationToken = default)
     {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+#if WINDOWS
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+            return await SignInDesktopOfflineAsync(normalizedEmail, password, cancellationToken);
+        try
+        {
+#endif
         var csrfUri = CreateUri(baseUrl, "api/auth/csrf");
         using var csrfResponse = await HttpClient.GetAsync(csrfUri, cancellationToken);
         csrfResponse.EnsureSuccessStatusCode();
@@ -207,7 +217,7 @@ internal static class UtilityApi
         using var callbackContent = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["csrfToken"] = csrf.CsrfToken,
-            ["email"] = email,
+            ["email"] = normalizedEmail,
             ["password"] = password,
             ["callbackUrl"] = baseUrl,
             ["json"] = "true"
@@ -216,11 +226,32 @@ internal static class UtilityApi
         callbackRequest.Headers.Referrer = CreateUri(baseUrl, string.Empty);
         callbackRequest.Headers.Add("X-Auth-Return-Redirect", "1");
         using var callbackResponse = await HttpClient.SendAsync(callbackRequest, cancellationToken);
+        var callbackBody = await callbackResponse.Content.ReadAsStringAsync(cancellationToken);
         if (!callbackResponse.IsSuccessStatusCode)
         {
-            var detail = await callbackResponse.Content.ReadAsStringAsync(cancellationToken);
-            throw new HttpRequestException($"Sign-in failed ({(int)callbackResponse.StatusCode}): {detail}", null, callbackResponse.StatusCode);
+            throw new HttpRequestException($"Sign-in failed ({(int)callbackResponse.StatusCode}): {callbackBody}", null, callbackResponse.StatusCode);
         }
+
+        var callbackUrl = callbackResponse.Headers.Location?.ToString();
+        if (string.IsNullOrWhiteSpace(callbackUrl) && !string.IsNullOrWhiteSpace(callbackBody))
+        {
+            try
+            {
+                using var callbackDocument = JsonDocument.Parse(callbackBody);
+                if (callbackDocument.RootElement.ValueKind == JsonValueKind.Object
+                    && callbackDocument.RootElement.TryGetProperty("url", out var urlElement))
+                    callbackUrl = urlElement.GetString();
+            }
+            catch (JsonException)
+            {
+                // Some Auth.js versions return an empty redirect body on success.
+            }
+        }
+        var decodedCallbackUrl = Uri.UnescapeDataString(callbackUrl ?? string.Empty);
+        if (decodedCallbackUrl.Contains("error=CredentialsSignin", StringComparison.OrdinalIgnoreCase))
+            throw new HttpRequestException("The email address or password is incorrect.", null, HttpStatusCode.Unauthorized);
+        if (decodedCallbackUrl.Contains("error=", StringComparison.OrdinalIgnoreCase))
+            throw new HttpRequestException("The sign-in service could not complete your login. Please try again.", null, HttpStatusCode.Unauthorized);
 
         var sessionUri = CreateUri(baseUrl, "api/auth/session");
         using var sessionResponse = await HttpClient.GetAsync(sessionUri, cancellationToken);
@@ -231,9 +262,20 @@ internal static class UtilityApi
         if (string.IsNullOrWhiteSpace(session.User?.Id))
             throw new HttpRequestException("The credentials were not accepted by the sign-in service.");
 #if WINDOWS
-        await SaveDesktopUserAsync(session.User, cancellationToken);
+            await SaveDesktopUserAsync(session.User, cancellationToken, password);
 #endif
         return session.User;
+#if WINDOWS
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode is null)
+        {
+            return await SignInDesktopOfflineAsync(normalizedEmail, password, cancellationToken);
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return await SignInDesktopOfflineAsync(normalizedEmail, password, cancellationToken);
+        }
+#endif
     }
 
     public static async Task<CommerceChatUser?> GetSignedInUserAsync(string baseUrl, CancellationToken cancellationToken = default)
@@ -245,26 +287,14 @@ internal static class UtilityApi
 
             using var response = await HttpClient.GetAsync(CreateUri(baseUrl, "api/auth/session"), cancellationToken);
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-            {
-#if WINDOWS
-                SecureStorage.Default.Remove(DesktopUserKey);
-                await ClearDesktopUserAsync();
-#endif
                 return null;
-            }
             if (!response.IsSuccessStatusCode)
                 return null;
 
             var session = await response.Content.ReadFromJsonAsync<AuthSession>(JsonOptions, cancellationToken);
             var user = session?.User;
             if (string.IsNullOrWhiteSpace(user?.Id))
-            {
-#if WINDOWS
-                SecureStorage.Default.Remove(DesktopUserKey);
-                await ClearDesktopUserAsync();
-#endif
                 return null;
-            }
 #if WINDOWS
             await SaveDesktopUserAsync(user, cancellationToken);
 #endif
@@ -272,11 +302,7 @@ internal static class UtilityApi
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
-#if WINDOWS
-            return await GetDesktopUserAsync(cancellationToken);
-#else
             return null;
-#endif
         }
     }
 
@@ -310,15 +336,71 @@ internal static class UtilityApi
             throw new HttpRequestException("The sign-out service did not clear the active session.");
 #if WINDOWS
         SecureStorage.Default.Remove(DesktopUserKey);
+        SecureStorage.Default.Remove(DesktopCredentialKey);
         await ClearDesktopUserAsync();
 #endif
     }
 
 #if WINDOWS
-    private static async Task SaveDesktopUserAsync(CommerceChatUser user, CancellationToken cancellationToken)
+    public static async Task ClearDesktopLoginAsync()
+    {
+        SecureStorage.Default.Remove(DesktopUserKey);
+        SecureStorage.Default.Remove(DesktopCredentialKey);
+        await ClearDesktopUserAsync();
+    }
+
+    private static async Task<CommerceChatUser> SignInDesktopOfflineAsync(
+        string normalizedEmail,
+        string password,
+        CancellationToken cancellationToken)
+    {
+        var user = await GetDesktopUserAsync(cancellationToken);
+        var verifier = await SecureStorage.Default.GetAsync(DesktopCredentialKey);
+        var parts = verifier?.Split(':', 2);
+        if (user is null
+            || !string.Equals(user.Email.Trim(), normalizedEmail, StringComparison.OrdinalIgnoreCase)
+            || parts is not { Length: 2 }
+            || !Convert.TryFromBase64String(parts[0], new byte[16], out var saltLength)
+            || saltLength != 16)
+            throw new HttpRequestException("Offline sign-in is available only on this desktop after this account has signed in online.");
+
+        var salt = Convert.FromBase64String(parts[0]);
+        byte[] savedHash;
+        try
+        {
+            savedHash = Convert.FromBase64String(parts[1]);
+        }
+        catch (FormatException)
+        {
+            throw new HttpRequestException("The saved desktop sign-in needs to be refreshed while online.");
+        }
+
+        if (salt.Length != 16 || savedHash.Length != 32)
+            throw new HttpRequestException("The saved desktop sign-in needs to be refreshed while online.");
+
+        var candidate = Rfc2898DeriveBytes.Pbkdf2(password, salt, 120_000, HashAlgorithmName.SHA256, 32);
+        if (!CryptographicOperations.FixedTimeEquals(candidate, savedHash))
+            throw new HttpRequestException("The email address or password is incorrect.", null, HttpStatusCode.Unauthorized);
+
+        await DesktopSyncDatabase.SetUserAsync(user.Id);
+        _desktopCacheIdentity = user.Id;
+        return user;
+    }
+
+    private static async Task SaveDesktopUserAsync(
+        CommerceChatUser user,
+        CancellationToken cancellationToken,
+        string? password = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         await SecureStorage.Default.SetAsync(DesktopUserKey, JsonSerializer.Serialize(user, JsonOptions));
+        if (password is not null)
+        {
+            var salt = RandomNumberGenerator.GetBytes(16);
+            var passwordHash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 120_000, HashAlgorithmName.SHA256, 32);
+            await SecureStorage.Default.SetAsync(DesktopCredentialKey,
+                $"{Convert.ToBase64String(salt)}:{Convert.ToBase64String(passwordHash)}");
+        }
         _desktopCacheIdentity = user.Id;
         await DesktopSyncDatabase.SetUserAsync(user.Id);
     }
@@ -331,10 +413,7 @@ internal static class UtilityApi
             return null;
         var user = JsonSerializer.Deserialize<CommerceChatUser>(value, JsonOptions);
         if (!string.IsNullOrWhiteSpace(user?.Id))
-        {
             _desktopCacheIdentity = user.Id;
-            await DesktopSyncDatabase.SetUserAsync(user.Id);
-        }
         return user;
     }
 
@@ -518,7 +597,7 @@ internal static class UtilityApi
             || !uri.AbsolutePath.EndsWith("/api/dbhandler", StringComparison.OrdinalIgnoreCase))
             return null;
 
-        var user = CommerceSessionState.CurrentUser ?? await GetDesktopUserAsync(CancellationToken.None);
+        var user = CommerceSessionState.CurrentUser;
         if (user?.Role != "admin")
             return null;
 

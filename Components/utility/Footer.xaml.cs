@@ -9,6 +9,7 @@ namespace EEE.Components.Utility;
 public partial class Footer : ContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static List<DiscoveryCategory>? _categoryCache;
     private bool _hasLoadedCategories;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(Footer), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty CurrentPathProperty = BindableProperty.Create(nameof(CurrentPath), typeof(string), typeof(Footer), "/", propertyChanged: OnPathChanged);
@@ -84,12 +85,20 @@ public partial class Footer : ContentView
         IsLoading = true;
         try
         {
+            if (!force && _categoryCache is { } cached)
+            {
+                Categories.Clear();
+                foreach (var category in cached) Categories.Add(category);
+                _hasLoadedCategories = true;
+                return;
+            }
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=category&limit=5");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
             var categories = await response.Content.ReadFromJsonAsync<List<DiscoveryCategory>>(JsonOptions)
                 ?? throw new JsonException("Footer category API returned an invalid response.");
             Categories.Clear();
-            foreach (var category in categories.Take(5))
+            _categoryCache = categories.Take(5).ToList();
+            foreach (var category in _categoryCache)
                 Categories.Add(category);
             _hasLoadedCategories = true;
         }

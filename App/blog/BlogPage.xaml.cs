@@ -111,8 +111,8 @@ public partial class BlogPage : ContentPage
     {
         try
         {
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = user;
+            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null) CommerceSessionState.CurrentUser = user;
             var isAdmin = string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase);
             PostList.UserId = user?.Id ?? string.Empty;
             PostList.IsAdmin = isAdmin;

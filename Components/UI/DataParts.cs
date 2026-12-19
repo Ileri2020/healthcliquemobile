@@ -22,8 +22,12 @@ public class Chart : ContentView
     private sealed class Surface : GraphicsView, IDrawable
     {
         public Chart? Owner {get;set;}
-        public Surface(){Drawable=this;HeightRequest=220;}
-        public void Draw(ICanvas c,RectF r){var chart=Owner;if(chart is null||chart.Values.Count==0)return;var v=chart.Values;var max=Math.Max(1,v.Max());float l=28,t=8,w=Math.Max(1,r.Width-36),h=Math.Max(1,r.Height-32);c.StrokeColor=Color.FromArgb("#D1D5DB");c.DrawLine(l,t+h,l+w,t+h);c.StrokeColor=chart.SeriesColor;c.FillColor=chart.SeriesColor;if(chart.Kind==ChartKind.Bar){float slot=w/v.Count;for(int i=0;i<v.Count;i++){float bh=(float)(h*v[i]/max);c.FillRoundedRectangle(l+i*slot+slot*.18f,t+h-bh,slot*.64f,bh,3);}}else{c.StrokeSize=3;for(int i=1;i<v.Count;i++){float x1=l+(i-1)*w/Math.Max(1,v.Count-1),x2=l+i*w/Math.Max(1,v.Count-1),y1=t+h-(float)(h*v[i-1]/max),y2=t+h-(float)(h*v[i]/max);c.DrawLine(x1,y1,x2,y2);}}}
+        public Surface(){Drawable=this;}
+        public void Draw(ICanvas c,RectF r){var chart=Owner;if(chart is null||chart.Values.Count==0)return;var v=chart.Values;var max=Math.Max(1,v.Max());float l=30,t=8,w=Math.Max(1,r.Width-36),h=Math.Max(1,r.Height-20);c.StrokeSize=1;c.StrokeColor=Color.FromArgb("#E5E7EB");for(int row=0;row<=4;row++){float y=t+h*row/4f;c.DrawLine(l,y,l+w,y);if(row<4)c.DrawString(((int)(max*(4-row)/4)).ToString(),0,y-7,l-4,14,HorizontalAlignment.Right,VerticalAlignment.Center);}
+            if(chart.Kind==ChartKind.Bar){c.FillColor=chart.SeriesColor;float slot=w/v.Count;for(int i=0;i<v.Count;i++){float bh=(float)(h*v[i]/max);c.FillRoundedRectangle(l+i*slot+slot*.18f,t+h-bh,slot*.64f,bh,3);}return;}
+            var points=new PointF[v.Count];for(int i=0;i<v.Count;i++)points[i]=new PointF(l+i*w/Math.Max(1,v.Count-1),t+h-(float)(h*v[i]/max));
+            var area=new PathF();area.MoveTo(points[0].X,t+h);area.LineTo(points[0].X,points[0].Y);for(int i=1;i<points.Length;i++)area.LineTo(points[i].X,points[i].Y);area.LineTo(points[^1].X,t+h);area.Close();c.FillColor=chart.SeriesColor.WithAlpha(.16f);c.FillPath(area);
+            c.StrokeColor=chart.SeriesColor;c.StrokeSize=2.5f;var line=new PathF();line.MoveTo(points[0]);for(int i=1;i<points.Length;i++)line.LineTo(points[i]);c.DrawPath(line);}
     }
 }
 public class ChartContainer : ContentView { }

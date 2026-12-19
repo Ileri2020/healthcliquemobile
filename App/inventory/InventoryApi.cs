@@ -49,6 +49,7 @@ public sealed class InventorySaleRecord
     public DateTime? RangeFrom { get; set; }
     public DateTime? RangeTo { get; set; }
     public string StaffName { get; set; } = string.Empty;
+    public string StaffId { get; set; } = string.Empty;
     public string CustomerName { get; set; } = string.Empty;
     public string PaymentMethod { get; set; } = string.Empty;
     public double? CashPaid { get; set; }

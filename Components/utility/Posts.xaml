@@ -17,8 +17,27 @@
             <ui:Button Text="Image" Variant="{Binding ImageVariant, Source={x:Reference Root}}" Command="{Binding ToggleTypeCommand, Source={x:Reference Root}}" CommandParameter="image" />
             <ui:Button Text="Refresh" Variant="Ghost" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
         </ui:TailwindFlexLayout>
-        <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
-                           IsVisible="{Binding IsLoading, Source={x:Reference Root}}" />
+        <VerticalStackLayout Spacing="{StaticResource TWSpacing3}"
+                             IsVisible="{Binding IsLoading, Source={x:Reference Root}}">
+            <Border Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="{StaticResource TWPadding4}">
+                <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
+                    <ui:SkeletonPlaceholder HeightRequest="20" WidthRequest="220" />
+                    <ui:SkeletonPlaceholder HeightRequest="14" HorizontalOptions="Fill" />
+                    <ui:SkeletonPlaceholder HeightRequest="14" WidthRequest="280" />
+                    <ui:SkeletonPlaceholder HeightRequest="180" HorizontalOptions="Fill" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="{StaticResource TWPadding4}">
+                <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
+                    <ui:SkeletonPlaceholder HeightRequest="20" WidthRequest="180" />
+                    <ui:SkeletonPlaceholder HeightRequest="14" HorizontalOptions="Fill" />
+                    <ui:SkeletonPlaceholder HeightRequest="14" WidthRequest="250" />
+                    <ui:SkeletonPlaceholder HeightRequest="180" HorizontalOptions="Fill" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
         <Label Text="{Binding EmptyMessage, Source={x:Reference Root}}" IsVisible="{Binding IsEmpty, Source={x:Reference Root}}"

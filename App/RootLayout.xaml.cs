@@ -61,6 +61,12 @@ public partial class RootLayout : ContentView
     {
         DesktopNavItems = [];
         SideNavigationItems = [];
+#if WINDOWS
+        if (CommerceSessionState.CurrentUser is null
+            && !CommerceSessionState.HasCheckedSession
+            && DesktopSessionDefaults.Enabled)
+            CommerceSessionState.CurrentUser = DesktopSessionDefaults.CreateStaffUser();
+#endif
         OpenCartCommand = new Command(() => IsCartOpen = true);
         CloseCartCommand = new Command(() => IsCartOpen = false);
         OpenDrawerCommand = new Command(() => IsDrawerOpen = true);
@@ -110,7 +116,6 @@ public partial class RootLayout : ContentView
         });
         SignOutCommand = new Command(async () =>
         {
-            CommerceSessionState.CurrentUser = null;
             try
             {
                 await UtilityApi.SignOutAsync(ApiBaseUrl);
@@ -118,6 +123,10 @@ public partial class RootLayout : ContentView
             catch
             {
             }
+            CommerceSessionState.CurrentUser = null;
+#if WINDOWS
+            await UtilityApi.ClearDesktopLoginAsync();
+#endif
             UpdateNavigationItems();
             NotifyUserStateChanged();
         });
@@ -238,17 +247,32 @@ public partial class RootLayout : ContentView
         }
 
         UpdateNavigationItems();
-        if (!_sessionChecked)
+        var shouldCheckRemoteSession = !_sessionChecked && !CommerceSessionState.HasCheckedSession;
+        if (shouldCheckRemoteSession)
         {
             _sessionChecked = true;
             try
             {
-                CommerceSessionState.CurrentUser = await UtilityApi.GetSignedInUserAsync(ApiBaseUrl);
+                var signedInUser = await UtilityApi.GetSignedInUserAsync(ApiBaseUrl);
+                if (signedInUser is not null)
+                    CommerceSessionState.CurrentUser = signedInUser;
             }
             catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
             {
+                // Keep the local default staff identity available if the service is offline.
+#if !WINDOWS
                 CommerceSessionState.CurrentUser = null;
+#endif
             }
+        }
+        else
+        {
+            _sessionChecked = true;
+#if WINDOWS
+            if (DesktopSessionDefaults.Enabled
+                && CommerceSessionState.CurrentUser?.Id == DesktopSessionDefaults.CreateStaffUser().Id)
+                _ = DesktopSyncDatabase.SetUserAsync(CommerceSessionState.CurrentUser.Id);
+#endif
         }
         NotifyUserStateChanged();
     }
@@ -387,68 +411,43 @@ public partial class RootLayout : ContentView
         var role = CommerceSessionState.CurrentUser?.Role?.Trim().ToLowerInvariant();
         var isAdmin = role == "admin";
         var hasInventoryAccess = isAdmin || role == "staff";
-        var isInventoryPage = CurrentPath.StartsWith("/stock", StringComparison.OrdinalIgnoreCase)
-            || CurrentPath.StartsWith("/sales", StringComparison.OrdinalIgnoreCase)
-            || CurrentPath.StartsWith("/count", StringComparison.OrdinalIgnoreCase)
-            || CurrentPath.StartsWith("/expenses", StringComparison.OrdinalIgnoreCase)
-            || CurrentPath.StartsWith("/vitals", StringComparison.OrdinalIgnoreCase)
-            || CurrentPath.StartsWith("/staff", StringComparison.OrdinalIgnoreCase)
-            || CurrentPath.StartsWith("/inventory", StringComparison.OrdinalIgnoreCase)
-            || CurrentPath.StartsWith("/sync", StringComparison.OrdinalIgnoreCase);
-
-        if (isInventoryPage && hasInventoryAccess)
+        if (hasInventoryAccess)
         {
-            // Desktop top nav in inventory mode
-            AddDesktopNavigation("/stock", "Stock");
-            AddDesktopNavigation("/sales", "Sales");
-            AddDesktopNavigation("/count", "Count");
-            AddDesktopNavigation("/stock/products", "Products");
-            AddDesktopNavigation("/expenses", "Expenses");
-            AddDesktopNavigation("/inventory/analytics", "Analytics");
+            // Staff see their operational destinations in the desktop header on every page.
+            AddDesktopNavigation("/home", "Home", "⌂");
+            AddDesktopNavigation("/store", "Store", "▤");
+            AddDesktopNavigation("/stock", "Stock", "▦");
+            AddDesktopNavigation("/sales", "Sales", "$ ");
+            AddDesktopNavigation("/count", "Count", "☷");
+            AddDesktopNavigation("/stock/products", "Products", "◇");
+            AddDesktopNavigation("/expenses", "Expenses", "◉");
+            AddDesktopNavigation("/inventory/analytics", "Analytics", "▥");
 #if WINDOWS
-            AddDesktopNavigation("/sync", "Database sync");
+            AddDesktopNavigation("/sync", "Database sync", "⟳");
 #endif
-
-            // Drawer in inventory mode
-            AddSideNavigation("/stock", "Stock", "📦");
-            AddSideNavigation("/sales", "Sales", "💳");
-            AddSideNavigation("/count", "Stock count", "📋");
-            AddSideNavigation("/stock/products", "Products", "🏷️");
-            AddSideNavigation("/stock/count", "Stock count entry", "📝");
-            AddSideNavigation("/stock/count/all", "Stock count history", "📚");
-            AddSideNavigation("/expenses", "Expenses", "💵");
-            AddSideNavigation("/contact", "Contact / support", "💬");
-            AddSideNavigation("/vitals", "Vitals", "❤️");
-            AddSideNavigation("/staff", "Register a customer", "👥");
-            AddSideNavigation("/sales/all", "All sales", "🧾");
-            AddSideNavigation("/stock/all", "All stock", "📦");
-            AddSideNavigation("/count/all", "Count history", "📚");
-            AddSideNavigation("/inventory/analytics", "Inventory analytics", "📈");
-            AddSideNavigation("/home", "Home", "🏠");
-            AddSideNavigation("/account", "My account", "👤");
-#if WINDOWS
-            AddSideNavigation("/sync", "Database sync", "🔄");
-#endif
+            AddDesktopNavigation("/contact", "Contact", "✆");
+            AddDesktopNavigation("/blog", "Blog", "▤");
+            AddDesktopNavigation("/account", "Account", "●");
             if (isAdmin)
             {
-                AddSideNavigation("/admin", "Administration", "⚙️");
-                AddSideNavigation("/admin/analytics", "Store analytics", "📊");
-                AddSideNavigation("/sheet", "Data sheet", "📑");
+                AddDesktopNavigation("/admin", "Administration", "⚙");
+                AddDesktopNavigation("/admin/analytics", "Store analytics", "▦");
+                AddDesktopNavigation("/sheet", "Data sheet", "▧");
             }
-            UpdateItemsActiveState();
-            return;
-        }
 
-        // Desktop top nav (6 primary links mirroring web app)
-        AddDesktopNavigation("/home", "Home");
-        AddDesktopNavigation("/store", "Store");
-        AddDesktopNavigation("/about", "About");
-        AddDesktopNavigation("/contact", "Contact");
-        AddDesktopNavigation("/blog", "Blog");
-        AddDesktopNavigation("/account", "Account");
+        }
+        else
+        {
+            AddDesktopNavigation("/home", "Home", "⌂");
+            AddDesktopNavigation("/store", "Store", "▤");
+            AddDesktopNavigation("/about", "About", "ⓘ");
+            AddDesktopNavigation("/contact", "Contact", "✆");
+            AddDesktopNavigation("/blog", "Blog", "▤");
+            AddDesktopNavigation("/account", "Account", "●");
 #if WINDOWS
-        AddDesktopNavigation("/sync", "Database sync");
+            AddDesktopNavigation("/sync", "Database sync", "⟳");
 #endif
+        }
 
         // Mobile drawer (complete list)
         AddSideNavigation("/home", "Home", "🏠");
@@ -474,23 +473,6 @@ public partial class RootLayout : ContentView
             AddSideNavigation("/signup", "Create account", "✨");
         }
 
-        if (hasInventoryAccess)
-        {
-            AddSideNavigation("/stock", "Stock", "📦");
-            AddSideNavigation("/sales", "Sales", "💳");
-            AddSideNavigation("/count", "Stock count", "📋");
-            AddSideNavigation("/stock/count", "Stock count entry", "📝");
-            AddSideNavigation("/count/all", "Count history", "📚");
-            AddSideNavigation("/expenses", "Expenses", "💵");
-            AddSideNavigation("/vitals", "Vitals", "❤️");
-            AddSideNavigation("/staff", "Register a customer", "👥");
-            AddSideNavigation("/sales/all", "All sales", "🧾");
-            AddSideNavigation("/stock/products", "Products", "🏷️");
-            AddSideNavigation("/stock/all", "All stock", "📦");
-            AddSideNavigation("/stock/count/all", "Stock count history", "📚");
-            AddSideNavigation("/inventory", "Inventory dashboard", "📊");
-            AddSideNavigation("/inventory/analytics", "Inventory analytics", "📈");
-        }
         if (isAdmin)
         {
             AddSideNavigation("/admin", "Administration", "⚙️");
@@ -500,8 +482,8 @@ public partial class RootLayout : ContentView
         UpdateItemsActiveState();
     }
 
-    private void AddDesktopNavigation(string route, string title) =>
-        DesktopNavItems.Add(CreateNavigationItem(route, title));
+    private void AddDesktopNavigation(string route, string title, string icon = "•") =>
+        DesktopNavItems.Add(CreateNavigationItem(route, title, icon));
 
     private void AddSideNavigation(string route, string title, string icon = "•") =>
         SideNavigationItems.Add(CreateNavigationItem(route, title, icon));
@@ -723,7 +705,7 @@ public partial class RootLayout : ContentView
             var absoluteRoute = route.StartsWith("//", StringComparison.Ordinal)
                 ? route
                 : $"//{route.TrimStart('/')}";
-            await Shell.Current.GoToAsync(absoluteRoute);
+            await Shell.Current.GoToAsync(new ShellNavigationState(absoluteRoute), animate: false);
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {

@@ -39,8 +39,6 @@ public partial class Login : ContentView
     public static readonly BindableProperty SetPasswordTextProperty = BindableProperty.Create(nameof(SetPasswordText), typeof(string), typeof(Login), "Set password");
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Login), "Login to HealthClique");
     public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description), typeof(string), typeof(Login), string.Empty);
-    public static readonly BindableProperty GoogleSignInHostCommandProperty = BindableProperty.Create(nameof(GoogleSignInHostCommand), typeof(ICommand), typeof(Login));
-    public static readonly BindableProperty FacebookSignInHostCommandProperty = BindableProperty.Create(nameof(FacebookSignInHostCommand), typeof(ICommand), typeof(Login));
     public static readonly BindableProperty SignUpHostCommandProperty = BindableProperty.Create(nameof(SignUpHostCommand), typeof(ICommand), typeof(Login));
 
     public Login()
@@ -61,8 +59,6 @@ public partial class Login : ContentView
                 SignUpRequested?.Invoke(this, EventArgs.Empty);
             }
         });
-        GoogleSignInCommand = new Command(() => RequestSocialSignIn("google", GoogleSignInHostCommand));
-        FacebookSignInCommand = new Command(() => RequestSocialSignIn("facebook", FacebookSignInHostCommand));
         UpdateStepText();
     }
 
@@ -84,8 +80,6 @@ public partial class Login : ContentView
     public string SetPasswordText { get => (string)GetValue(SetPasswordTextProperty); private set => SetValue(SetPasswordTextProperty, value); }
     public string Title { get => (string)GetValue(TitleProperty); private set => SetValue(TitleProperty, value); }
     public string Description { get => (string)GetValue(DescriptionProperty); private set => SetValue(DescriptionProperty, value); }
-    public ICommand? GoogleSignInHostCommand { get => (ICommand?)GetValue(GoogleSignInHostCommandProperty); set => SetValue(GoogleSignInHostCommandProperty, value); }
-    public ICommand? FacebookSignInHostCommand { get => (ICommand?)GetValue(FacebookSignInHostCommandProperty); set => SetValue(FacebookSignInHostCommandProperty, value); }
     public ICommand? SignUpHostCommand { get => (ICommand?)GetValue(SignUpHostCommandProperty); set => SetValue(SignUpHostCommandProperty, value); }
     public ICommand SubmitCommand { get; }
     public ICommand SendVerificationCommand { get; }
@@ -93,14 +87,11 @@ public partial class Login : ContentView
     public ICommand CancelVerificationCommand { get; }
     public ICommand ReturnToLoginCommand { get; }
     public ICommand SignUpCommand { get; }
-    public ICommand GoogleSignInCommand { get; }
-    public ICommand FacebookSignInCommand { get; }
     public bool IsLoginStep => Step == LoginStep.Login;
     public bool IsVerifyStep => Step == LoginStep.VerifyEmail;
     public bool IsSetPasswordStep => Step == LoginStep.SetPassword;
     public bool IsSignUpStep => Step == LoginStep.SignUp;
     public event Action<object?, CommerceChatUser>? LoginSucceeded;
-    public event Action<object?, string>? SocialSignInRequested;
     public event EventHandler? SignUpRequested;
     public event Action<object?, Exception>? RequestFailed;
 
@@ -159,7 +150,7 @@ public partial class Login : ContentView
         {
             HasError = false;
             HasSuccess = false;
-            var user = await UtilityApi.SignInAsync(ApiBaseUrl, Email.Trim(), Password);
+            var user = await UtilityApi.SignInAsync(ApiBaseUrl, Email.Trim().ToLowerInvariant(), Password);
             LoginSucceeded?.Invoke(this, user);
             SuccessMessage = "Login successful.";
             HasSuccess = true;
@@ -246,14 +237,6 @@ public partial class Login : ContentView
         }
     }
 
-    private void RequestSocialSignIn(string provider, ICommand? command)
-    {
-        if (command?.CanExecute(null) == true)
-            command.Execute(null);
-        else
-            SocialSignInRequested?.Invoke(this, provider);
-    }
-
     private void SetLoading(bool value) => IsLoading = value;
 
     private void SetError(Exception exception)
@@ -280,6 +263,14 @@ public partial class Login : ContentView
         ConfirmPassword = string.Empty;
     }
 
-    private static bool IsValidEmail(string email) =>
-        !string.IsNullOrWhiteSpace(email) && email.Contains('@') && email.IndexOf('@') < email.LastIndexOf('.');
+    private static bool IsValidEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email) || email.Any(char.IsWhiteSpace))
+            return false;
+        var at = email.IndexOf('@');
+        return at > 0 && at == email.LastIndexOf('@')
+            && at < email.Length - 3
+            && email.LastIndexOf('.') > at + 1
+            && email.LastIndexOf('.') < email.Length - 1;
+    }
 }

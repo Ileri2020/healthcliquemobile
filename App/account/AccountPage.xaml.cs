@@ -30,8 +30,6 @@ public partial class AccountPage : ContentPage
         OpenSupportCommand = new Command(async () => await PageLayout.NavigateToAsync("/contact"));
         AccountLogin.SignUpHostCommand = new Command(() => IsSigningUp = true);
         AccountLogin.LoginSucceeded += (_, user) => SetCurrentUser(user);
-        AccountLogin.SocialSignInRequested += async (_, provider) =>
-            await DisplayAlertAsync("Social sign-in", $"Continue signing in with {provider} on the HealthClique website.", "OK");
         AccountLogin.RequestFailed += (_, exception) => SetStatus(exception.Message);
         AccountSignup.LoginRequested += (_, _) => IsSigningUp = false;
         AccountSignup.SignupSucceeded += (_, _) =>
@@ -90,6 +88,8 @@ public partial class AccountPage : ContentPage
             CommerceSessionState.CurrentUser = CurrentUser;
         };
         UpgradeAccount.SubmissionFailed += (_, exception) => SetStatus(exception.Message);
+        if (CommerceSessionState.CurrentUser is { } activeUser)
+            SetCurrentUser(activeUser);
         PageLayout.NavigationFailed += async (_, exception) =>
             await DisplayAlertAsync("Navigation unavailable", exception.Message, "OK");
         Loaded += async (_, _) => await LoadSessionAsync();
@@ -195,7 +195,7 @@ public partial class AccountPage : ContentPage
         }
     }
 
-    public bool IsSignedOut => !IsSignedIn;
+    public bool IsSignedOut => !IsSignedIn && !IsLoading;
     public bool IsSigningUp
     {
         get => _isSigningUp;
@@ -220,6 +220,7 @@ public partial class AccountPage : ContentPage
                 return;
             _isLoading = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsSignedOut));
             (SignOutCommand as Command)?.ChangeCanExecute();
         }
     }
@@ -255,10 +256,10 @@ public partial class AccountPage : ContentPage
         HasStatus = false;
         try
         {
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
             if (user is not null)
                 SetCurrentUser(user);
-            else
+            else if (!OperatingSystem.IsWindows())
                 SetCurrentUser(null);
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
@@ -286,6 +287,10 @@ public partial class AccountPage : ContentPage
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
+#if WINDOWS
+            await UtilityApi.ClearDesktopLoginAsync();
+            SetCurrentUser(null);
+#endif
             SetStatus(exception.Message);
         }
         finally

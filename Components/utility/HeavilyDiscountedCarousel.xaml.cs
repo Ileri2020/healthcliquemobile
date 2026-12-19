@@ -9,6 +9,7 @@ namespace EEE.Components.Utility;
 public partial class HeavilyDiscountedCarousel : DeferredContentView
 {
     private const int ProductOptionPageSize = 8;
+    private const int MaxHomeCarouselProducts = 18;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private CancellationTokenSource? _productOptionsSearch;
     private bool _hasLoaded;
@@ -200,7 +201,8 @@ public partial class HeavilyDiscountedCarousel : DeferredContentView
 
     private void RefreshRows()
     {
-        var visible = Items.Where(item => item.Approved || IsAdmin || item.CreatorId == UserId).ToList();
+        var allVisible = Items.Where(item => item.Approved || IsAdmin || item.CreatorId == UserId).ToList();
+        var visible = allVisible.Take(MaxHomeCarouselProducts).ToList();
         var cards = visible.Select(item => new HeavilyDiscountedProductCard(item, UserRole, UserId)).ToList();
         RowOne.Clear();
         RowTwo.Clear();
@@ -213,7 +215,7 @@ public partial class HeavilyDiscountedCarousel : DeferredContentView
         }
         HasDisplayItems = cards.Count > 0;
         MySubmissions.Clear();
-        foreach (var card in cards.Where(card => IsAdmin || card.IsCreator))
+        foreach (var card in allVisible.Select(item => new HeavilyDiscountedProductCard(item, UserRole, UserId)).Where(card => IsAdmin || card.IsCreator))
             MySubmissions.Add(card);
         ShowEmptyMessage = !IsLoading && cards.Count == 0 && IsProfessional;
         ShouldShow = IsLoading || cards.Count > 0 || IsProfessional;

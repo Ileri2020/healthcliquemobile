@@ -43,8 +43,8 @@ public partial class CountPage : ContentPage, IQueryAttributable
         AddNavigation();
         try
         {
-            _user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = _user;
+            _user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (_user is not null) CommerceSessionState.CurrentUser = _user;
             if (_user is null
                 || (!string.Equals(_user.Role, "admin", StringComparison.OrdinalIgnoreCase)
                     && !string.Equals(_user.Role, "staff", StringComparison.OrdinalIgnoreCase)))

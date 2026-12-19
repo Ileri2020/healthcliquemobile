@@ -32,7 +32,6 @@ public partial class Signup : ContentView
         SelectRoleCommand = new Command<string>(value => Role = value ?? "customer");
         SubmitCommand = new Command(async () => await SubmitAsync(), () => !IsSubmitting);
         LoginCommand = new Command(() => LoginRequested?.Invoke(this, EventArgs.Empty));
-        GoogleSignInCommand = new Command(() => GoogleSignInRequested?.Invoke(this, EventArgs.Empty));
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
@@ -61,10 +60,8 @@ public partial class Signup : ContentView
     public ICommand SelectRoleCommand { get; }
     public ICommand SubmitCommand { get; }
     public ICommand LoginCommand { get; }
-    public ICommand GoogleSignInCommand { get; }
     public event Action<object?, CommerceChatUser>? SignupSucceeded;
     public event EventHandler? LoginRequested;
-    public event EventHandler? GoogleSignInRequested;
     public event Action<object?, Exception>? RequestFailed;
 
     private static void OnRoleChanged(BindableObject bindable, object oldValue, object newValue)
@@ -84,9 +81,9 @@ public partial class Signup : ContentView
             SetError(new InvalidOperationException("Set ApiBaseUrl before creating an account."));
             return;
         }
-        if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Email) || Password.Length < 8)
+        if (string.IsNullOrWhiteSpace(Name) || Name.Trim().Length > 120 || !IsValidEmail(Email) || Password.Length < 8)
         {
-            SetError(new ArgumentException("Enter your name, a valid email address, and a password of at least 8 characters."));
+            SetError(new ArgumentException("Enter a name (up to 120 characters), a valid email address, and a password of at least 8 characters."));
             return;
         }
         if (IsProfessional && (string.IsNullOrWhiteSpace(ProfessionalType) || string.IsNullOrWhiteSpace(RegNumber)))
@@ -109,7 +106,7 @@ public partial class Signup : ContentView
             var request = new ProductSignupRequest
             {
                 Name = Name.Trim(),
-                Email = Email.Trim(),
+                Email = Email.Trim().ToLowerInvariant(),
                 Password = Password,
                 Role = Role,
                 ProfessionalType = ProfessionalType,
@@ -122,6 +119,8 @@ public partial class Signup : ContentView
                 UtilityApi.CreateUri(ApiBaseUrl, "api/auth/register"), request);
             var user = await response.Content.ReadFromJsonAsync<CommerceChatUser>(JsonOptions)
                 ?? throw new JsonException("The registration endpoint returned an empty response.");
+            if (string.IsNullOrWhiteSpace(user.Id))
+                throw new JsonException("The registration service did not return the new account details.");
             Password = string.Empty;
             HasStatus = true;
             HasSuccess = true;
@@ -131,7 +130,7 @@ public partial class Signup : ContentView
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
-            SetError(exception);
+            SetError(FriendlyErrorMessage(exception));
         }
         finally
         {
@@ -141,12 +140,15 @@ public partial class Signup : ContentView
     }
 
     private void SetError(Exception exception)
+        => SetError(FriendlyErrorMessage(exception));
+
+    private void SetError(string message)
     {
         HasStatus = true;
         HasSuccess = false;
-        StatusMessage = exception.Message;
+        StatusMessage = message;
         OnPropertyChanged(nameof(HasError));
-        RequestFailed?.Invoke(this, exception);
+        RequestFailed?.Invoke(this, new InvalidOperationException(message));
     }
 
     private void UpdateSubmitState()
@@ -154,6 +156,37 @@ public partial class Signup : ContentView
         OnPropertyChanged(nameof(SubmitText));
         OnPropertyChanged(nameof(CanSubmit));
         (SubmitCommand as Command)?.ChangeCanExecute();
+    }
+
+    private static bool IsValidEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email) || email.Any(char.IsWhiteSpace))
+            return false;
+        var at = email.IndexOf('@');
+        var dot = email.LastIndexOf('.');
+        return at > 0 && at == email.LastIndexOf('@') && dot > at + 1 && dot < email.Length - 1;
+    }
+
+    private static string FriendlyErrorMessage(Exception exception)
+    {
+        var message = exception.Message;
+        var jsonStart = message.IndexOf('{');
+        if (jsonStart >= 0)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(message[jsonStart..]);
+                if (document.RootElement.TryGetProperty("error", out var error)
+                    && error.ValueKind == JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace(error.GetString()))
+                    return error.GetString()!;
+            }
+            catch (JsonException)
+            {
+            }
+        }
+
+        return message;
     }
 }
 

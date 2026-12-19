@@ -26,8 +26,6 @@ public partial class LoginPopup : ContentView
         MobileLogin.LoginSucceeded += OnLoginSucceeded;
         DesktopLogin.SignUpRequested += OnSignUpRequested;
         MobileLogin.SignUpRequested += OnSignUpRequested;
-        DesktopLogin.SocialSignInRequested += OnSocialSignInRequested;
-        MobileLogin.SocialSignInRequested += OnSocialSignInRequested;
         ShowCommand = new Command(() => IsOpen = true);
         CloseCommand = new Command(() => IsOpen = false);
     }
@@ -43,7 +41,6 @@ public partial class LoginPopup : ContentView
     public ICommand CloseCommand { get; }
     public event Action<object?, CommerceChatUser>? LoginSucceeded;
     public event EventHandler? SignUpRequested;
-    public event Action<object?, string>? SocialSignInRequested;
 
     private static void OnAuthStateChanged(BindableObject bindable, object oldValue, object newValue)
     {
@@ -90,6 +87,4 @@ public partial class LoginPopup : ContentView
     private void OnSignUpRequested(object? sender, EventArgs args) =>
         SignUpRequested?.Invoke(this, EventArgs.Empty);
 
-    private void OnSocialSignInRequested(object? sender, string provider) =>
-        SocialSignInRequested?.Invoke(this, provider);
 }

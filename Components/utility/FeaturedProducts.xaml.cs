@@ -158,17 +158,29 @@ public partial class FeaturedProducts : DeferredContentView
                 .Where(brand => brand.Products > 0)
                 .OrderByDescending(brand => brand.Products)
                 .ThenBy(brand => brand.Name, StringComparer.OrdinalIgnoreCase)
-                .Take(6)
+                .Take(4)
                 .ToArray();
-            var brandTasks = brands.Select(brand => FetchAsync<List<DiscoveryProduct>>(
-                $"api/dbhandler?model=product&card=true&brand={Uri.EscapeDataString(brand.Name)}&minimal=true&include=category,brand,stock&limit=6")).ToArray();
+            using var brandRequestLimit = new SemaphoreSlim(2, 2);
+            var brandTasks = brands.Select(async brand =>
+            {
+                await brandRequestLimit.WaitAsync();
+                try
+                {
+                    return await FetchAsync<List<DiscoveryProduct>>(
+                        $"api/dbhandler?model=product&card=true&brand={Uri.EscapeDataString(brand.Name)}&minimal=true&include=category,brand,stock&limit=4");
+                }
+                finally
+                {
+                    brandRequestLimit.Release();
+                }
+            }).ToArray();
             await Task.WhenAll(brandTasks);
 
             BrandGroups.Clear();
             for (var index = 0; index < brands.Length; index++)
             {
-                var products = await brandTasks[index];
-                BrandGroups.Add(new BrandProductGroup(brands[index].Name, products.Take(6).Select(product =>
+                var products = brandTasks[index].Result;
+                BrandGroups.Add(new BrandProductGroup(brands[index].Name, products.Take(4).Select(product =>
                     new ProductCardView(product, UserRole, _featuredIds.TryGetValue(product.Id, out var id) && !string.IsNullOrWhiteSpace(id)))));
             }
         }

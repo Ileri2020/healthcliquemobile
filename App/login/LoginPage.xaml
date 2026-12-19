@@ -18,7 +18,7 @@
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
                     <utility:Login x:Name="LoginForm" />
                 </Border>
-                <utility:GoogleSignIn x:Name="GoogleLogin" />
+                <utility:GoogleSignIn />
             </VerticalStackLayout>
         </ScrollView>
     </app:RootLayout>

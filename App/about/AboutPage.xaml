@@ -15,10 +15,10 @@
                 <!-- ═══════════════════════════════════════════════════
                      HEADER — "About Us" badge · two-tone title · intro
                      ═══════════════════════════════════════════════════ -->
-                <VerticalStackLayout Spacing="{StaticResource TWSpacing2_5}" HorizontalOptions="Center">
+                <VerticalStackLayout Spacing="{StaticResource TWSpacing4}" HorizontalOptions="Center">
                     <!-- "About Us" pill badge -->
                     <Border HorizontalOptions="Center"
-                            Padding="12,4"
+                            Padding="16,4"
                             StrokeShape="RoundRectangle 20"
                             Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
                             BackgroundColor="Transparent">
@@ -39,7 +39,7 @@
                     </Label>
 
                     <Label Text="We believe that access to safe, effective, and affordable medicines should never be a privilege—it should be a standard. We are a forward-thinking healthcare company dedicated to solving the complex challenges surrounding medicine access in Nigeria and across underserved African communities."
-                           FontSize="{StaticResource TWTextLg}" HorizontalTextAlignment="Center" MaximumWidthRequest="{StaticResource TWMaxWidthProse}" HorizontalOptions="Center"
+                           FontSize="{StaticResource TWTextLg}" HorizontalTextAlignment="Center" MaximumWidthRequest="{StaticResource TWMaxWidth3Xl}" HorizontalOptions="Center"
                            ui:TailwindStyle.Classes="leading-relaxed text-center"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                 </VerticalStackLayout>
@@ -48,33 +48,37 @@
                      WHO WE ARE + VISION — 2-col grid on wide, stack on narrow
                      ═══════════════════════════════════════════════════ -->
                 <ui:ResponsiveGrid x:Name="WhoVisionGrid" ColumnDefinitions="*,*" RowDefinitions="Auto"
-                                   ColumnSpacing="{StaticResource TWSpacing3}" RowSpacing="{StaticResource TWSpacing3}">
+                                   CompactBreakpoint="768" SmallBreakpoint="1024" LargeBreakpoint="1280" ExtraLargeBreakpoint="1536"
+                                   ColumnSpacing="{StaticResource TWSpacing6}" RowSpacing="{StaticResource TWSpacing6}">
 
                     <!-- Who We Are card -->
                     <Border Grid.Row="0" Grid.Column="0"
-                            Padding="{StaticResource TWPadding4}"
+                            Padding="0"
                             StrokeShape="RoundRectangle 14"
-                            Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}">
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}">
                         <!-- Primary top-accent bar -->
-                        <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
-                            <Label Text="👥" FontSize="{StaticResource TWText3Xl}"
-                                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                        <Grid RowDefinitions="4,*">
+                          <BoxView Grid.Row="0" BackgroundColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                          <VerticalStackLayout Grid.Row="1" Padding="{StaticResource TWPadding6}" Spacing="{StaticResource TWSpacing2}">
+                            <Image Source="about_users.svg" WidthRequest="32" HeightRequest="32" Aspect="AspectFit" />
                             <Label Text="Who We Are" FontSize="{StaticResource TWTextXl}" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                             <Label Text="Healthclique Limited is owned and managed by licensed Pharmacists with deep expertise in pharmaceutical care, supply chain management, and patient-centered service delivery. We operate in full compliance with all regulatory requirements governing the pharmaceutical sector, ensuring that every product and service we provide meets the highest standards of safety, quality, and authenticity."
                                    FontSize="{StaticResource TWTextSm}"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-                        </VerticalStackLayout>
+                          </VerticalStackLayout>
+                        </Grid>
                     </Border>
 
                     <!-- Our Vision & Promise card -->
                     <Border Grid.Row="0" Grid.Column="1"
-                            Padding="{StaticResource TWPadding4}"
+                            Padding="0"
                             StrokeShape="RoundRectangle 14"
-                            Stroke="{AppThemeBinding Light={StaticResource ThemeVisionLight}, Dark={StaticResource ThemeVisionDark}}">
-                        <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
-                            <Label Text="💗" FontSize="{StaticResource TWIcon8}"
-                                   TextColor="{AppThemeBinding Light={StaticResource ThemeVisionLight}, Dark={StaticResource ThemeVisionDark}}" />
+                            Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}">
+                        <Grid RowDefinitions="4,*">
+                          <BoxView Grid.Row="0" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeVisionLight}, Dark={StaticResource ThemeVisionDark}}" />
+                          <VerticalStackLayout Grid.Row="1" Padding="{StaticResource TWPadding6}" Spacing="{StaticResource TWSpacing4}">
+                            <Image Source="about_heart.svg" WidthRequest="32" HeightRequest="32" Aspect="AspectFit" />
                             <Label Text="Our Vision &amp; Promise" FontSize="{StaticResource TWTextXl}" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                             <Label FontSize="{StaticResource TWTextSm}"
@@ -95,18 +99,19 @@
                                     </FormattedString>
                                 </Label.FormattedText>
                             </Label>
-                        </VerticalStackLayout>
+                          </VerticalStackLayout>
+                        </Grid>
                     </Border>
                 </ui:ResponsiveGrid>
 
                 <!-- ═══════════════════════════════════════════════════
                      STATS — animated countup grid 2×2
                      ═══════════════════════════════════════════════════ -->
-                <ui:ResponsiveGrid x:Name="StatsGrid" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto"
+                <ui:ResponsiveGrid x:Name="StatsGrid" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto" Margin="0,16"
                                    CompactColumns="2" SmallColumns="2" MediumColumns="4" LargeColumns="4" ExtraLargeColumns="4"
                                    ColumnSpacing="{StaticResource TWSpacing6}" RowSpacing="{StaticResource TWSpacing6}">
                     <!-- Stat 0: Prescriptions Filled -->
-                    <Border Grid.Row="0" Grid.Column="0" Padding="{StaticResource TWPadding4}"
+                    <Border Grid.Row="0" Grid.Column="0" Padding="{StaticResource TWPadding6}"
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -119,7 +124,7 @@
                         </VerticalStackLayout>
                     </Border>
                     <!-- Stat 1: Partner Clinics -->
-                    <Border Grid.Row="0" Grid.Column="1" Padding="{StaticResource TWPadding4}"
+                    <Border Grid.Row="0" Grid.Column="1" Padding="{StaticResource TWPadding6}"
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -132,7 +137,7 @@
                         </VerticalStackLayout>
                     </Border>
                     <!-- Stat 2: Expert Pharmacists -->
-                    <Border Grid.Row="0" Grid.Column="2" Padding="{StaticResource TWPadding4}"
+                    <Border Grid.Row="0" Grid.Column="2" Padding="{StaticResource TWPadding6}"
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -145,7 +150,7 @@
                         </VerticalStackLayout>
                     </Border>
                     <!-- Stat 3: Delivery Success Rate -->
-                    <Border Grid.Row="0" Grid.Column="3" Padding="{StaticResource TWPadding4}"
+                    <Border Grid.Row="0" Grid.Column="3" Padding="{StaticResource TWPadding6}"
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -170,14 +175,14 @@
                     <Label Text="What We Do" FontSize="{StaticResource TWText2Xl}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                     <Label Text="We leverage a holistic, technology-driven approach to bridge the gap between patients, healthcare professionals, and essential medicines. Our robust platform is designed to serve:"
-                           FontSize="{StaticResource TWTextSm}" HorizontalTextAlignment="Center"
+                           FontSize="{StaticResource TWTextSm}" HorizontalTextAlignment="Center" MaximumWidthRequest="{StaticResource TWMaxWidthProse}" HorizontalOptions="Center"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
 
                     <!-- 3 audience cards -->
                     <ui:ResponsiveGrid x:Name="AudienceGrid" ColumnDefinitions="*,*,*" RowDefinitions="Auto"
-                                       ColumnSpacing="{StaticResource TWSpacing3}" RowSpacing="{StaticResource TWSpacing3}">
+                                   ColumnSpacing="{StaticResource TWSpacing6}" RowSpacing="{StaticResource TWSpacing6}">
                         <!-- Individuals & Families -->
-                        <Border Grid.Row="0" Grid.Column="0" Padding="{StaticResource TWPadding4}"
+                    <Border Grid.Row="0" Grid.Column="0" Padding="{StaticResource TWPadding6}"
                                 StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -185,7 +190,7 @@
                                 <Border HorizontalOptions="Center" WidthRequest="{StaticResource TWSize12}" HeightRequest="{StaticResource TWSize12}"
                                         StrokeShape="RoundRectangle 24" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSuccessSurfaceLight}, Dark={StaticResource ThemeSuccessSurfaceDark}}"
                                         Stroke="Transparent" Padding="0">
-                                    <Label Text="👥" FontSize="{StaticResource TWText2Xl}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Image Source="about_users.svg" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
                                 </Border>
                                 <Label Text="Individuals &amp; Families" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -195,7 +200,7 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Healthcare Professionals -->
-                        <Border Grid.Row="0" Grid.Column="1" Padding="{StaticResource TWPadding4}"
+                    <Border Grid.Row="0" Grid.Column="1" Padding="{StaticResource TWPadding6}"
                                 StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -203,7 +208,7 @@
                                 <Border HorizontalOptions="Center" WidthRequest="{StaticResource TWSize12}" HeightRequest="{StaticResource TWSize12}"
                                         StrokeShape="RoundRectangle 24" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSuccessSurfaceLight}, Dark={StaticResource ThemeSuccessSurfaceDark}}"
                                         Stroke="Transparent" Padding="0">
-                                    <Label Text="📈" FontSize="{StaticResource TWText2Xl}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Image Source="about_activity.svg" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
                                 </Border>
                                 <Label Text="Healthcare Professionals" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -213,7 +218,7 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Organizations -->
-                        <Border Grid.Row="0" Grid.Column="2" Padding="{StaticResource TWPadding4}"
+                    <Border Grid.Row="0" Grid.Column="2" Padding="{StaticResource TWPadding6}"
                                 StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
@@ -221,7 +226,7 @@
                                 <Border HorizontalOptions="Center" WidthRequest="{StaticResource TWSize12}" HeightRequest="{StaticResource TWSize12}"
                                         StrokeShape="RoundRectangle 24" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSuccessSurfaceLight}, Dark={StaticResource ThemeSuccessSurfaceDark}}"
                                         Stroke="Transparent" Padding="0">
-                                    <Label Text="🏢" FontSize="{StaticResource TWText2Xl}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Image Source="about_building.svg" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
                                 </Border>
                                 <Label Text="Organizations" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -236,16 +241,16 @@
                                        CompactColumns="1" SmallColumns="1" MediumColumns="2" LargeColumns="2" ExtraLargeColumns="2"
                                        ColumnSpacing="{StaticResource TWSpacing6}" RowSpacing="{StaticResource TWSpacing6}">
                     <!-- AI-Powered System card -->
-                    <Border Grid.Column="0" Padding="{StaticResource TWPadding6}"
+                    <Border Grid.Column="0" Padding="{StaticResource TWPadding8}"
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeFeatureTileLight}, Dark={StaticResource ThemeFeatureTileDark}}">
-                        <VerticalStackLayout Spacing="{StaticResource TWSpacing2_5}">
-                            <Border WidthRequest="52" HeightRequest="52"
+                        <VerticalStackLayout Spacing="{StaticResource TWSpacing4}">
+                            <Border WidthRequest="72" HeightRequest="72"
                                     StrokeShape="RoundRectangle 26"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSuccessSurfaceLight}, Dark={StaticResource ThemeSuccessSurfaceDark}}"
                                     Stroke="Transparent" Padding="0">
-                                <Label Text="🧠" FontSize="{StaticResource TWText3Xl}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Image Source="about_brain.svg" WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" VerticalOptions="Center" />
                             </Border>
                             <Label Text="AI-Powered System" FontSize="{StaticResource TWText2Xl}" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -260,17 +265,12 @@
                             StrokeShape="RoundRectangle 14"
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
-                        <VerticalStackLayout Spacing="{StaticResource TWSpacing2_5}">
+                        <VerticalStackLayout Spacing="{StaticResource TWSpacing4}">
                             <Label Text="Our Growth Impact (2026)" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                             <Label Text="Monthly Prescriptions Processed" FontSize="{StaticResource TWTextXs}"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-                            <!-- Bar chart: 7 months Jan–Jul, heights proportional to data -->
-                            <Grid x:Name="ChartGrid" ColumnDefinitions="*,*,*,*,*,*,*"
-                                  HeightRequest="{StaticResource TWSize30}"
-                                  ColumnSpacing="{StaticResource TWSpacing1_5}" VerticalOptions="End">
-                                <!-- bars are built in code-behind -->
-                            </Grid>
+                            <ui:Chart x:Name="GrowthChart" Kind="Line" HeightRequest="160" VerticalOptions="End" />
                             <!-- Month labels -->
                             <Grid ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="{StaticResource TWSpacing1_5}">
                                 <Label Grid.Column="0" Text="Jan" FontSize="{StaticResource TWTextXs}" HorizontalTextAlignment="Center"
@@ -296,20 +296,25 @@
                 <!-- ═══════════════════════════════════════════════════
                      COMMITMENT TO QUALITY & INTEGRITY
                      ═══════════════════════════════════════════════════ -->
-                <Border Padding="{StaticResource TWPadding5}"
+                <Border Padding="{StaticResource TWPadding8}"
                         StrokeShape="RoundRectangle 14"
                         Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
-                    <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
-                        <Label Text="🛡️" FontSize="{StaticResource TWIcon8}"
-                               TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                    <ui:ResponsiveGrid ColumnDefinitions="*,2*" RowDefinitions="Auto"
+                                       CompactBreakpoint="768" SmallBreakpoint="1024" LargeBreakpoint="1280" ExtraLargeBreakpoint="1536"
+                                       ColumnSpacing="{StaticResource TWSpacing10}" RowSpacing="{StaticResource TWSpacing3}">
+                      <VerticalStackLayout Grid.Column="0" Spacing="{StaticResource TWSpacing4}">
+                        <Image Source="about_shield.svg" WidthRequest="32" HeightRequest="32" />
                         <Label Text="Commitment to Quality &amp; Integrity" FontSize="{StaticResource TWTextXl}" FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                         <Label Text="Integrity is the foundation of everything we do. Our mission aligns closely with the Nigerian National Drug Policy."
                                FontSize="{StaticResource TWTextSm}"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                      </VerticalStackLayout>
                         <!-- Bullet points -->
-                        <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
+                        <ui:ResponsiveGrid Grid.Column="1" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                                           CompactBreakpoint="640" SmallBreakpoint="768" LargeBreakpoint="1024" ExtraLargeBreakpoint="1280"
+                                           ColumnSpacing="{StaticResource TWSpacing4}" RowSpacing="{StaticResource TWSpacing2}">
                             <HorizontalStackLayout Spacing="{StaticResource TWSpacing2_5}">
                                 <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
                                          Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
@@ -334,24 +339,26 @@
                                 <Label Text="Sourcing highly specialized and extemporaneous medications tailored to patient needs." FontSize="{StaticResource TWTextSm}"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                             </HorizontalStackLayout>
-                        </VerticalStackLayout>
-                    </VerticalStackLayout>
+                        </ui:ResponsiveGrid>
+                    </ui:ResponsiveGrid>
                 </Border>
 
                 <!-- ═══════════════════════════════════════════════════
                      WHY CHOOSE HEALTHCLIQUE — 5 individual feature cards
                      ═══════════════════════════════════════════════════ -->
-                <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
+                <VerticalStackLayout Spacing="{StaticResource TWSpacing6}" Padding="0,0,0,40">
                     <Label Text="Why Choose Healthclique?" FontSize="{StaticResource TWText2Xl}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                    <ui:ResponsiveGrid x:Name="WhyGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
-                                       ColumnSpacing="{StaticResource TWSpacing3}" RowSpacing="{StaticResource TWSpacing3}">
+                    <ui:ResponsiveGrid x:Name="WhyGrid" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto"
+                                       CompactBreakpoint="640" SmallBreakpoint="768" LargeBreakpoint="900" ExtraLargeBreakpoint="1200"
+                                       CompactColumns="1" SmallColumns="1" MediumColumns="2" LargeColumns="3" ExtraLargeColumns="3"
+                                       ColumnSpacing="{StaticResource TWSpacing6}" RowSpacing="{StaticResource TWSpacing6}">
                         <!-- Trusted Expertise -->
-                        <Border Grid.Row="0" Grid.Column="0" Padding="{StaticResource TWPadding4}" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="0" Grid.Column="0" Padding="{StaticResource TWPadding6}" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
-                                <Label Text="🛡️" FontSize="{StaticResource TWIcon6}" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Image Source="about_shield.svg" WidthRequest="24" HeightRequest="24" />
                                 <Label Text="Trusted Expertise" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <Label Text="Led by qualified Pharmacists who understand your healthcare needs." FontSize="{StaticResource TWTextSm}"
@@ -359,11 +366,11 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Convenience -->
-                        <Border Grid.Row="0" Grid.Column="1" Padding="{StaticResource TWPadding4}" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="0" Grid.Column="1" Padding="{StaticResource TWPadding6}" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
-                                <Label Text="💊" FontSize="{StaticResource TWText2Xl}" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Image Source="about_pill.svg" WidthRequest="24" HeightRequest="24" />
                                 <Label Text="Convenience" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <Label Text="Easy prescription uploads and fast processing." FontSize="{StaticResource TWTextSm}"
@@ -371,11 +378,11 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Innovation -->
-                        <Border Grid.Row="1" Grid.Column="0" Padding="{StaticResource TWPadding4}" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="0" Grid.Column="2" Padding="{StaticResource TWPadding6}" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
-                                <Label Text="🤖" FontSize="{StaticResource TWText2Xl}" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Image Source="about_brain.svg" WidthRequest="24" HeightRequest="24" />
                                 <Label Text="Innovation" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <Label Text="AI-driven solutions for smarter, faster access to medicines." FontSize="{StaticResource TWTextSm}"
@@ -383,11 +390,11 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Wide Coverage -->
-                        <Border Grid.Row="1" Grid.Column="1" Padding="{StaticResource TWPadding4}" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="1" Grid.Column="0" Padding="{StaticResource TWPadding6}" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
-                                <Label Text="📍" FontSize="{StaticResource TWText2Xl}" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Image Source="about_pin.svg" WidthRequest="24" HeightRequest="24" />
                                 <Label Text="Wide Coverage" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <Label Text="Serving both individuals and healthcare providers anywhere." FontSize="{StaticResource TWTextSm}"
@@ -395,11 +402,11 @@
                             </VerticalStackLayout>
                         </Border>
                         <!-- Reliable Delivery -->
-                        <Border Grid.Row="2" Grid.Column="0" Padding="{StaticResource TWPadding4}" StrokeShape="RoundRectangle 14"
+                        <Border Grid.Row="1" Grid.Column="1" Padding="{StaticResource TWPadding6}" StrokeShape="RoundRectangle 14"
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeCardLight}, Dark={StaticResource ThemeCardDark}}">
                             <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
-                                <Label Text="🚚" FontSize="{StaticResource TWText2Xl}" TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                <Image Source="about_truck.svg" WidthRequest="24" HeightRequest="24" />
                                 <Label Text="Reliable Delivery" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <Label Text="A robust supply chain that ensures prompt doorstep delivery." FontSize="{StaticResource TWTextSm}"

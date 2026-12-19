@@ -46,8 +46,10 @@
 
                 <utility:Navbar.SearchContent>
                     <utility:GlobalSearch x:Name="HeaderSearch" ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference Root}}"
+                                          HorizontalOptions="Fill" MinimumWidthRequest="0"
                                           UserRole="{Binding CurrentUserRole, Source={x:Reference Root}}"
                                           Placeholder="Search medicines and health products..."
+                                          ShowLoadingIndicator="False"
                                           ShowFilters="False" UseOnlineData="True"
                                           ShowOuterBorder="{Binding IsCompactLayout, Source={x:Reference Root}}" />
                 </utility:Navbar.SearchContent>
@@ -153,6 +155,7 @@
                                                       ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference Root}}"
                                                       UserRole="{Binding CurrentUserRole, Source={x:Reference Root}}"
                                                       Placeholder="Search medicines and health products..."
+                                                      ShowLoadingIndicator="False"
                                                       ShowFilters="False" UseOnlineData="True" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing2}">
                                     <Button Grid.Column="0" Text="{Binding CartButtonText, Source={x:Reference Root}}"

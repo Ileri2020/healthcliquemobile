@@ -9,6 +9,7 @@ namespace EEE.Components.Utility;
 
 public partial class FeaturedCategories : DeferredContentView
 {
+    private const int MaxHomeCarouselCategories = 36;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private FileResult? _imageFile;
     private DiscoveryCategory? _editingCategory;
@@ -144,7 +145,7 @@ public partial class FeaturedCategories : DeferredContentView
         VisibleCategories.Clear();
         CategoryRowOne.Clear();
         CategoryRowTwo.Clear();
-        foreach (var (category, index) in Categories.Select((category, index) => (category, index)))
+        foreach (var (category, index) in Categories.Take(MaxHomeCarouselCategories).Select((category, index) => (category, index)))
         {
             VisibleCategories.Add(category);
             (index % 2 == 0 ? CategoryRowOne : CategoryRowTwo).Add(category);

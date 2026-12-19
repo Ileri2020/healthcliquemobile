@@ -30,7 +30,8 @@
 
                 <ContentView x:Name="SearchPresenter" Grid.Row="0" Grid.Column="1"
                              Content="{Binding SearchContent, Source={x:Reference Root}}"
-                             MaximumWidthRequest="{StaticResource TWMaxWidthSearch}" VerticalOptions="Center" />
+                             MaximumWidthRequest="{StaticResource TWMaxWidthSearch}" MinimumWidthRequest="0"
+                             HorizontalOptions="Fill" VerticalOptions="Center" />
 
                 <!-- Desktop navigation -->
                 <ContentView Grid.Column="2"

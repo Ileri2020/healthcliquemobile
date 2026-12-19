@@ -7,7 +7,7 @@ public partial class GoogleSignIn : ContentView
     public static readonly BindableProperty SignInCommandProperty = BindableProperty.Create(nameof(SignInCommand), typeof(ICommand), typeof(GoogleSignIn));
     public static readonly BindableProperty HostSignInCommandProperty = BindableProperty.Create(nameof(HostSignInCommand), typeof(ICommand), typeof(GoogleSignIn));
     public static readonly BindableProperty ButtonTextProperty = BindableProperty.Create(nameof(ButtonText), typeof(string), typeof(GoogleSignIn), "Continue with Google");
-    public static readonly BindableProperty CanSignInProperty = BindableProperty.Create(nameof(CanSignIn), typeof(bool), typeof(GoogleSignIn), true, propertyChanged: OnCommandStateChanged);
+    public static readonly BindableProperty CanSignInProperty = BindableProperty.Create(nameof(CanSignIn), typeof(bool), typeof(GoogleSignIn), false, propertyChanged: OnCommandStateChanged);
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(GoogleSignIn), false, propertyChanged: OnCommandStateChanged);
 
     public GoogleSignIn()
@@ -15,7 +15,7 @@ public partial class GoogleSignIn : ContentView
         InitializeComponent();
         SignInCommand = new Command(async () =>
         {
-            if (IsLoading)
+            if (!CanSignIn || IsLoading)
                 return;
             IsLoading = true;
             try

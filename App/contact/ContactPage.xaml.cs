@@ -67,8 +67,8 @@ public partial class ContactPage : ContentPage
     {
         try
         {
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = user;
+            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null) CommerceSessionState.CurrentUser = user;
             SupportChat.CurrentUserId = user?.Id ?? string.Empty;
             SupportChat.CurrentUserName = user?.Name ?? string.Empty;
             SupportChat.CurrentUserRole = user?.Role ?? "customer";

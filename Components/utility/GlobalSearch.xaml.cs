@@ -21,7 +21,10 @@ public partial class GlobalSearch : ContentView
     public static readonly BindableProperty SelectedCategoryProperty = BindableProperty.Create(nameof(SelectedCategory), typeof(string), typeof(GlobalSearch), "All", BindingMode.TwoWay, propertyChanged: OnFilterChanged);
     public static readonly BindableProperty SelectedBrandProperty = BindableProperty.Create(nameof(SelectedBrand), typeof(string), typeof(GlobalSearch), "All", BindingMode.TwoWay, propertyChanged: OnFilterChanged);
     public static readonly BindableProperty SelectedPriceRangeProperty = BindableProperty.Create(nameof(SelectedPriceRange), typeof(string), typeof(GlobalSearch), "All", BindingMode.TwoWay, propertyChanged: OnFilterChanged);
-    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(GlobalSearch), false);
+    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(GlobalSearch), false,
+        propertyChanged: (bindable, _, _) => ((GlobalSearch)bindable).OnPropertyChanged(nameof(IsIndicatorVisible)));
+    public static readonly BindableProperty ShowLoadingIndicatorProperty = BindableProperty.Create(nameof(ShowLoadingIndicator), typeof(bool), typeof(GlobalSearch), true,
+        propertyChanged: (bindable, _, _) => ((GlobalSearch)bindable).OnPropertyChanged(nameof(IsIndicatorVisible)));
     public static readonly BindableProperty ShowResultsProperty = BindableProperty.Create(nameof(ShowResults), typeof(bool), typeof(GlobalSearch), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(GlobalSearch), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(GlobalSearch), string.Empty);
@@ -51,6 +54,8 @@ public partial class GlobalSearch : ContentView
     public string SelectedBrand { get => (string)GetValue(SelectedBrandProperty); set => SetValue(SelectedBrandProperty, value); }
     public string SelectedPriceRange { get => (string)GetValue(SelectedPriceRangeProperty); set => SetValue(SelectedPriceRangeProperty, value); }
     public bool IsLoading { get => (bool)GetValue(IsLoadingProperty); private set => SetValue(IsLoadingProperty, value); }
+    public bool ShowLoadingIndicator { get => (bool)GetValue(ShowLoadingIndicatorProperty); set => SetValue(ShowLoadingIndicatorProperty, value); }
+    public bool IsIndicatorVisible => IsLoading && ShowLoadingIndicator;
     public bool ShowResults { get => (bool)GetValue(ShowResultsProperty); private set => SetValue(ShowResultsProperty, value); }
     public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }

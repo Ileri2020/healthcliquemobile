@@ -33,10 +33,8 @@
             <ui:Button Text="{Binding SubmitText, Source={x:Reference Root}}"
                        Command="{Binding SubmitCommand, Source={x:Reference Root}}"
                        IsEnabled="{Binding CanSubmit, Source={x:Reference Root}}" />
-            <ui:Button Text="Continue with Google" Variant="Outline"
-                       Command="{Binding GoogleSignInCommand, Source={x:Reference Root}}" />
-            <ui:Button Text="Continue with Facebook" Variant="Outline"
-                       Command="{Binding FacebookSignInCommand, Source={x:Reference Root}}" />
+            <ui:Button Text="Continue with Google" Variant="Outline" IsEnabled="False" />
+            <ui:Button Text="Continue with Facebook" Variant="Outline" IsEnabled="False" />
             <ui:Button Text="Don't have an account? Sign up" Variant="Ghost"
                        Command="{Binding SignUpCommand, Source={x:Reference Root}}" />
         </VerticalStackLayout>

@@ -40,8 +40,8 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
             : "Store performance and activity for the selected period.");
         try
         {
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = user;
+            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null) CommerceSessionState.CurrentUser = user;
             var isAdmin = string.Equals(user?.Role, "admin", StringComparison.OrdinalIgnoreCase);
             var allowed = isAdmin || (_inventoryMode && string.Equals(user?.Role, "staff", StringComparison.OrdinalIgnoreCase));
             if (!allowed)
@@ -81,7 +81,27 @@ public partial class AnalyticsPage : ContentPage, IQueryAttributable
         }
 
         _results.Children.Clear();
-        AddLabel("Loading analytics...");
+        for (var i = 0; i < 4; i++)
+        {
+            var placeholder = new Border
+            {
+                Padding = TailwindScale.Space(4),
+                StrokeThickness = 1,
+                Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                Content = new VerticalStackLayout
+                {
+                    Spacing = TailwindScale.Space(2),
+                    Children =
+                    {
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 20, WidthRequest = 180 },
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 14, HorizontalOptions = LayoutOptions.Fill },
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 14, WidthRequest = 240 }
+                    }
+                }
+            };
+            _results.Children.Add(placeholder);
+        }
         try
         {
             var endpoint = _inventoryMode ? "api/inventory/analytics" : "api/analytics";

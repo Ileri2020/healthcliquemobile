@@ -125,6 +125,9 @@ public sealed class CommerceAffiliate
 public static class CommerceSessionState
 {
     private static CommerceChatUser? _currentUser;
+    private static bool _hasCheckedSession;
+
+    public static bool HasCheckedSession => _hasCheckedSession;
 
     public static CommerceChatUser? CurrentUser
     {
@@ -132,6 +135,7 @@ public static class CommerceSessionState
         set
         {
             _currentUser = value;
+            _hasCheckedSession = true;
             CurrentUserChanged?.Invoke();
         }
     }

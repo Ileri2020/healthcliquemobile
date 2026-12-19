@@ -6,6 +6,8 @@ namespace EEE.Components.Utility;
 
 public partial class Nav : ContentView
 {
+    private const int PrimaryItemLimit = 5;
+    private bool _isOverflowOpen;
     public static readonly BindableProperty ItemsProperty =
         BindableProperty.Create(nameof(Items), typeof(ObservableCollection<UtilityNavigationItem>), typeof(Nav),
             propertyChanged: (bindable, oldValue, newValue) =>
@@ -17,6 +19,7 @@ public partial class Nav : ContentView
                     if (newValue is ObservableCollection<UtilityNavigationItem> newItems)
                         newItems.CollectionChanged += nav.OnItemsCollectionChanged;
                     nav.UpdateActiveStates();
+                    nav.RefreshVisibleItems();
                 }
             });
 
@@ -30,12 +33,32 @@ public partial class Nav : ContentView
 
     public Nav()
     {
-        InitializeComponent();
+        PrimaryItems = [];
+        OverflowItems = [];
         Items = [];
         NavigateCommand = new Command<UtilityNavigationItem>(async item => await NavigateAsync(item));
+        ToggleOverflowCommand = new Command(() => IsOverflowOpen = !IsOverflowOpen);
+        InitializeComponent();
     }
 
-    private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateActiveStates();
+    private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        UpdateActiveStates();
+        RefreshVisibleItems();
+    }
+
+    private void RefreshVisibleItems()
+    {
+        PrimaryItems.Clear();
+        OverflowItems.Clear();
+        if (Items is not null)
+        {
+            foreach (var item in Items.Take(PrimaryItemLimit)) PrimaryItems.Add(item);
+            foreach (var item in Items.Skip(PrimaryItemLimit)) OverflowItems.Add(item);
+        }
+        OnPropertyChanged(nameof(HasOverflowItems));
+        IsOverflowOpen = false;
+    }
 
     public void UpdateActiveStates()
     {
@@ -49,14 +72,20 @@ public partial class Nav : ContentView
     }
 
     public ObservableCollection<UtilityNavigationItem> Items { get => (ObservableCollection<UtilityNavigationItem>)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
+    public ObservableCollection<UtilityNavigationItem> PrimaryItems { get; }
+    public ObservableCollection<UtilityNavigationItem> OverflowItems { get; }
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
     public ICommand NavigateCommand { get; }
+    public ICommand ToggleOverflowCommand { get; }
+    public bool IsOverflowOpen { get => _isOverflowOpen; set { if (_isOverflowOpen == value) return; _isOverflowOpen = value; OnPropertyChanged(); } }
+    public bool HasOverflowItems => OverflowItems.Count > 0;
     public event Action<object?, Exception>? NavigationFailed;
 
     private async Task NavigateAsync(UtilityNavigationItem? item)
     {
         if (item is null)
             return;
+        IsOverflowOpen = false;
 
         try
         {

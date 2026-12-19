@@ -5,13 +5,14 @@ namespace EEE.ClientApp.Pages;
 public partial class AboutPage : ContentPage
 {
     // Growth chart data (Jan–Jul, prescriptions processed)
-    private static readonly int[] ChartValues = [400, 600, 1000, 1400, 2500, 4000, 7200];
+    private static readonly double[] ChartValues = [400, 600, 1000, 1400, 2500, 4000, 7200];
     private CancellationTokenSource? _statsAnimationCancellation;
 
     public AboutPage()
     {
         InitializeComponent();
-        BuildChartBars();
+        GrowthChart.Values = ChartValues;
+        GrowthChart.SeriesColor = Color.FromArgb("#22C55E");
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         InstagramTap.Tapped += async (_, _) =>
@@ -80,38 +81,4 @@ public partial class AboutPage : ContentPage
             lbl.Text = target >= 1000 ? target.ToString("N0") : target.ToString();
     }
 
-    // ─── Simple bar chart ────────────────────────────────────────────────────
-    private void BuildChartBars()
-    {
-        int max = ChartValues.Max();
-        double chartHeight = TailwindScale.Space(30);
-        var barColor = Colors.Green;
-        var isDarkTheme = Application.Current is { } currentApp
-            && (currentApp.UserAppTheme == AppTheme.Dark
-                || (currentApp.UserAppTheme == AppTheme.Unspecified && currentApp.RequestedTheme == AppTheme.Dark));
-        var chartResourceKey = isDarkTheme ? "ThemeSuccessDark" : "ThemeSuccessLight";
-        if (Application.Current is { } app
-            && app.Resources.TryGetValue(chartResourceKey, out var chartColor)
-            && chartColor is Color themeColor)
-            barColor = themeColor;
-
-        for (int col = 0; col < ChartValues.Length; col++)
-        {
-            double ratio = (double)ChartValues[col] / max;
-            double barHeight = Math.Max(4, chartHeight * ratio);
-
-            var bar = new Border
-            {
-                BackgroundColor = barColor,
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(4, 4, 0, 0) },
-                Stroke = Colors.Transparent,
-                HeightRequest = barHeight,
-                VerticalOptions = LayoutOptions.End,
-                HorizontalOptions = LayoutOptions.Fill,
-            };
-
-            Grid.SetColumn(bar, col);
-            ChartGrid.Add(bar);
-        }
-    }
 }

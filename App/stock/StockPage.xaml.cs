@@ -44,8 +44,8 @@ public partial class StockPage : ContentPage, IQueryAttributable
         try
         {
             AddMessage("Checking inventory access...");
-            var user = await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
-            CommerceSessionState.CurrentUser = user;
+            var user = CommerceSessionState.CurrentUser ?? await UtilityApi.GetSignedInUserAsync(PageLayout.ApiBaseUrl);
+            if (user is not null) CommerceSessionState.CurrentUser = user;
             if (user is null
                 || (!string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase)
                     && !string.Equals(user.Role, "staff", StringComparison.OrdinalIgnoreCase)))
@@ -320,9 +320,9 @@ public partial class StockPage : ContentPage, IQueryAttributable
         }));
 
         var query = string.IsNullOrWhiteSpace(from) ? string.Empty : $"&from={Uri.EscapeDataString(from)}&to={Uri.EscapeDataString(to)}";
-        AddMessage("Loading stock purchases...");
+        var loading = AddLoadingCards(4);
         var stocks = await InventoryApi.GetAsync<List<InventoryStockRecord>>(PageLayout.ApiBaseUrl, $"api/inventory/stock?history=true{query}");
-        Workspace.Children.RemoveAt(Workspace.Children.Count - 1);
+        RemoveLoadingCards(loading);
         Workspace.Children.Add(CreateLabel($"{stocks.Count} purchases · Total {InventoryApi.MoneyText(stocks.Sum(item => item.Total ?? 0))}", 16, true));
         if (stocks.Count == 0)
         {
@@ -387,9 +387,9 @@ public partial class StockPage : ContentPage, IQueryAttributable
     {
         var search = new Entry { Placeholder = "Search stock products" };
         Workspace.Children.Add(search);
-        AddMessage("Loading product availability...");
+        var loading = AddLoadingCards(4);
         var products = await InventoryApi.GetAsync<List<InventoryProductAvailability>>(PageLayout.ApiBaseUrl, "api/inventory/products/availability");
-        Workspace.Children.RemoveAt(Workspace.Children.Count - 1);
+        RemoveLoadingCards(loading);
         var resultView = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         Workspace.Children.Add(resultView);
         void UpdateProducts()
@@ -437,11 +437,11 @@ public partial class StockPage : ContentPage, IQueryAttributable
         _countRows = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
         Workspace.Children.Add(_countSearch);
         Workspace.Children.Add(_countRows);
-        AddMessage("Loading products to count...");
+        var loading = AddLoadingCards(5);
         var response = await InventoryApi.GetAsync<InventoryCountProductsResponse>(
             PageLayout.ApiBaseUrl,
             $"api/inventory/stock-counts?mode=products&date={_selectedDate:yyyy-MM-dd}");
-        Workspace.Children.RemoveAt(Workspace.Children.Count - 1);
+        RemoveLoadingCards(loading);
         _countProducts = response.Products;
         _countEntries.Clear();
         _countSearch.TextChanged += (_, _) => RenderCountRows();
@@ -531,9 +531,9 @@ public partial class StockPage : ContentPage, IQueryAttributable
     {
         var (from, to) = GetRange(token);
         var query = string.IsNullOrWhiteSpace(from) ? string.Empty : $"?from={Uri.EscapeDataString(from)}&to={Uri.EscapeDataString(to)}";
-        AddMessage("Loading count history...");
+        var loading = AddLoadingCards(4);
         var counts = await InventoryApi.GetAsync<List<InventoryCountRecord>>(PageLayout.ApiBaseUrl, $"api/inventory/stock-counts{query}");
-        Workspace.Children.RemoveAt(Workspace.Children.Count - 1);
+        RemoveLoadingCards(loading);
         Workspace.Children.Add(CreateLabel($"{counts.Count} saved counts", 16, true));
         if (counts.Count == 0)
         {
@@ -580,6 +580,39 @@ public partial class StockPage : ContentPage, IQueryAttributable
 
     private void AddMessage(string text, bool isError = false) =>
         Workspace.Children.Add(CreateLabel(text, 14, false, isError));
+
+    private List<View> AddLoadingCards(int count)
+    {
+        var cards = new List<View>(count);
+        for (var index = 0; index < count; index++)
+        {
+            var card = new Border
+            {
+                Padding = TailwindScale.Space(4),
+                StrokeThickness = 1,
+                Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                Content = new VerticalStackLayout
+                {
+                    Spacing = TailwindScale.Space(2),
+                    Children =
+                    {
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 20, WidthRequest = 210 },
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 14, HorizontalOptions = LayoutOptions.Fill },
+                        new EEE.Components.UI.SkeletonPlaceholder { HeightRequest = 14, WidthRequest = 260 }
+                    }
+                }
+            };
+            Workspace.Children.Add(card);
+            cards.Add(card);
+        }
+        return cards;
+    }
+
+    private void RemoveLoadingCards(IEnumerable<View> cards)
+    {
+        foreach (var card in cards) Workspace.Children.Remove(card);
+    }
 
     private static Label CreateLabel(string text, double size = 14, bool bold = false, bool isError = false) =>
         new()
