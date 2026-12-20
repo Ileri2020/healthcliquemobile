@@ -52,6 +52,8 @@
     <Color x:Key="ThemeSuccessDark">#4ADE80</Color>
     <Color x:Key="ThemeSuccessSurfaceLight">#EAF8F0</Color>
     <Color x:Key="ThemeSuccessSurfaceDark">#17372B</Color>
+    <Color x:Key="ThemeWarningLight">#B45309</Color>
+    <Color x:Key="ThemeWarningDark">#FBBF24</Color>
     <Color x:Key="ThemeVisionLight">#6366F1</Color>
     <Color x:Key="ThemeVisionDark">#A5B4FC</Color>
     <Color x:Key="ThemePrimaryTintLight">#26000000</Color>

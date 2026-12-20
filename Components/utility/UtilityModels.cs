@@ -10,13 +10,38 @@ namespace EEE.Components.Utility;
 public sealed class UtilityNavigationItem : INotifyPropertyChanged
 {
     private bool _isActive;
+    private string _notificationBadgeText = string.Empty;
+    private ImageSource? _navIcon;
 
     public string Name { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Route { get; set; } = string.Empty;
     public string? Icon { get; set; }
-    public ImageSource? NavIcon { get; set; }
+    public ImageSource? NavIcon
+    {
+        get => _navIcon;
+        set
+        {
+            if (Equals(_navIcon, value))
+                return;
+            _navIcon = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NavIcon)));
+        }
+    }
     public ICommand? Command { get; set; }
+    public string NotificationBadgeText
+    {
+        get => _notificationBadgeText;
+        set
+        {
+            if (string.Equals(_notificationBadgeText, value, StringComparison.Ordinal))
+                return;
+            _notificationBadgeText = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NotificationBadgeText)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasNotificationBadge)));
+        }
+    }
+    public bool HasNotificationBadge => !string.IsNullOrEmpty(NotificationBadgeText);
 
     public bool IsActive
     {
@@ -97,6 +122,7 @@ public sealed class SocialLink
     public string Name { get; set; } = string.Empty;
     public string Uri { get; set; } = string.Empty;
     public string IconText { get; set; } = string.Empty;
+    public string IconData { get; set; } = string.Empty;
 }
 
 public sealed class ContactMessage

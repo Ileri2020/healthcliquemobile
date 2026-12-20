@@ -25,11 +25,18 @@ public sealed class TailwindGrid : Grid
     public double Gap { get => (double)GetValue(GapProperty); set => SetValue(GapProperty, value); }
     public double RowGap { get => (double)GetValue(RowGapProperty); set => SetValue(RowGapProperty, value); }
 
+    public void RefreshLayout()
+    {
+        _layoutReady = false;
+        QueueReflow();
+    }
+
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
         if (width <= 0) return;
-        Reflow(ColumnsForWidth(width));
+        var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
+        Reflow(ColumnsForWidth(windowWidth > 0 ? windowWidth : width));
     }
 
     protected override void OnChildAdded(Element child)
@@ -55,7 +62,11 @@ public sealed class TailwindGrid : Grid
         Dispatcher.Dispatch(() =>
         {
             _reflowQueued = false;
-            if (Width > 0) Reflow(ColumnsForWidth(Width));
+            if (Width > 0)
+            {
+                var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
+                Reflow(ColumnsForWidth(windowWidth > 0 ? windowWidth : Width));
+            }
         });
     }
 
@@ -79,13 +90,54 @@ public sealed class TailwindGrid : Grid
         ColumnDefinitions.Clear();
         for (var index = 0; index < columns; index++)
             ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        RowDefinitions.Clear();
-        for (var row = 0; row < (int)Math.Ceiling(items.Length / (double)columns); row++)
-            RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        for (var index = 0; index < items.Length; index++)
+
+        var placements = new List<(View View, int Row, int Column, int ColumnSpan, int RowSpan)>();
+        var occupied = new HashSet<(int Row, int Column)>();
+        foreach (var item in items)
         {
-            SetRow((Microsoft.Maui.IView)items[index], index / columns);
-            SetColumn((Microsoft.Maui.IView)items[index], index % columns);
+            var columnSpan = Math.Clamp(GetColumnSpan((Microsoft.Maui.IView)item), 1, columns);
+            var rowSpan = Math.Max(1, GetRowSpan((Microsoft.Maui.IView)item));
+            var row = 0;
+            var column = 0;
+            while (true)
+            {
+                if (column + columnSpan > columns)
+                {
+                    row++;
+                    column = 0;
+                    continue;
+                }
+
+                var fits = true;
+                for (var spanRow = row; spanRow < row + rowSpan && fits; spanRow++)
+                    for (var spanColumn = column; spanColumn < column + columnSpan; spanColumn++)
+                        if (occupied.Contains((spanRow, spanColumn)))
+                        {
+                            fits = false;
+                            break;
+                        }
+
+                if (fits)
+                    break;
+                column++;
+            }
+
+            placements.Add((item, row, column, columnSpan, rowSpan));
+            for (var spanRow = row; spanRow < row + rowSpan; spanRow++)
+                for (var spanColumn = column; spanColumn < column + columnSpan; spanColumn++)
+                    occupied.Add((spanRow, spanColumn));
+        }
+
+        RowDefinitions.Clear();
+        var rowCount = placements.Count == 0 ? 0 : placements.Max(item => item.Row + item.RowSpan);
+        for (var row = 0; row < rowCount; row++)
+            RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        foreach (var placement in placements)
+        {
+            SetRow((Microsoft.Maui.IView)placement.View, placement.Row);
+            SetColumn((Microsoft.Maui.IView)placement.View, placement.Column);
+            SetColumnSpan((Microsoft.Maui.IView)placement.View, placement.ColumnSpan);
+            SetRowSpan((Microsoft.Maui.IView)placement.View, placement.RowSpan);
         }
         if (Gap >= 0) ColumnSpacing = Gap;
         if (RowGap >= 0) RowSpacing = RowGap;

@@ -10,6 +10,11 @@ public class DeferredContentView : ContentView
             true,
             propertyChanged: OnIsLoadEnabledChanged);
 
+    public DeferredContentView()
+    {
+        Loaded += OnLoaded;
+    }
+
     public bool IsLoadEnabled
     {
         get => (bool)GetValue(IsLoadEnabledProperty);
@@ -18,6 +23,12 @@ public class DeferredContentView : ContentView
 
     protected virtual void OnLoadEnabled()
     {
+    }
+
+    private void OnLoaded(object? sender, EventArgs args)
+    {
+        if (IsLoadEnabled)
+            OnLoadEnabled();
     }
 
     private static void OnIsLoadEnabledChanged(BindableObject bindable, object oldValue, object newValue)

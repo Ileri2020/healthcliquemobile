@@ -6,7 +6,7 @@ public class VisitTracker : ContentView
 {
     private static readonly HttpClient HttpClient = new();
     private static readonly HashSet<string> TrackedPaths = new(StringComparer.Ordinal);
-    private const string BrowserIdKey = "health-clique-browser-id";
+    private static string BrowserIdKey => $"{AppEnvironment.AppKebab}-browser-id";
 
     public static readonly BindableProperty EndpointUrlProperty =
         BindableProperty.Create(nameof(EndpointUrl), typeof(string), typeof(VisitTracker), string.Empty, propertyChanged: OnTrackingPropertyChanged);

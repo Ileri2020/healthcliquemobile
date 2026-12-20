@@ -53,9 +53,18 @@ public static class TailwindStyle
         private readonly int? _gridLargeColumns;
         private readonly int? _gridExtraLargeColumns;
         private readonly int? _gridTwoXlColumns;
+        private int? _gridColumn;
+        private int? _gridRow;
+        private int? _gridColumnSpan;
+        private int? _gridRowSpan;
+        private int? _flexOrder;
+        private bool _gridPlacementCaptured;
+        private bool _flexOrderCaptured;
         private readonly double _stackSpacing;
         private readonly double _gridColumnSpacing;
         private readonly double _gridRowSpacing;
+        private readonly double? _tailwindGridGap;
+        private readonly double? _tailwindGridRowGap;
         private readonly double _flexGap;
         private readonly StackOrientation? _stackOrientation;
         private readonly Microsoft.Maui.Layouts.FlexDirection? _flexDirection;
@@ -91,7 +100,7 @@ public static class TailwindStyle
             _justifyCenter = TailwindLayout.GetJustifyCenter(view);
             _itemsCenter = TailwindLayout.GetItemsCenter(view);
             _overflowClip = TailwindLayout.GetOverflowClip(view);
-            _gridColumns = view is TailwindGrid tailwindGrid ? tailwindGrid.Columns : null;
+            _gridColumns = view is TailwindGrid columnsGrid ? columnsGrid.Columns : null;
             _gridSmallColumns = view is TailwindGrid smallGrid ? smallGrid.SmallColumns : null;
             _gridMediumColumns = view is TailwindGrid mediumGrid ? mediumGrid.MediumColumns : null;
             _gridLargeColumns = view is TailwindGrid largeGrid ? largeGrid.LargeColumns : null;
@@ -100,6 +109,8 @@ public static class TailwindStyle
             _stackSpacing = view is StackLayout stack ? stack.Spacing : 0;
             _gridColumnSpacing = view is Grid grid ? grid.ColumnSpacing : 0;
             _gridRowSpacing = view is Grid gridRows ? gridRows.RowSpacing : 0;
+            _tailwindGridGap = view is TailwindGrid gapGrid ? gapGrid.Gap : null;
+            _tailwindGridRowGap = view is TailwindGrid tailwindGridRows ? tailwindGridRows.RowGap : null;
             _flexGap = view is TailwindFlexLayout tailwindFlex ? tailwindFlex.Gap : 0;
             _stackOrientation = view is StackLayout orientedStack ? orientedStack.Orientation : null;
             _flexDirection = view is FlexLayout orientedFlex ? orientedFlex.Direction : null;
@@ -175,6 +186,19 @@ public static class TailwindStyle
         private void AttachParent()
         {
             var parent = _view.Parent as VisualElement;
+            if (parent is Grid grid && !_gridPlacementCaptured)
+            {
+                _gridColumn = grid.GetColumn((Microsoft.Maui.IView)_view);
+                _gridRow = grid.GetRow((Microsoft.Maui.IView)_view);
+                _gridColumnSpan = grid.GetColumnSpan((Microsoft.Maui.IView)_view);
+                _gridRowSpan = grid.GetRowSpan((Microsoft.Maui.IView)_view);
+                _gridPlacementCaptured = true;
+            }
+            if (parent is FlexLayout && !_flexOrderCaptured)
+            {
+                _flexOrder = FlexLayout.GetOrder(_view);
+                _flexOrderCaptured = true;
+            }
             if (ReferenceEquals(parent, _observedParent)) return;
             if (_observedParent is not null) _observedParent.SizeChanged -= OnParentSizeChanged;
             _observedParent = parent;
@@ -202,12 +226,27 @@ public static class TailwindStyle
                 if (_gridExtraLargeColumns is int extraLarge) responsiveGrid.ExtraLargeColumns = extraLarge;
                 if (_gridTwoXlColumns is int twoXl) responsiveGrid.TwoXlColumns = twoXl;
             }
+            if (_view.Parent is Grid && _view is Microsoft.Maui.Controls.View gridChild)
+            {
+                if (_gridColumn is int column) Grid.SetColumn(gridChild, column);
+                if (_gridRow is int row) Grid.SetRow(gridChild, row);
+                if (_gridColumnSpan is int columnSpan) Grid.SetColumnSpan(gridChild, columnSpan);
+                if (_gridRowSpan is int rowSpan) Grid.SetRowSpan(gridChild, rowSpan);
+                if (_view.Parent is TailwindGrid parentTailwindGrid) parentTailwindGrid.RefreshLayout();
+            }
+            if (_view.Parent is FlexLayout && _view is Microsoft.Maui.Controls.View flexChild && _flexOrder is int order)
+                FlexLayout.SetOrder(flexChild, order);
             if (_view is StackLayout stack)
             {
                 stack.Spacing = _stackSpacing;
                 if (_stackOrientation is StackOrientation orientation) stack.Orientation = orientation;
             }
             if (_view is Grid gridView) { gridView.ColumnSpacing = _gridColumnSpacing; gridView.RowSpacing = _gridRowSpacing; }
+            if (_view is TailwindGrid restoredTailwindGrid)
+            {
+                if (_tailwindGridGap is double gap) restoredTailwindGrid.Gap = gap;
+                if (_tailwindGridRowGap is double rowGap) restoredTailwindGrid.RowGap = rowGap;
+            }
             if (_view is TailwindFlexLayout flex) flex.Gap = _flexGap;
             if (_view is TailwindFlexLayout tailwindFlex)
             {
@@ -349,6 +388,42 @@ public static class TailwindStyle
                 else grid.Columns = count;
                 return;
             }
+            if (token.StartsWith("col-span-", StringComparison.Ordinal)
+                && _view.Parent is Grid columnGrid
+                && _view is Microsoft.Maui.Controls.View columnChild)
+            {
+                var spanText = token["col-span-".Length..];
+                var span = spanText == "full" ? columnGrid.ColumnDefinitions.Count
+                    : int.TryParse(spanText, out var parsedSpan) ? parsedSpan : 0;
+                if (span > 0)
+                {
+                    Grid.SetColumnSpan(columnChild, span);
+                    if (columnGrid is TailwindGrid tailwindGrid) tailwindGrid.RefreshLayout();
+                }
+                return;
+            }
+            if (token.StartsWith("row-span-", StringComparison.Ordinal)
+                && _view.Parent is Grid rowGrid
+                && _view is Microsoft.Maui.Controls.View rowChild)
+            {
+                var spanText = token["row-span-".Length..];
+                var span = spanText == "full" ? rowGrid.RowDefinitions.Count
+                    : int.TryParse(spanText, out var parsedSpan) ? parsedSpan : 0;
+                if (span > 0)
+                {
+                    Grid.SetRowSpan(rowChild, span);
+                    if (rowGrid is TailwindGrid tailwindGrid) tailwindGrid.RefreshLayout();
+                }
+                return;
+            }
+            if (token.StartsWith("order-", StringComparison.Ordinal)
+                && _view.Parent is FlexLayout
+                && _view is Microsoft.Maui.Controls.View flexChild
+                && int.TryParse(token["order-".Length..], out var order))
+            {
+                FlexLayout.SetOrder(flexChild, order);
+                return;
+            }
             if (token.StartsWith("basis-", StringComparison.Ordinal))
             {
                 var fraction = token[6..];
@@ -365,8 +440,16 @@ public static class TailwindStyle
                     if (_view is TailwindFlexLayout flex) flex.Gap = gap;
                     else if (_view is Grid gridView)
                     {
-                        if (axis is '\0' or 'x') gridView.ColumnSpacing = gap;
-                        if (axis is '\0' or 'y') gridView.RowSpacing = gap;
+                        if (axis is '\0' or 'x')
+                        {
+                            gridView.ColumnSpacing = gap;
+                            if (gridView is TailwindGrid tailwindGrid) tailwindGrid.Gap = gap;
+                        }
+                        if (axis is '\0' or 'y')
+                        {
+                            gridView.RowSpacing = gap;
+                            if (gridView is TailwindGrid tailwindGrid) tailwindGrid.RowGap = gap;
+                        }
                     }
                     else if (_view is StackLayout stack) stack.Spacing = gap;
                 }
@@ -463,6 +546,7 @@ public static class TailwindStyle
             value = 0;
             if (!token.StartsWith(prefix, StringComparison.Ordinal)) return false;
             var key = token[prefix.Length..];
+            if (key == "none" && prefix is "max-w-" or "max-h-") { value = -1; return true; }
             if (key == "full") { value = prefix.Contains('w') ? parentWidth : parentHeight; return true; }
             if (key == "screen") { value = prefix.Contains('w') ? WindowWidth() : WindowHeight(); return true; }
             var maxWidthKey = key switch { "xs" => 320, "sm" => 384, "md" => 448, "lg" => 512, "xl" => 576, "2xl" => 672, "3xl" => 768, "4xl" => 896, "5xl" => 1024, "6xl" => 1152, "7xl" => 1280, "prose" => 672, _ => -1 };

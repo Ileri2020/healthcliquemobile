@@ -78,7 +78,7 @@ public partial class Dashboard : ContentView
     private static Border CreateMetricCard(string title, string value) => new()
     {
         Padding = TailwindScale.Space(4),
-        WidthRequest = TailwindScale.Space(48),
+        HorizontalOptions = LayoutOptions.Fill,
         Stroke = ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.Gray),
         BackgroundColor = ThemeColor("ThemeCardLight", "ThemeCardDark", Colors.White),
         StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = TailwindScale.Space(3) },

@@ -21,17 +21,35 @@
                             <TapGestureRecognizer Command="{Binding NavigateCommand, Source={x:Reference Root}}"
                                                   CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
-                        <Image Source="{Binding NavIcon}" WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Grid WidthRequest="20" HeightRequest="20">
+                            <Image Source="{Binding NavIcon}" WidthRequest="20" HeightRequest="20"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Border IsVisible="{Binding HasNotificationBadge}"
+                                    HorizontalOptions="End" VerticalOptions="Start" Margin="0,-5,-7,0"
+                                    Padding="3,0" MinimumWidthRequest="15" HeightRequest="15"
+                                    StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                    BackgroundColor="#EF4444" InputTransparent="True">
+                                <Label Text="{Binding NotificationBadgeText}" FontSize="9" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveForegroundLight}, Dark={StaticResource ThemeDestructiveForegroundDark}}"
+                                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                            </Border>
+                        </Grid>
                     </Border>
                 </DataTemplate>
             </BindableLayout.ItemTemplate>
-            <Border StrokeThickness="0" BackgroundColor="Transparent" Padding="6"
+            <Border StrokeThickness="0" BackgroundColor="Transparent" Padding="0"
                     WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 10"
                     IsVisible="{Binding HasOverflowItems, Source={x:Reference Root}}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding ToggleOverflowCommand, Source={x:Reference Root}}" />
                 </Border.GestureRecognizers>
-                <Image Source="{Binding MoreIcon, Source={x:Reference Root}}" WidthRequest="20" HeightRequest="20"
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding HasActiveOverflowItem, Source={x:Reference Root}}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryTintLight}, Dark={StaticResource ThemePrimaryTintDark}}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Image Source="{Binding MoreIcon, Source={x:Reference Root}}"
+                       WidthRequest="20" HeightRequest="20"
                        HorizontalOptions="Center" VerticalOptions="Center"
                        SemanticProperties.Description="More navigation links" />
             </Border>
@@ -41,23 +59,38 @@
                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                 StrokeThickness="1" StrokeShape="RoundRectangle 12"
                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-            <VerticalStackLayout Spacing="2"
-                                 BindableLayout.ItemsSource="{Binding OverflowItems, Source={x:Reference Root}}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate>
-                        <Border StrokeThickness="0" Padding="12,8" BackgroundColor="Transparent">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding NavigateCommand, Source={x:Reference Root}}"
-                                                      CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
-                                <Image Source="{Binding NavIcon}" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
-                                <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" FontSize="13" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+            <ScrollView MaximumHeightRequest="520" MaximumWidthRequest="360"
+                        VerticalScrollBarVisibility="Default">
+                <VerticalStackLayout Spacing="2"
+                                     BindableLayout.ItemsSource="{Binding OverflowItems, Source={x:Reference Root}}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border StrokeThickness="0" Padding="12,8" BackgroundColor="Transparent">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding NavigateCommand, Source={x:Reference Root}}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="24,*" ColumnSpacing="10">
+                                    <Grid WidthRequest="18" HeightRequest="18" VerticalOptions="Center">
+                                        <Image Source="{Binding NavIcon}" WidthRequest="18" HeightRequest="18" />
+                                        <Border IsVisible="{Binding HasNotificationBadge}"
+                                                HorizontalOptions="End" VerticalOptions="Start" Margin="0,-5,-8,0"
+                                                Padding="3,0" MinimumWidthRequest="15" HeightRequest="15"
+                                                StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                                                BackgroundColor="#EF4444" InputTransparent="True">
+                                            <Label Text="{Binding NotificationBadgeText}" FontSize="9" FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveForegroundLight}, Dark={StaticResource ThemeDestructiveForegroundDark}}"
+                                                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                    <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" FontSize="13"
+                                           TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
         </Border>
     </Grid>
 </ContentView>

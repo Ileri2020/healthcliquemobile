@@ -6,7 +6,7 @@ namespace EEE.Components.Utility;
 
 public partial class LoginPopup : ContentView
 {
-    private const string HasPoppedPreferenceKey = "health-clique-login-popped";
+    private static string HasPoppedPreferenceKey => $"{AppEnvironment.AppKebab}-login-popped";
     private IDispatcherTimer? _popupTimer;
 
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(LoginPopup), string.Empty);

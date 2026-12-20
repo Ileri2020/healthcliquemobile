@@ -12,7 +12,7 @@ internal static class InventoryApi
     public static async Task<T> GetAsync<T>(string baseUrl, string path, CancellationToken cancellationToken = default)
     {
         using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(baseUrl, path), (object?)null, cancellationToken);
-        return await response.Content.ReadFromJsonAsync<T>(JsonOptions, cancellationToken)
+        return await EEE.Components.Utility.UtilityApi.ReadJsonAsync<T>(response.Content, JsonOptions, cancellationToken)
             ?? throw new JsonException($"The inventory endpoint returned an empty response for '{path}'.");
     }
 
@@ -24,7 +24,7 @@ internal static class InventoryApi
         CancellationToken cancellationToken = default)
     {
         using var response = await UtilityApi.SendAsync(method, UtilityApi.CreateUri(baseUrl, path), body, cancellationToken);
-        return await response.Content.ReadFromJsonAsync<T>(JsonOptions, cancellationToken)
+        return await EEE.Components.Utility.UtilityApi.ReadJsonAsync<T>(response.Content, JsonOptions, cancellationToken)
             ?? throw new JsonException($"The inventory endpoint returned an empty response for '{path}'.");
     }
 
@@ -65,6 +65,14 @@ public sealed class InventorySaleLine
 {
     public string CustomerName { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
+    public bool Carton { get; set; }
+    public double? CartonQty { get; set; }
+    public double? PacksPerCarton { get; set; }
+    public bool Pack { get; set; }
+    public double? PackQty { get; set; }
+    public double? PcsCount { get; set; }
+    public double? PcsQty { get; set; }
+    public bool Wholesale { get; set; }
     public double? Qty { get; set; }
     public double? TotalPcs { get; set; }
     public double? Amount { get; set; }
@@ -81,10 +89,15 @@ public sealed class InventorySalesCatalog
 
 public sealed class InventorySalePricing
 {
+    public double? CostPrice { get; set; }
     public double? PcsSalesPrice { get; set; }
     public double? PackSalesPrice { get; set; }
     public double? CartonSalesPrice { get; set; }
     public double? WholesalePcsSalesPrice { get; set; }
+    public double? WholesalePackSalesPrice { get; set; }
+    public double? WholesaleCartonSalesPrice { get; set; }
+    public double? PacksPerCarton { get; set; }
+    public double? PcsCount { get; set; }
 }
 
 public sealed class InventoryStockRecord
@@ -112,14 +125,37 @@ public sealed class InventoryStockLine
     public double? PacksPerCarton { get; set; }
     public bool Pack { get; set; }
     public double? PackQty { get; set; }
+    public bool Wholesale { get; set; }
     public double? PcsCount { get; set; }
     public double? PcsQty { get; set; }
     public double? TotalPcs { get; set; }
     public double? CostPrice { get; set; }
+    public double? PcsCostPrice { get; set; }
+    public double? PackCostPrice { get; set; }
+    public double? CartonCostPrice { get; set; }
     public double? CartonSalesPrice { get; set; }
     public double? PackSalesPrice { get; set; }
     public double? PcsSalesPrice { get; set; }
+    public double? WholesaleCartonSalesPrice { get; set; }
+    public double? WholesalePackSalesPrice { get; set; }
+    public double? WholesalePcsSalesPrice { get; set; }
     public DateTime? Expiry { get; set; }
+}
+
+public sealed class InventoryStockPrice
+{
+    public string ProductName { get; set; } = string.Empty;
+    public double? CostPrice { get; set; }
+    public double? PcsCostPrice { get; set; }
+    public double? CheapestRecentPcsCostPrice { get; set; }
+    public double? CartonSalesPrice { get; set; }
+    public double? PackSalesPrice { get; set; }
+    public double? PcsSalesPrice { get; set; }
+    public double? WholesaleCartonSalesPrice { get; set; }
+    public double? WholesalePackSalesPrice { get; set; }
+    public double? WholesalePcsSalesPrice { get; set; }
+    public double? PacksPerCarton { get; set; }
+    public double? PcsCount { get; set; }
 }
 
 public sealed class InventoryProductAvailability
@@ -136,6 +172,7 @@ public sealed class InventoryProductAvailability
 public sealed class InventoryCountProductsResponse
 {
     public List<InventoryCountProduct> Products { get; set; } = [];
+    public List<InventoryShelf> Shelves { get; set; } = [];
 }
 
 public sealed class InventoryCountProduct
@@ -146,9 +183,13 @@ public sealed class InventoryCountProduct
     public double? CountedPcs { get; set; }
     public double? AvailablePieces { get; set; }
     public double? SavedCountedPcs { get; set; }
+    public double? PacksPerCarton { get; set; }
+    public double? PcsCount { get; set; }
+    public double? SalesPrice { get; set; }
     public DateTime? Expiry { get; set; }
     public DateTime? SavedExpiry { get; set; }
     public string ShelfName { get; set; } = string.Empty;
+    public string? ExpiryInput { get; set; }
 }
 
 public sealed class InventoryCountRecord

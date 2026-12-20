@@ -117,7 +117,7 @@ public partial class Signup : ContentView
             };
             using var response = await UtilityApi.SendAsync(HttpMethod.Post,
                 UtilityApi.CreateUri(ApiBaseUrl, "api/auth/register"), request);
-            var user = await response.Content.ReadFromJsonAsync<CommerceChatUser>(JsonOptions)
+            var user = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<CommerceChatUser>(response.Content, JsonOptions)
                 ?? throw new JsonException("The registration endpoint returned an empty response.");
             if (string.IsNullOrWhiteSpace(user.Id))
                 throw new JsonException("The registration service did not return the new account details.");

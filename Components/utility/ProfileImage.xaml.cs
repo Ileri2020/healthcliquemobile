@@ -93,7 +93,7 @@ public partial class ProfileImage : ContentView
                 ["profileImage"] = "true",
                 ["for"] = "post"
             });
-            var result = await response.Content.ReadFromJsonAsync<UploadedImage>(JsonOptions)
+            var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<UploadedImage>(response.Content, JsonOptions)
                 ?? throw new JsonException("Image API returned an invalid response.");
             if (string.IsNullOrWhiteSpace(result.Url))
                 throw new JsonException("Image API response did not include a URL.");

@@ -1,0 +1,68 @@
+namespace EEE.Components.Utility;
+
+public static class AppEnvironment
+{
+    public const string Name = "Health Clique";
+    public const string CompanyName = "Health Clique Care";
+    public const string LegalCompanyName = "Healthclique Limited";
+    public const string CompanyDescription = "Pharmacy support and medicine sourcing";
+    public const string PreferredSocialHandle = "@healthclique_specialties";
+    public const string Tagline = "Healthcare essentials, delivered with care.";
+    public const string Country = "Nigeria";
+
+    public const string Domain = "healthcliquecare.com";
+    public const string DisplayDomain = "www." + Domain;
+    public const string Origin = "https://" + Domain;
+    public const string Url = Origin + "/";
+    public const string ApiBaseUrl = Url;
+    public const string SupportEmail = "healthcliquespecialties@gmail.com";
+    public const string SupportEmailUri = "mailto:" + SupportEmail;
+    public const string SupportPhoneDisplay = "+234 818 876 2448";
+    public const string SupportPhoneNumber = "+2348188762448";
+    public const string PharmacyAddress = "122a Hon. Idowu Eletu Street, Awoyaya, Lekki 105101, Lagos";
+    public const string PharmacyWeekdayHours = "Monday to Saturday · 8am to 10pm";
+    public const string PharmacySundayHours = "Sunday · 2pm to 9pm";
+    public static string PharmacyMapUrl => $"https://maps.google.com/?q={Uri.EscapeDataString(PharmacyAddress)}";
+    public static string PharmacyMapEmbedUrl => $"https://www.google.com/maps?q={Uri.EscapeDataString(PharmacyAddress)}&output=embed";
+    public const string InstagramUrl = "https://www.instagram.com/healthclique_specialties?utm_source=qr";
+    public const string LinkedInUrl = "https://www.linkedin.com/in/ololade-adepoju-0501b9284";
+    public const string FacebookUrl = "https://www.facebook.com/profile.php?id=100075397718948";
+    public const string WhatsAppNumber = "2348188762448";
+    public const string WhatsAppLinkUrl = "https://wa.link/24rg59";
+    public const string WhatsAppUrl = "https://wa.me/" + WhatsAppNumber;
+    public const string PrivacyUrl = Origin + "/privacy";
+    public const string TermsUrl = Origin + "/terms";
+    public const string PersonalEmail = "adepojuololade2020@gmail.com";
+    public static string PersonalEmailUri => $"mailto:{PersonalEmail}?subject={Uri.EscapeDataString($"Hello from {Name}")}";
+    public const string DefaultAvatarUrl = "https://res.cloudinary.com/dc5khnuiu/image/upload/v1752627019/uxokaq0djttd7gsslwj9.png";
+    public const string LightLogoAsset = "landingmobilegreen.png";
+    public const string DarkLogoAsset = "landingmobileblue.png";
+    public const string SymbolLogoAsset = LightLogoAsset;
+    public const string SettingsStoragePrefix = "app.settings";
+    public const string RegularFontFamily = "OpenSansRegular";
+    public const string SemiboldFontFamily = "OpenSansSemibold";
+    public const string DefaultFontFamily = RegularFontFamily;
+    public const double DefaultTextSize = 14.3;
+    public const bool RememberLastLoginByDefault = true;
+    public const string DefaultStoreCardLayout = "Horizontal";
+
+    public static string NameUpper => Name.ToUpperInvariant();
+    public static string NameLower => Name.ToLowerInvariant();
+    public static string AppSlug => string.Concat(NameLower.Where(char.IsLetterOrDigit));
+    public static string AppKebab => string.Join("-", NameLower.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    public static string StorageDirectoryName => AppSlug;
+
+    public static IReadOnlyList<SocialLink> SocialLinks { get; } =
+    [
+        new() { Name = "LinkedIn", Uri = LinkedInUrl, IconData = SocialIconPaths.LinkedIn },
+        new() { Name = "Facebook", Uri = FacebookUrl, IconData = SocialIconPaths.Facebook },
+        new() { Name = "WhatsApp", Uri = WhatsAppLinkUrl, IconData = SocialIconPaths.WhatsApp },
+        new() { Name = "Instagram", Uri = InstagramUrl, IconData = SocialIconPaths.Instagram },
+        new() { Name = "Email", Uri = SupportEmailUri, IconData = SocialIconPaths.Email }
+    ];
+
+    public const bool EnableDesktopDefaultStaffAccount = true;
+    public const string DesktopStaffId = "000000000000000000000001";
+    public static string DesktopStaffName => $"{Name} Desktop Staff";
+    public static string DesktopStaffEmail => $"desktop.staff@{AppSlug}.local";
+}

@@ -62,7 +62,7 @@ public partial class BlogPage : ContentPage
         if (width <= 0)
             return;
 
-        var isCompact = width < 1024;
+        var isCompact = width < TailwindScale.BreakpointLg;
         if (_isCompactBlogLayout == isCompact)
             return;
 

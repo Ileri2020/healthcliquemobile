@@ -34,11 +34,13 @@ public static class MauiProgram
 		builder.Services.AddTransient<StorePage>();
 		builder.Services.AddTransient<ProductDetailsPage>();
 		builder.Services.AddTransient<AccountPage>();
+		builder.Services.AddTransient<SettingsPage>();
 		builder.Services.AddTransient<SalesPage>();
 		builder.Services.AddTransient<StockPage>();
 		builder.Services.AddTransient<BlogPage>();
 		builder.Services.AddTransient<CartPage>();
 		builder.Services.AddTransient<ContactPage>();
+		builder.Services.AddTransient<PharmacistPage>();
 		builder.Services.AddTransient<CountPage>();
 		builder.Services.AddTransient<ExpensesPage>();
 		builder.Services.AddTransient<AdminPage>();

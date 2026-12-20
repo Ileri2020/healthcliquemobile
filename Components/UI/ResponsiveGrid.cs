@@ -19,6 +19,7 @@ public sealed class ResponsiveGrid : Grid
     public int MediumColumns { get; set; }
     public int LargeColumns { get; set; }
     public int ExtraLargeColumns { get; set; }
+    public bool UseWindowWidthForBreakpoints { get; set; }
 
     public ResponsiveGrid() => Loaded += OnLoaded;
 
@@ -45,8 +46,16 @@ public sealed class ResponsiveGrid : Grid
         {
             _layoutUpdateQueued = false;
             if (IsLoaded)
-                ApplyResponsiveWidth(_pendingWidth);
+                ApplyResponsiveWidth(GetBreakpointWidth(_pendingWidth));
         });
+    }
+
+    private double GetBreakpointWidth(double width)
+    {
+        if (!UseWindowWidthForBreakpoints)
+            return width;
+        var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
+        return windowWidth > 0 ? windowWidth : width;
     }
 
     private void ApplyResponsiveWidth(double width)

@@ -9,9 +9,9 @@
             StrokeShape="RoundRectangle 10"
             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}">
         <Grid ColumnDefinitions="78,*,Auto" ColumnSpacing="10">
-            <Image Source="{Binding ImageUrl, Source={x:Reference Root}}"
-                   WidthRequest="78" HeightRequest="78" Aspect="AspectFill"
-                   BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}" />
+            <ui:CachedImage Source="{Binding ImageUrl, Source={x:Reference Root}}"
+                            WidthRequest="78" HeightRequest="78" Aspect="AspectFill"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}" />
             <VerticalStackLayout Grid.Column="1" Spacing="4">
                 <Label Text="{Binding Name, Source={x:Reference Root}}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />

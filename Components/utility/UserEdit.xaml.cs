@@ -121,7 +121,7 @@ public partial class UserEdit : ContentView
         {
             var path = $"api/dbhandler?model=shippingAddress&userId={Uri.EscapeDataString(UserProfile.Id)}";
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null);
-            var addresses = await response.Content.ReadFromJsonAsync<List<UserEditAddress>>(JsonOptions)
+            var addresses = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<UserEditAddress>>(response.Content, JsonOptions)
                 ?? throw new JsonException("The shipping address endpoint returned an empty response.");
             var address = addresses.FirstOrDefault();
             if (address is null)
@@ -177,7 +177,7 @@ public partial class UserEdit : ContentView
             };
             using var userResponse = await UtilityApi.SendAsync(HttpMethod.Put,
                 UtilityApi.CreateUri(ApiBaseUrl, $"api/dbhandler?model=user&id={Uri.EscapeDataString(profile.Id)}"), profile);
-            var savedUser = await userResponse.Content.ReadFromJsonAsync<UserEditProfile>(JsonOptions)
+            var savedUser = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<UserEditProfile>(userResponse.Content, JsonOptions)
                 ?? throw new JsonException("The profile endpoint returned an empty response.");
             UserProfile = savedUser;
             ProfileSaved?.Invoke(this, savedUser);
@@ -223,7 +223,7 @@ public partial class UserEdit : ContentView
         var method = isNew ? HttpMethod.Post : HttpMethod.Put;
         var path = $"api/dbhandler?model=shippingAddress{(isNew ? string.Empty : $"&id={Uri.EscapeDataString(AddressId)}")}";
         using var response = await UtilityApi.SendAsync(method, UtilityApi.CreateUri(ApiBaseUrl, path), payload);
-        var savedAddress = await response.Content.ReadFromJsonAsync<UserEditAddress>(JsonOptions)
+        var savedAddress = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<UserEditAddress>(response.Content, JsonOptions)
             ?? throw new JsonException("The address endpoint returned an empty response.");
         AddressId = savedAddress.Id;
     }

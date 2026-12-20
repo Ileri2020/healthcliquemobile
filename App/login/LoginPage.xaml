@@ -11,11 +11,12 @@
         <ScrollView>
             <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing3}" HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-md mx-auto px-4 py-8 md:py-12">
-                <Border Padding="{StaticResource TWPadding4}"
+                <Border Padding="0"
                         Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 16"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"
+                        ui:TailwindStyle.Classes="p-4 rounded-none md:p-8 md:rounded-2xl">
                     <utility:Login x:Name="LoginForm" />
                 </Border>
                 <utility:GoogleSignIn />

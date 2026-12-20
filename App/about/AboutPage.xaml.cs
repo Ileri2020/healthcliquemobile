@@ -1,4 +1,5 @@
 using EEE.Components.UI;
+using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
 
@@ -16,9 +17,9 @@ public partial class AboutPage : ContentPage
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         InstagramTap.Tapped += async (_, _) =>
-            await Launcher.Default.OpenAsync("https://www.instagram.com/healthclique_specialties?utm_source=qr");
+            await Launcher.Default.OpenAsync(AppEnvironment.InstagramUrl);
         EmailTap.Tapped += async (_, _) =>
-            await Launcher.Default.OpenAsync("mailto:healthcliquespecialties@gmail.com");
+            await Launcher.Default.OpenAsync($"mailto:{AppEnvironment.SupportEmail}");
     }
 
     private async void OnLoaded(object? sender, EventArgs e)

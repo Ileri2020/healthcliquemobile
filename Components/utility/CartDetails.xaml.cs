@@ -106,7 +106,7 @@ public partial class CartDetails : ContentView
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, $"api/dbhandler?model=cart&id={Uri.EscapeDataString(CartId)}");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            _cart = await response.Content.ReadFromJsonAsync<CommerceCart>(JsonOptions)
+            _cart = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<CommerceCart>(response.Content, JsonOptions)
                 ?? throw new JsonException("Cart API returned an invalid response.");
             Addresses.Clear();
             foreach (var address in _cart.User?.Addresses ?? [])
@@ -204,7 +204,7 @@ public partial class CartDetails : ContentView
                 discountAmount = _cart.DiscountAmount
             };
             using var response = await UtilityApi.SendAsync(HttpMethod.Post, UtilityApi.CreateUri(ApiBaseUrl, "api/payment"), payload);
-            _checkout = await response.Content.ReadFromJsonAsync<CartClient.CheckoutResponse>(JsonOptions)
+            _checkout = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<CartClient.CheckoutResponse>(response.Content, JsonOptions)
                 ?? throw new JsonException("Checkout API returned an invalid response.");
             CheckoutSummary = $"Payment reference: {_checkout.TxRef}; amount ₦{_checkout.Amount:N0}.";
             HasCheckout = true;
@@ -230,7 +230,7 @@ public partial class CartDetails : ContentView
         {
             var payload = new { tx_ref = _checkout.TxRef, method = "monnify" };
             using var response = await UtilityApi.SendAsync(HttpMethod.Post, UtilityApi.CreateUri(ApiBaseUrl, "api/payment?action=confirm"), payload);
-            var result = await response.Content.ReadFromJsonAsync<PaymentConfirmation>(JsonOptions);
+            var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<PaymentConfirmation>(response.Content, JsonOptions);
             if (result?.Success != true)
                 throw new InvalidOperationException(result?.Message ?? "The payment was not confirmed.");
             _checkout = null;

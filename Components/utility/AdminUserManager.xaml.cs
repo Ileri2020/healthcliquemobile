@@ -8,6 +8,8 @@ namespace EEE.Components.Utility;
 
 public partial class AdminUserManager : ContentView
 {
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(AdminUserManager), string.Empty);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(AdminUserManager), false);
     public static readonly BindableProperty SearchTextProperty = BindableProperty.Create(nameof(SearchText), typeof(string), typeof(AdminUserManager), string.Empty, propertyChanged: OnSearchChanged);
@@ -88,10 +90,7 @@ public partial class AdminUserManager : ContentView
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=user");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            await using var stream = await response.Content.ReadAsStreamAsync();
-            var users = await JsonSerializer.DeserializeAsync<List<AdminUserRecord>>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            if (users is null)
-                throw new JsonException("The user endpoint returned an empty or invalid response.");
+            var users = await UtilityApi.ReadJsonAsync<List<AdminUserRecord>>(response.Content, JsonOptions);
             Users.Clear();
             foreach (var user in users)
                 Users.Add(user);

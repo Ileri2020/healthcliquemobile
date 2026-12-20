@@ -101,7 +101,7 @@ public partial class TermsAgreements : ContentView
         {
             var path = $"api/dbhandler?model=user&id={Uri.EscapeDataString(userId)}";
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(apiBaseUrl, path), (object?)null);
-            var state = await response.Content.ReadFromJsonAsync<UserAgreementState>(JsonOptions)
+            var state = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<UserAgreementState>(response.Content, JsonOptions)
                 ?? throw new JsonException("The account endpoint returned an empty agreement state.");
             if (userId != UserId || apiBaseUrl != ApiBaseUrl)
             {

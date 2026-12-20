@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
@@ -7,10 +8,12 @@ public partial class Similar : ContentView
 {
     private IDispatcherTimer? _timer;
     private int _currentPosition;
+    private bool _hasItemWidth;
 
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Similar), "Similar Products");
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(Similar), "customer", propertyChanged: OnUserRoleChanged);
     public static readonly BindableProperty ProductsProperty = BindableProperty.Create(nameof(Products), typeof(IList<DiscoveryProduct>), typeof(Similar), defaultValueCreator: _ => new List<DiscoveryProduct>(), propertyChanged: OnProductsChanged);
+    public static readonly BindableProperty ItemWidthProperty = BindableProperty.Create(nameof(ItemWidth), typeof(double), typeof(Similar), 200d);
 
     public Similar()
     {
@@ -28,12 +31,14 @@ public partial class Similar : ContentView
         });
         Loaded += (_, _) => StartCarousel();
         Unloaded += (_, _) => StopCarousel();
+        SizeChanged += (_, _) => UpdateItemWidth();
         UpdateItems();
     }
 
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public string UserRole { get => (string)GetValue(UserRoleProperty); set => SetValue(UserRoleProperty, value); }
     public IList<DiscoveryProduct> Products { get => (IList<DiscoveryProduct>)GetValue(ProductsProperty); set => SetValue(ProductsProperty, value); }
+    public double ItemWidth { get => (double)GetValue(ItemWidthProperty); private set => SetValue(ItemWidthProperty, value); }
     public ObservableCollection<SimilarProductView> Items { get; }
     public bool HasProducts => Items.Count > 0;
     public ICommand AddToCartCommand { get; }
@@ -46,6 +51,23 @@ public partial class Similar : ContentView
 
     private static void OnUserRoleChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((Similar)bindable).UpdateItems();
+
+    private void UpdateItemWidth()
+    {
+        var viewportWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? Width;
+        if (viewportWidth <= 0 || Width <= 0)
+            return;
+
+        var columns = viewportWidth >= TailwindScale.BreakpointLg ? 7
+            : viewportWidth >= TailwindScale.BreakpointMd ? 5
+            : 3;
+        var itemWidth = Math.Max(1, (Width - (columns - 1) * 12) / columns);
+        if (!_hasItemWidth || Math.Abs(ItemWidth - itemWidth) > 1)
+        {
+            _hasItemWidth = true;
+            ItemWidth = itemWidth;
+        }
+    }
 
     private void UpdateItems()
     {

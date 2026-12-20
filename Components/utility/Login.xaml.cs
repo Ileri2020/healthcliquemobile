@@ -37,7 +37,7 @@ public partial class Login : ContentView
     public static readonly BindableProperty SubmitTextProperty = BindableProperty.Create(nameof(SubmitText), typeof(string), typeof(Login), "Login →");
     public static readonly BindableProperty VerificationTextProperty = BindableProperty.Create(nameof(VerificationText), typeof(string), typeof(Login), "Send verification code");
     public static readonly BindableProperty SetPasswordTextProperty = BindableProperty.Create(nameof(SetPasswordText), typeof(string), typeof(Login), "Set password");
-    public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Login), "Login to HealthClique");
+    public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Login), $"Login to {AppEnvironment.Name}");
     public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description), typeof(string), typeof(Login), string.Empty);
     public static readonly BindableProperty SignUpHostCommandProperty = BindableProperty.Create(nameof(SignUpHostCommand), typeof(ICommand), typeof(Login));
 
@@ -118,7 +118,7 @@ public partial class Login : ContentView
         OnPropertyChanged(nameof(IsSignUpStep));
         if (Step == LoginStep.Login)
         {
-            Title = "Login to HealthClique";
+            Title = $"Login to {AppEnvironment.Name}";
             Description = string.Empty;
         }
         else if (Step == LoginStep.VerifyEmail)
@@ -133,7 +133,7 @@ public partial class Login : ContentView
         }
         else
         {
-            Title = "Create a HealthClique account";
+            Title = $"Create a {AppEnvironment.Name} account";
             Description = "Continue with your app's configured account registration flow.";
         }
     }
@@ -220,7 +220,7 @@ public partial class Login : ContentView
                 code = VerificationCode,
                 password = NewPassword
             });
-            var result = await response.Content.ReadFromJsonAsync<VerificationResponse>(JsonOptions)
+            var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<VerificationResponse>(response.Content, JsonOptions)
                 ?? throw new JsonException("Password verification API returned an invalid response.");
             SuccessMessage = string.IsNullOrWhiteSpace(result.Message) ? "Password updated." : result.Message;
             HasSuccess = true;

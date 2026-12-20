@@ -5,8 +5,8 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.FeaturedIngredients"
              x:Name="Root">
-    <VerticalStackLayout Spacing="{StaticResource TWSpacing3}"
-                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+    <VerticalStackLayout Padding="0,48" Spacing="{StaticResource TWSpacing3}"
+                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto py-12 md:py-16">
         <Grid ColumnDefinitions="*" Padding="16,0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <VerticalStackLayout Spacing="2">
                 <Label Text="Shop by Ingredient" FontSize="26" FontAttributes="Bold"
@@ -16,15 +16,16 @@
             </VerticalStackLayout>
         </Grid>
         <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}"
-              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
-            <ui:SkeletonPlaceholder HeightRequest="170" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
-            <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="170" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+              HeightRequest="200" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+            <ui:SkeletonPlaceholder HeightRequest="200" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
+            <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="200" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
         </Grid>
-        <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
-                           IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
-                           Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
+        <Label Text="No featured ingredients are available yet."
+               IsVisible="{Binding ShowEmptyState, Source={x:Reference Root}}"
+               HorizontalOptions="Center"
+               TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
         <ui:AutoPlayCarousel x:Name="IngredientsCarousel" ItemsSource="{Binding Ingredients, Source={x:Reference Root}}"
                              IsVisible="{Binding HasIngredients, Source={x:Reference Root}}"
                              HeightRequest="200"

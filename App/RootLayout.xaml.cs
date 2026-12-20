@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Windows.Input;
 using EEE.Components.Utility;
 using Microsoft.Maui.ApplicationModel;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp;
 
@@ -13,7 +14,12 @@ namespace EEE.ClientApp;
 public partial class RootLayout : ContentView
 {
     public static readonly BindableProperty PageContentProperty =
-        BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout));
+        BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout),
+            propertyChanged: (bindable, oldValue, newValue) =>
+            {
+                if (bindable is RootLayout layout)
+                    layout.AttachPageChromeToScroll();
+            });
     public static readonly BindableProperty IsFullBleedContentProperty =
         BindableProperty.Create(nameof(IsFullBleedContent), typeof(bool), typeof(RootLayout), false,
             propertyChanged: (bindable, oldValue, newValue) =>
@@ -22,7 +28,7 @@ public partial class RootLayout : ContentView
                     layout.UpdatePageContentWidth();
             });
     public static readonly BindableProperty ApiBaseUrlProperty =
-        BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(RootLayout), "https://healthcliquecare.com/");
+        BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(RootLayout), AppEnvironment.ApiBaseUrl);
     public static readonly BindableProperty CurrentPathProperty =
         BindableProperty.Create(nameof(CurrentPath), typeof(string), typeof(RootLayout), "/",
             propertyChanged: (bindable, oldValue, newValue) =>
@@ -71,10 +77,15 @@ public partial class RootLayout : ContentView
     private bool _navigationEventsSubscribed;
     private bool _pageChromeAttached;
     private bool _sessionChecked;
+    private bool _isMobileSearchLayout;
+    private bool _isMobileSearchOpen;
     private bool _notificationErrorShown;
     private string? _navigationSignature;
     private Footer? _pageFooter;
+    private ContentView? _pageContentHost;
     private ProductCard? _editingProductCard;
+    private CartClient? _headerCartClient;
+    private ScrollView? _headerCartScrollView;
     private string _editingProductApiBaseUrl = string.Empty;
 
     public RootLayout()
@@ -91,6 +102,8 @@ public partial class RootLayout : ContentView
         CloseCartCommand = new Command(() => IsCartOpen = false);
         OpenDrawerCommand = new Command(() => IsDrawerOpen = true);
         CloseDrawerCommand = new Command(() => IsDrawerOpen = false);
+        OpenMobileSearchCommand = new Command(OpenMobileSearch);
+        CloseMobileSearchCommand = new Command(() => IsMobileSearchOpen = false);
         RemoveCartItemCommand = new Command<CommerceCartItem>(item =>
         {
             if (item is not null)
@@ -111,7 +124,8 @@ public partial class RootLayout : ContentView
             if (Application.Current is null) return;
             var isDark = Application.Current.UserAppTheme == AppTheme.Dark
                 || (Application.Current.UserAppTheme == AppTheme.Unspecified && Application.Current.RequestedTheme == AppTheme.Dark);
-            Application.Current.UserAppTheme = isDark ? AppTheme.Light : AppTheme.Dark;
+            AppSettings.SetThemePreference(isDark ? "Light" : "Dark");
+            UpdateNavigationIconSources();
             OnPropertyChanged(nameof(ThemeToggleText));
         });
         LoginCommand = new Command(async () =>
@@ -155,6 +169,29 @@ public partial class RootLayout : ContentView
         InitializeComponent();
         UpdatePageContentWidth();
         UpdateDrawerState(false);
+        _headerCartClient = new CartClient
+        {
+            Items = CommerceCartState.Shared.Items
+        };
+        _headerCartClient.SetBinding(CartClient.ApiBaseUrlProperty, new Binding(nameof(ApiBaseUrl), source: this));
+        _headerCartClient.SetBinding(CartClient.UserIdProperty, new Binding(nameof(CurrentUserId), source: this));
+        _headerCartClient.SetBinding(CartClient.UserRoleProperty, new Binding(nameof(CurrentUserRole), source: this));
+        _headerCartClient.SetBinding(CartClient.IsDesktopDefaultStaffAccountProperty, new Binding(nameof(IsDesktopDefaultStaffAccount), source: this));
+        _headerCartClient.RequestFailed += (_, exception) =>
+            ShowNotification("Cart request failed", exception.Message);
+        _headerCartClient.PaymentConfirmed += (_, _) => IsCartOpen = false;
+        _headerCartClient.AccountRequested += async (_, _) =>
+        {
+            IsCartOpen = false;
+            await NavigateToAsync("/account");
+        };
+        _headerCartScrollView = new ScrollView
+        {
+            Content = _headerCartClient,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Always
+        };
+        MobileCartDrawer.Dismissed += (_, _) => IsCartOpen = false;
+        DesktopCartSheet.Dismissed += (_, _) => IsCartOpen = false;
         UpdateCartDialogState(false);
         _pageFooter = new Footer
         {
@@ -173,14 +210,15 @@ public partial class RootLayout : ContentView
         HeaderSearch.ProductSelected += async (_, product) => await NavigateToAsync($"/products/{Uri.EscapeDataString(product.Id)}");
         HeaderSearch.SearchFailed += (_, _) =>
             ShowNotification("Search unavailable", "Search results couldn't be loaded. Please try again.");
-        DrawerSearch.SearchFailed += (_, _) =>
-            ShowNotification("Search unavailable", "Search results couldn't be loaded. Please try again.");
-        DrawerSearch.ProductSelected += async (_, product) =>
+        MobileHeaderSearch.ProductSelected += async (_, product) =>
         {
-            IsDrawerOpen = false;
+            IsMobileSearchOpen = false;
             await NavigateToAsync($"/products/{Uri.EscapeDataString(product.Id)}");
         };
+        MobileHeaderSearch.SearchFailed += (_, _) =>
+            ShowNotification("Search unavailable", "Search results couldn't be loaded. Please try again.");
         PageNotifications.NavigationRequested += async (_, path) => await NavigateToAsync(path);
+        PageNotifications.PropertyChanged += OnPageNotificationsPropertyChanged;
         PageNotifications.RequestFailed += (_, exception) =>
         {
             if (_notificationErrorShown)
@@ -199,9 +237,18 @@ public partial class RootLayout : ContentView
         if (width > 0)
         {
             UpdatePageContentWidth();
-            var compact = width < 1024;
+            var compact = width < EEE.Components.UI.TailwindScale.BreakpointLg;
             if (IsCompactLayout != compact)
                 IsCompactLayout = compact;
+            var mobileSearchLayout = width < TailwindScale.BreakpointMd;
+            if (IsMobileSearchLayout != mobileSearchLayout)
+            {
+                IsMobileSearchLayout = mobileSearchLayout;
+                if (!mobileSearchLayout)
+                    IsMobileSearchOpen = false;
+                if (IsCartOpen)
+                    UpdateCartDialogState(true);
+            }
         }
     }
 
@@ -210,17 +257,15 @@ public partial class RootLayout : ContentView
         if (PageContentPresenter is null || Width <= 0)
             return;
 
-        if (IsFullBleedContent)
+        PageContentPresenter.WidthRequest = -1;
+        PageContentPresenter.MaximumWidthRequest = double.PositiveInfinity;
+        PageContentPresenter.HorizontalOptions = LayoutOptions.Fill;
+        if (_pageContentHost is not null)
         {
-            PageContentPresenter.WidthRequest = -1;
-            PageContentPresenter.MaximumWidthRequest = double.PositiveInfinity;
-            PageContentPresenter.HorizontalOptions = LayoutOptions.Fill;
-            return;
+            _pageContentHost.MaximumWidthRequest = IsFullBleedContent ? double.PositiveInfinity : 1440;
+            _pageContentHost.WidthRequest = IsFullBleedContent ? -1 : Math.Min(Width, 1440);
+            _pageContentHost.HorizontalOptions = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center;
         }
-
-        PageContentPresenter.MaximumWidthRequest = 1440;
-        PageContentPresenter.WidthRequest = Math.Min(Width, PageContentPresenter.MaximumWidthRequest);
-        PageContentPresenter.HorizontalOptions = LayoutOptions.Center;
     }
 
     public void ShowNotification(string title, string description = "")
@@ -237,9 +282,23 @@ public partial class RootLayout : ContentView
         if (args.PropertyName is nameof(CommerceCartState.ItemCount) or nameof(CommerceCartState.TotalText))
         {
             OnPropertyChanged(nameof(CartButtonText));
+            OnPropertyChanged(nameof(CartCountBadgeText));
             OnPropertyChanged(nameof(CartTotalText));
             OnPropertyChanged(nameof(HasCartItems));
             OnPropertyChanged(nameof(IsCartEmpty));
+        }
+    }
+
+    private void OnPageNotificationsPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName != nameof(NotificationUI.UnreadBadgeText))
+            return;
+
+        var badgeText = PageNotifications.HasUnread ? PageNotifications.UnreadBadgeText : string.Empty;
+        foreach (var item in DesktopNavItems.Concat(SideNavigationItems))
+        {
+            if (item.Route == "/account")
+                item.NotificationBadgeText = badgeText;
         }
     }
 
@@ -247,6 +306,32 @@ public partial class RootLayout : ContentView
     public bool IsFullBleedContent { get => (bool)GetValue(IsFullBleedContentProperty); set => SetValue(IsFullBleedContentProperty, value); }
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
+    public bool IsMobileSearchLayout
+    {
+        get => _isMobileSearchLayout;
+        private set
+        {
+            if (_isMobileSearchLayout == value)
+                return;
+            _isMobileSearchLayout = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ShowMobileSearchButton));
+            OnPropertyChanged(nameof(ShowDesktopHeaderSearch));
+        }
+    }
+    public bool IsMobileSearchOpen
+    {
+        get => _isMobileSearchOpen;
+        private set
+        {
+            if (_isMobileSearchOpen == value)
+                return;
+            _isMobileSearchOpen = value;
+            OnPropertyChanged();
+        }
+    }
+    public bool ShowMobileSearchButton => IsMobileSearchLayout && CanShowHeaderSearch(CurrentPath);
+    public bool ShowDesktopHeaderSearch => !IsMobileSearchLayout && CanShowHeaderSearch(CurrentPath);
     public bool IsCartOpen { get => (bool)GetValue(IsCartOpenProperty); set => SetValue(IsCartOpenProperty, value); }
     public bool IsDrawerOpen { get => (bool)GetValue(IsDrawerOpenProperty); set => SetValue(IsDrawerOpenProperty, value); }
     public bool IsCompactLayout { get => (bool)GetValue(IsCompactLayoutProperty); set => SetValue(IsCompactLayoutProperty, value); }
@@ -262,9 +347,11 @@ public partial class RootLayout : ContentView
     public string CurrentUserName => CommerceSessionState.CurrentUser?.Name ?? "Guest";
     public string CurrentUserRole => CommerceSessionState.CurrentUser?.Role ?? "visitor";
     public string CurrentUserId => CommerceSessionState.CurrentUser?.Id ?? string.Empty;
+    public bool IsDesktopDefaultStaffAccount => OperatingSystem.IsWindows()
+        && CommerceSessionState.CurrentUser?.Id == DesktopSessionDefaults.CreateStaffUser().Id;
     public bool IsHomePage => CurrentPath.Equals("/home", StringComparison.OrdinalIgnoreCase)
         || CurrentPath.Equals("/", StringComparison.OrdinalIgnoreCase);
-    public string CurrentUserAvatarUrl => !string.IsNullOrEmpty(CommerceSessionState.CurrentUser?.AvatarUrl) ? CommerceSessionState.CurrentUser.AvatarUrl : "https://res.cloudinary.com/dc5khnuiu/image/upload/v1752627019/uxokaq0djttd7gsslwj9.png";
+    public string CurrentUserAvatarUrl => !string.IsNullOrEmpty(CommerceSessionState.CurrentUser?.AvatarUrl) ? CommerceSessionState.CurrentUser.AvatarUrl : AppEnvironment.DefaultAvatarUrl;
     public string CurrentUserInitials => !string.IsNullOrWhiteSpace(CommerceSessionState.CurrentUser?.Name) ? CommerceSessionState.CurrentUser.Name[0].ToString().ToUpperInvariant() : "HC";
     public string ThemeToggleText => (Application.Current?.UserAppTheme == AppTheme.Dark || (Application.Current?.UserAppTheme == AppTheme.Unspecified && Application.Current?.RequestedTheme == AppTheme.Dark)) ? "☀️" : "🌙";
     public bool ShowAdvert =>
@@ -274,9 +361,18 @@ public partial class RootLayout : ContentView
         && !CurrentPath.StartsWith("/expenses", StringComparison.OrdinalIgnoreCase);
 
     public ObservableCollection<CommerceCartItem> CartItems => CommerceCartState.Shared.Items;
+    public ImageSource CartIcon => GetNavigationIcon("/cart");
     public string CartButtonText => IsCompactLayout
         ? $"🛒 {CommerceCartState.Shared?.ItemCount ?? 0}"
         : $"Cart ({CommerceCartState.Shared?.ItemCount ?? 0})";
+    public string CartCountBadgeText
+    {
+        get
+        {
+            var count = CommerceCartState.Shared?.ItemCount ?? 0;
+            return count > 9 ? "9+" : count.ToString(CultureInfo.InvariantCulture);
+        }
+    }
     public string CartTotalText => CommerceCartState.Shared?.TotalText ?? "₦0";
     public bool HasCartItems => CommerceCartState.Shared.Items is { Count: > 0 };
     public bool IsCartEmpty => !HasCartItems;
@@ -285,6 +381,8 @@ public partial class RootLayout : ContentView
     public ICommand CloseCartCommand { get; }
     public ICommand OpenDrawerCommand { get; }
     public ICommand CloseDrawerCommand { get; }
+    public ICommand OpenMobileSearchCommand { get; }
+    public ICommand CloseMobileSearchCommand { get; }
     public ICommand RemoveCartItemCommand { get; }
     public ICommand CheckoutCommand { get; }
     public ICommand HomeCommand { get; }
@@ -307,7 +405,11 @@ public partial class RootLayout : ContentView
     {
         ProductCard.EditRequested -= OnProductEditRequested;
         ProductCard.EditRequested += OnProductEditRequested;
-        AttachPageChromeToScroll();
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeChanged -= OnRequestedThemeChanged;
+            app.RequestedThemeChanged += OnRequestedThemeChanged;
+        }
         UpdateChromeContext();
         if (!_navigationEventsSubscribed)
         {
@@ -322,7 +424,9 @@ public partial class RootLayout : ContentView
             _sessionChecked = true;
             try
             {
-                await CommerceSessionState.GetOrLoadCurrentUserAsync(ApiBaseUrl);
+                var signedInUser = await UtilityApi.GetSignedInUserAsync(ApiBaseUrl);
+                if (signedInUser is not null)
+                    CommerceSessionState.CurrentUser = signedInUser;
             }
             catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
             {
@@ -330,10 +434,6 @@ public partial class RootLayout : ContentView
 #if !WINDOWS
                 CommerceSessionState.CurrentUser = null;
 #endif
-            }
-            finally
-            {
-                CommerceSessionState.MarkSessionChecked();
             }
         }
         else
@@ -345,12 +445,15 @@ public partial class RootLayout : ContentView
                 _ = DesktopSyncDatabase.SetUserAsync(CommerceSessionState.CurrentUser.Id);
 #endif
         }
+        UpdateNavigationItems();
         NotifyUserStateChanged();
     }
 
     private void OnUnloaded(object? sender, EventArgs args)
     {
         ProductCard.EditRequested -= OnProductEditRequested;
+        if (Application.Current is { } app)
+            app.RequestedThemeChanged -= OnRequestedThemeChanged;
         if (!_navigationEventsSubscribed)
             return;
         CommerceSessionState.CurrentUserChanged -= OnCurrentUserChanged;
@@ -431,6 +534,34 @@ public partial class RootLayout : ContentView
             NotifyUserStateChanged();
         });
 
+    private void OpenMobileSearch()
+    {
+        IsDrawerOpen = false;
+        IsMobileSearchOpen = true;
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(100), MobileHeaderSearch.FocusSearchInput);
+    }
+
+    private static bool CanShowHeaderSearch(string path)
+    {
+        var route = path.Split('?', '#')[0];
+        var isSearchPage = route == "/"
+            || route.Equals("/home", StringComparison.OrdinalIgnoreCase)
+            || route.Equals("/store", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/store/", StringComparison.OrdinalIgnoreCase)
+            || route.Equals("/products", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/products/", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/supermarket", StringComparison.OrdinalIgnoreCase);
+        var isInventoryPage = route.StartsWith("/inventory/", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/stock", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/sales", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/multisales", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/count", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/expenses", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/vitals", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/staff", StringComparison.OrdinalIgnoreCase);
+        return isSearchPage && !isInventoryPage;
+    }
+
     private void NotifyUserStateChanged()
     {
         OnPropertyChanged(nameof(IsAdminUser));
@@ -439,6 +570,7 @@ public partial class RootLayout : ContentView
         OnPropertyChanged(nameof(CurrentUserName));
         OnPropertyChanged(nameof(CurrentUserRole));
         OnPropertyChanged(nameof(CurrentUserId));
+        OnPropertyChanged(nameof(IsDesktopDefaultStaffAccount));
         OnPropertyChanged(nameof(CurrentUserAvatarUrl));
         OnPropertyChanged(nameof(CurrentUserInitials));
         OnPropertyChanged(nameof(ThemeToggleText));
@@ -455,19 +587,41 @@ public partial class RootLayout : ContentView
 
     private void UpdateCartDialogState(bool isOpen)
     {
-        if (CartDialog is not null)
+        if (MobileCartDrawer is null || DesktopCartSheet is null)
+            return;
+
+        var isMobile = IsMobileSearchLayout;
+        if (isOpen && _headerCartScrollView is not null)
         {
-            CartDialog.IsOpen = isOpen;
-            CartDialog.IsVisible = isOpen;
-            CartDialog.InputTransparent = !isOpen;
+            if (isMobile)
+            {
+                if (!ReferenceEquals(MobileCartDrawer.BodyContent, _headerCartScrollView))
+                {
+                    DesktopCartSheet.BodyContent = null;
+                    MobileCartDrawer.BodyContent = _headerCartScrollView;
+                }
+                if (Height > 0)
+                    MobileCartDrawer.DrawerHeight = Math.Max(320, Math.Min(Height - 8, 760));
+            }
+            else if (!ReferenceEquals(DesktopCartSheet.BodyContent, _headerCartScrollView))
+            {
+                MobileCartDrawer.BodyContent = null;
+                DesktopCartSheet.BodyContent = _headerCartScrollView;
+            }
         }
+
+        MobileCartDrawer.IsOpen = isOpen && isMobile;
+        DesktopCartSheet.IsOpen = isOpen && !isMobile;
     }
 
     private void UpdateChromeContext()
     {
         PageNav.CurrentPath = CurrentPath;
         PageNavbar.SearchContent = HeaderSearch;
+        PageNavbar.IsSearchVisible = ShowDesktopHeaderSearch;
         UpdateItemsActiveState();
+        OnPropertyChanged(nameof(ShowMobileSearchButton));
+        OnPropertyChanged(nameof(ShowDesktopHeaderSearch));
         OnPropertyChanged(nameof(ShowAdvert));
         if (_pageFooter is not null)
             _pageFooter.CurrentPath = CurrentPath;
@@ -481,12 +635,26 @@ public partial class RootLayout : ContentView
         var scrollView = FindScrollView(PageContent);
         if (scrollView is not null)
         {
-            if (scrollView.Content is Layout layout)
+            if (scrollView.Content is View existingContent)
             {
-                if (!layout.Children.Contains(_pageFooter))
-                    layout.Children.Add(_pageFooter);
+                scrollView.Content = null;
+                _pageContentHost = new ContentView
+                {
+                    Content = existingContent,
+                    HorizontalOptions = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center,
+                    MaximumWidthRequest = IsFullBleedContent ? double.PositiveInfinity : 1440,
+                    WidthRequest = IsFullBleedContent ? -1 : Math.Min(Width, 1440)
+                };
+                var contentWithFooter = new VerticalStackLayout
+                {
+                    Spacing = 0,
+                    HorizontalOptions = LayoutOptions.Fill
+                };
+                contentWithFooter.Children.Add(_pageContentHost);
+                contentWithFooter.Children.Add(_pageFooter);
+                scrollView.Content = contentWithFooter;
             }
-            else if (scrollView.Content is null)
+            else
             {
                 scrollView.Content = _pageFooter;
             }
@@ -563,38 +731,38 @@ public partial class RootLayout : ContentView
 
             if (hasInventoryAccess)
             {
-                AddDesktopNavigation("/home", "Home", "⌂");
-                AddDesktopNavigation("/store", "Store", "▤");
-                AddDesktopNavigation("/about", "About", "ⓘ");
-                AddDesktopNavigation("/contact", "Contact", "✆");
-                AddDesktopNavigation("/blog", "Blog", "▤");
-                AddDesktopNavigation("/account", "Account", "●");
-                AddDesktopNavigation("/stock", "Stock", "▦");
-                AddDesktopNavigation("/sales", "Sales", "$ ");
-                AddDesktopNavigation("/count", "Count", "☷");
-                AddDesktopNavigation("/stock/products", "Products", "◇");
-                AddDesktopNavigation("/expenses", "Expenses", "◉");
-                AddDesktopNavigation("/inventory/analytics", "Analytics", "▥");
-#if WINDOWS
-                AddDesktopNavigation("/sync", "Database sync", "⟳");
-#endif
+                AddDesktopInventoryNavigation();
+                AddDesktopGeneralNavigation();
                 if (isAdmin)
                 {
                     AddDesktopNavigation("/admin", "Administration", "⚙");
                     AddDesktopNavigation("/admin/analytics", "Store analytics", "▦");
                     AddDesktopNavigation("/sheet", "Data sheet", "▧");
                 }
+                AddDesktopGeneralSecondaryNavigation();
             }
             else
             {
-                AddDesktopNavigation("/home", "Home", "⌂");
-                AddDesktopNavigation("/store", "Store", "▤");
-                AddDesktopNavigation("/about", "About", "ⓘ");
-                AddDesktopNavigation("/contact", "Contact", "✆");
-                AddDesktopNavigation("/blog", "Blog", "▤");
-                AddDesktopNavigation("/account", "Account", "●");
+                AddDesktopGeneralNavigation(includeSecondary: true);
 #if WINDOWS
                 AddDesktopNavigation("/sync", "Database sync", "⟳");
+#endif
+            }
+
+            if (hasInventoryAccess)
+            {
+                AddSideNavigation("/stock", "Stock", "▦");
+                AddSideNavigation("/sales", "Sales", "$");
+                AddSideNavigation("/count", "Stock count", "☷");
+                AddSideNavigation("/stock/products", "Inventory products", "◇");
+                AddSideNavigation("/expenses", "Expenses", "◉");
+                AddSideNavigation("/vitals", "Blood pressure tracker", "♡");
+                AddSideNavigation("/staff", "Register customer", "♙");
+                AddSideNavigation("/sales/all", "All sales", "▤");
+                AddSideNavigation("/inventory/analytics", "Inventory analytics", "▥");
+                AddSideNavigation("/stock/all", "All stock", "▤");
+#if WINDOWS
+                AddSideNavigation("/sync", "Database sync", "🔄");
 #endif
             }
 
@@ -605,21 +773,13 @@ public partial class RootLayout : ContentView
             AddSideNavigation("/cart", "Cart", "🛒");
             AddSideNavigation("/contact", "Contact", "💬");
             AddSideNavigation("/account", "My account", "👤");
+            AddSideNavigation("/settings", "Settings", "⚙");
             AddSideNavigation("/about", "About", "ℹ️");
             AddSideNavigation("/help", "Help", "❓");
             AddSideNavigation("/lunch", "Lunch", "🥗");
             AddSideNavigation("/privacy", "Privacy", "🔒");
             AddSideNavigation("/terms", "Terms", "📄");
             AddSideNavigation("/myui", "UI gallery", "🎨");
-#if WINDOWS
-            AddSideNavigation("/sync", "Database sync", "🔄");
-#endif
-
-            if (!isSignedIn)
-            {
-                AddSideNavigation("/login", "Sign in", "🔑");
-                AddSideNavigation("/signup", "Create account", "✨");
-            }
 
             if (isAdmin)
             {
@@ -640,11 +800,55 @@ public partial class RootLayout : ContentView
             }
         }
         UpdateItemsActiveState();
+        UpdateNavigationIconSources();
         _navigationSignature = signature;
     }
 
     private void AddDesktopNavigation(string route, string title, string icon = "•") =>
         DesktopNavItems.Add(CreateNavigationItem(route, title, icon));
+
+    private void AddDesktopGeneralNavigation(bool includeSecondary = false)
+    {
+        AddDesktopNavigation("/home", "Home", "⌂");
+        AddDesktopNavigation("/store", "Store", "▤");
+        AddDesktopNavigation("/about", "About", "ⓘ");
+        AddDesktopNavigation("/contact", "Contact", "✆");
+        AddDesktopNavigation("/blog", "Blog", "▤");
+        AddDesktopNavigation("/account", "Account", "●");
+        AddDesktopNavigation("/settings", "Settings", "⚙");
+        if (!includeSecondary)
+            return;
+
+        AddDesktopGeneralSecondaryNavigation();
+    }
+
+    private void AddDesktopGeneralSecondaryNavigation()
+    {
+        AddDesktopNavigation("/products", "Products", "◇");
+        AddDesktopNavigation("/cart", "Cart", "🛒");
+        AddDesktopNavigation("/help", "Help", "❓");
+        AddDesktopNavigation("/lunch", "Lunch", "🥗");
+        AddDesktopNavigation("/privacy", "Privacy", "🔒");
+        AddDesktopNavigation("/terms", "Terms", "📄");
+        AddDesktopNavigation("/myui", "UI gallery", "🎨");
+    }
+
+    private void AddDesktopInventoryNavigation()
+    {
+        AddDesktopNavigation("/stock", "Stock", "▦");
+        AddDesktopNavigation("/sales", "Sales", "$");
+        AddDesktopNavigation("/count", "Count", "☷");
+        AddDesktopNavigation("/stock/products", "Inventory products", "◇");
+        AddDesktopNavigation("/expenses", "Expenses", "◉");
+        AddDesktopNavigation("/vitals", "Vitals", "♡");
+        AddDesktopNavigation("/staff", "Register customer", "♙");
+        AddDesktopNavigation("/sales/all", "All sales", "▤");
+        AddDesktopNavigation("/inventory/analytics", "Inventory analytics", "▥");
+        AddDesktopNavigation("/stock/all", "All stock", "▤");
+#if WINDOWS
+        AddDesktopNavigation("/sync", "Database sync", "⟳");
+#endif
+    }
 
     private void AddSideNavigation(string route, string title, string icon = "•") =>
         SideNavigationItems.Add(CreateNavigationItem(route, title, icon));
@@ -658,29 +862,15 @@ public partial class RootLayout : ContentView
         PageNav?.UpdateActiveStates();
     }
 
-    private UtilityNavigationItem CreateNavigationItem(string route, string title, string icon = "") =>
-        new()
+    private UtilityNavigationItem CreateNavigationItem(string route, string title, string icon = "")
+    {
+        var item = new UtilityNavigationItem
         {
             Name = title,
             Title = title,
             Route = route,
             Icon = icon,
-            NavIcon = NavigationIconSource.Get(route switch
-            {
-                "/home" => "nav_home",
-                "/store" => "nav_store",
-                "/about" => "nav_about",
-                "/contact" => "nav_contact",
-                "/blog" => "nav_blog",
-                "/account" => "nav_account",
-                "/products" or "/stock" or "/stock/products" => "nav_products",
-                "/sales" => "nav_sales",
-                "/count" => "nav_count",
-                "/expenses" => "nav_expenses",
-                "/inventory/analytics" or "/admin/analytics" => "nav_analytics",
-                "/sync" => "nav_sync",
-                _ => "nav_more"
-            }),
+            NavIcon = GetNavigationIcon(route),
             IsActive = NavigationUtility.IsActiveRoute(CurrentPath, route),
             Command = new Command(async () =>
             {
@@ -688,6 +878,47 @@ public partial class RootLayout : ContentView
                 await NavigateToAsync(route);
             })
         };
+        if (route == "/account" && PageNotifications?.HasUnread == true)
+            item.NotificationBadgeText = PageNotifications.UnreadBadgeText;
+        return item;
+    }
+
+    private void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs args) =>
+        UpdateNavigationIconSources();
+
+    private void UpdateNavigationIconSources()
+    {
+        foreach (var item in DesktopNavItems.Concat(SideNavigationItems))
+            item.NavIcon = GetNavigationIcon(item.Route);
+        PageNav?.UpdateThemeIcons();
+        OnPropertyChanged(nameof(CartIcon));
+    }
+
+    private static ImageSource GetNavigationIcon(string route)
+    {
+        var icon = route switch
+        {
+            "/home" => "nav_home",
+            "/store" => "nav_store",
+            "/about" => "nav_about",
+            "/contact" => "nav_contact",
+            "/blog" => "nav_blog",
+            "/account" => "nav_account",
+            "/cart" => "nav_cart",
+            "/settings" => "nav_settings",
+            "/products" or "/stock" or "/stock/products" => "nav_products",
+            "/sales" or "/sales/all" => "nav_sales",
+            "/count" => "nav_count",
+            "/expenses" => "nav_expenses",
+            "/inventory/analytics" or "/admin/analytics" => "nav_analytics",
+            "/sync" => "nav_sync",
+            _ => "nav_more"
+        };
+        var isDark = Application.Current is { } app
+            && (app.UserAppTheme == AppTheme.Dark
+                || (app.UserAppTheme == AppTheme.Unspecified && app.RequestedTheme == AppTheme.Dark));
+        return NavigationIconSource.Get(isDark ? $"{icon}_dark" : icon);
+    }
 
     public async Task NavigateToAsync(string path)
     {
@@ -762,6 +993,12 @@ public partial class RootLayout : ContentView
         if (route.Equals("account", StringComparison.OrdinalIgnoreCase))
         {
             await NavigateShellAsync("account");
+            return;
+        }
+
+        if (route.Equals("settings", StringComparison.OrdinalIgnoreCase))
+        {
+            await NavigateShellAsync("settings");
             return;
         }
 

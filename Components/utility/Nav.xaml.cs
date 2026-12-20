@@ -52,10 +52,16 @@ public partial class Nav : ContentView
         OverflowItems.Clear();
         if (Items is not null)
         {
-            foreach (var item in Items.Take(PrimaryItemLimit)) PrimaryItems.Add(item);
-            foreach (var item in Items.Skip(PrimaryItemLimit)) OverflowItems.Add(item);
+            var primaryItems = Items.Take(PrimaryItemLimit).ToList();
+
+            var primarySet = primaryItems.ToHashSet();
+            foreach (var item in primaryItems)
+                PrimaryItems.Add(item);
+            foreach (var item in Items.Where(item => !primarySet.Contains(item)))
+                OverflowItems.Add(item);
         }
         OnPropertyChanged(nameof(HasOverflowItems));
+        OnPropertyChanged(nameof(HasActiveOverflowItem));
         IsOverflowOpen = false;
     }
 
@@ -68,18 +74,26 @@ public partial class Nav : ContentView
         {
             item.IsActive = NavigationUtility.IsActiveRoute(CurrentPath, item.Route);
         }
+        OnPropertyChanged(nameof(HasActiveOverflowItem));
     }
 
     public ObservableCollection<UtilityNavigationItem> Items { get => (ObservableCollection<UtilityNavigationItem>)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
     public ObservableCollection<UtilityNavigationItem> PrimaryItems { get; }
     public ObservableCollection<UtilityNavigationItem> OverflowItems { get; }
-    public ImageSource MoreIcon { get; } = NavigationIconSource.Get("nav_more");
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
     public ICommand NavigateCommand { get; }
     public ICommand ToggleOverflowCommand { get; }
+    public ImageSource MoreIcon => NavigationIconSource.Get(IsDarkTheme ? "nav_more_dark" : "nav_more");
     public bool IsOverflowOpen { get => _isOverflowOpen; set { if (_isOverflowOpen == value) return; _isOverflowOpen = value; OnPropertyChanged(); } }
-    public bool HasOverflowItems => OverflowItems.Count > 0;
+    public bool HasOverflowItems => OverflowItems?.Count > 0;
+    public bool HasActiveOverflowItem => OverflowItems?.Any(item => item.IsActive) == true;
     public event Action<object?, Exception>? NavigationFailed;
+
+    public void UpdateThemeIcons() => OnPropertyChanged(nameof(MoreIcon));
+
+    private static bool IsDarkTheme => Application.Current is { } app
+        && (app.UserAppTheme == AppTheme.Dark
+            || (app.UserAppTheme == AppTheme.Unspecified && app.RequestedTheme == AppTheme.Dark));
 
     private async Task NavigateAsync(UtilityNavigationItem? item)
     {

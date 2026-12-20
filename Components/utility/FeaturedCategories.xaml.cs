@@ -16,7 +16,7 @@ public partial class FeaturedCategories : DeferredContentView
     private bool _hasLoaded;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(FeaturedCategories), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(FeaturedCategories), false, propertyChanged: OnAdminChanged);
-    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedCategories), true);
+    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(FeaturedCategories), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(FeaturedCategories), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(FeaturedCategories), string.Empty);
     public static readonly BindableProperty HasCategoriesProperty = BindableProperty.Create(nameof(HasCategories), typeof(bool), typeof(FeaturedCategories), false);
@@ -119,9 +119,9 @@ public partial class FeaturedCategories : DeferredContentView
         try
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=category&limit=100");
-            using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var values = await response.Content.ReadFromJsonAsync<List<DiscoveryCategory>>(JsonOptions)
-                ?? throw new JsonException("Category API returned an invalid response.");
+            using var response = await UtilityApi.SendAsync(
+                HttpMethod.Get, uri, (object?)null, useLocalData: false);
+            var values = await UtilityApi.ReadJsonAsync<List<DiscoveryCategory>>(response.Content, JsonOptions);
             Categories.Clear();
             foreach (var category in values)
                 Categories.Add(new CategoryCardView(category));
@@ -222,8 +222,7 @@ public partial class FeaturedCategories : DeferredContentView
             using var response = _imageFile is null
                 ? await UtilityApi.SendAsync(method, UtilityApi.CreateUri(ApiBaseUrl, path), payload)
                 : await UtilityApi.SendFileAsync(method, UtilityApi.CreateUri(ApiBaseUrl, path), _imageFile, CreateCategoryFields());
-            var saved = await response.Content.ReadFromJsonAsync<DiscoveryCategory>(JsonOptions)
-                ?? throw new JsonException("Category API returned an invalid saved record.");
+            var saved = await UtilityApi.ReadJsonAsync<DiscoveryCategory>(response.Content, JsonOptions);
             ReplaceCategory(saved);
             HasCategories = Categories.Count > 0;
             RefreshVisibleCategories();

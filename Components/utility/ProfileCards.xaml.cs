@@ -1,3 +1,5 @@
+using EEE.Components.UI;
+
 namespace EEE.Components.Utility;
 
 public partial class ProfileCards : ContentView
@@ -18,7 +20,7 @@ public partial class ProfileCards : ContentView
             if (string.IsNullOrWhiteSpace(ProfileImage))
                 return null;
             return Uri.TryCreate(ProfileImage, UriKind.Absolute, out var uri)
-                ? ImageSource.FromUri(uri)
+                ? CachedImage.CreateUriSource(uri)
                 : ImageSource.FromFile(ProfileImage);
         }
     }

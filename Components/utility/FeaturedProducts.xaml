@@ -9,63 +9,67 @@
                          BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}"
                          IsVisible="{Binding ShouldShow, Source={x:Reference Root}}"
                          ui:TailwindStyle.Classes="py-12 md:py-20">
-        <Grid ColumnDefinitions="*,Auto" Padding="16,0"
-              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+        <ui:TailwindFlexLayout Direction="Column" Wrap="Wrap" Gap="{StaticResource TWSpacing4}" Padding="16,0"
+                               ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto flex-col md:flex-row md:items-end md:justify-between gap-4">
             <VerticalStackLayout Spacing="4">
                 <Label Text="Featured Products" FontSize="24" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Label Text="Products selected for you by our team"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             </VerticalStackLayout>
-            <ui:Button Grid.Column="1" Text="View All  →" Variant="Ghost" VerticalOptions="End"
+            <ui:Button Text="View All  →" Variant="Ghost" VerticalOptions="End"
                        Command="{Binding NavigateCommand, Source={x:Reference Root}}"
                        CommandParameter="/store?featured=true" />
-        </Grid>
+        </ui:TailwindFlexLayout>
 
-        <ui:TailwindGrid IsVisible="{Binding ShowSkeleton, Source={x:Reference Root}}"
-                         Columns="2" MediumColumns="3" LargeColumns="5" Gap="{StaticResource TWSpacing6}"
-                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4">
-            <Border Padding="12" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                    StrokeShape="RoundRectangle 16" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                <VerticalStackLayout Spacing="10">
-                    <ui:SkeletonPlaceholder HeightRequest="164" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="18" WidthRequest="140" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="14" WidthRequest="100" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                </VerticalStackLayout>
-            </Border>
-            <Border Padding="12" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                    StrokeShape="RoundRectangle 16" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                <VerticalStackLayout Spacing="10">
-                    <ui:SkeletonPlaceholder HeightRequest="164" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="18" WidthRequest="140" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="14" WidthRequest="100" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                </VerticalStackLayout>
-            </Border>
-            <Border Padding="12" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                    StrokeShape="RoundRectangle 16" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                <VerticalStackLayout Spacing="10">
-                    <ui:SkeletonPlaceholder HeightRequest="164" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="18" WidthRequest="140" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="14" WidthRequest="100" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                </VerticalStackLayout>
-            </Border>
-            <Border Padding="12" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                    StrokeShape="RoundRectangle 16" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                <VerticalStackLayout Spacing="10">
-                    <ui:SkeletonPlaceholder HeightRequest="164" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="18" WidthRequest="140" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="14" WidthRequest="100" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                </VerticalStackLayout>
-            </Border>
-            <Border Padding="12" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                    StrokeShape="RoundRectangle 16" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                <VerticalStackLayout Spacing="10">
-                    <ui:SkeletonPlaceholder HeightRequest="164" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="18" WidthRequest="140" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                    <ui:SkeletonPlaceholder HeightRequest="14" WidthRequest="100" IsActive="{Binding ShowSkeleton, Source={x:Reference Root}}" />
-                </VerticalStackLayout>
-            </Border>
-        </ui:TailwindGrid>
+        <ScrollView Orientation="Horizontal" HeightRequest="430" HorizontalScrollBarVisibility="Never"
+                    IsVisible="{Binding ShowSkeleton, Source={x:Reference Root}}"
+                    ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4">
+            <HorizontalStackLayout HeightRequest="430" Spacing="16">
+                <Border WidthRequest="220" HeightRequest="410" Padding="12"
+                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                        StrokeShape="RoundRectangle 16" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                    <VerticalStackLayout Spacing="10">
+                        <ui:SkeletonPlaceholder HeightRequest="164" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="18" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="14" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="14" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="10" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="26" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="34" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="36" IsActive="True" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border WidthRequest="220" HeightRequest="410" Padding="12"
+                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                        StrokeShape="RoundRectangle 16" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                    <VerticalStackLayout Spacing="10">
+                        <ui:SkeletonPlaceholder HeightRequest="164" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="18" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="14" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="14" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="10" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="26" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="34" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="36" IsActive="True" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border WidthRequest="220" HeightRequest="410" Padding="12"
+                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                        StrokeShape="RoundRectangle 16" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
+                    <VerticalStackLayout Spacing="10">
+                        <ui:SkeletonPlaceholder HeightRequest="164" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="18" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="14" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="14" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="10" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="26" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="34" IsActive="True" />
+                        <ui:SkeletonPlaceholder HeightRequest="36" IsActive="True" />
+                    </VerticalStackLayout>
+                </Border>
+            </HorizontalStackLayout>
+        </ScrollView>
 
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
@@ -76,13 +80,13 @@
                HorizontalOptions="Center"
                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
 
-        <HorizontalStackLayout HorizontalOptions="Center" Spacing="8"
+        <ui:TailwindFlexLayout Direction="Row" Wrap="Wrap" HorizontalOptions="Center" Gap="{StaticResource TWSpacing2}"
                                IsVisible="{Binding IsAdmin, Source={x:Reference Root}}">
             <ui:Button Text="Manage Home Sections" Variant="Outline"
                        Command="{Binding ManageSectionsCommand, Source={x:Reference Root}}" />
             <ui:Button Text="Refresh sections" Variant="Outline"
                        Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
-        </HorizontalStackLayout>
+        </ui:TailwindFlexLayout>
 
         <ui:AutoPlayCarousel x:Name="FeaturedProductsCarousel"
                              ItemsSource="{Binding Products, Source={x:Reference Root}}"

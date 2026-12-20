@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows.Input;
+using System.Collections.ObjectModel;
 using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
@@ -12,9 +13,13 @@ public partial class AccountPage : ContentPage
     private bool _isSignedIn;
     private bool _isSigningUp;
     private bool _isLoading;
+    private bool _isAuthFormOpen;
     private bool _hasStatus;
     private string _statusMessage = string.Empty;
     private CommerceChatUser? _currentUser;
+    private bool _isAffiliateHistoryLoading;
+    private int _totalAffiliateReferrals;
+    private double _totalAffiliatePayouts;
 
     public AccountPage()
     {
@@ -24,11 +29,17 @@ public partial class AccountPage : ContentPage
         OpenSalesCommand = new Command(async () => await PageLayout.NavigateToAsync("/sales"));
         OpenStockCommand = new Command(async () => await PageLayout.NavigateToAsync("/stock"));
         CopyAffiliateLinkCommand = new Command(async () => await CopyAffiliateLinkAsync());
+        CopyAffiliateIdCommand = new Command(async () => await CopyAffiliateIdAsync());
         ExportCsvCommand = new Command(async () => await ExportAccountCsvAsync());
         OpenOrdersCommand = new Command(async () => await PageLayout.NavigateToAsync("/orders"));
         OpenCartCommand = new Command(async () => await PageLayout.NavigateToAsync("/cart"));
         OpenSupportCommand = new Command(async () => await PageLayout.NavigateToAsync("/contact"));
-        AccountLogin.SignUpHostCommand = new Command(() => IsSigningUp = true);
+        OpenPharmacistCommand = new Command(async () => await PageLayout.NavigateToAsync("/pharmacist"));
+        OpenSettingsCommand = new Command(async () => await PageLayout.NavigateToAsync("/settings"));
+        OpenLoginCommand = new Command(() => OpenAuthForm(signUp: false));
+        OpenSignupCommand = new Command(() => OpenAuthForm(signUp: true));
+        CloseAuthFormCommand = new Command(() => IsAuthFormOpen = false);
+        AccountLogin.SignUpHostCommand = new Command(() => OpenAuthForm(signUp: true));
         AccountLogin.LoginSucceeded += (_, user) => SetCurrentUser(user);
         AccountLogin.RequestFailed += (_, exception) => SetStatus(exception.Message);
         AccountSignup.LoginRequested += (_, _) => IsSigningUp = false;
@@ -47,8 +58,39 @@ public partial class AccountPage : ContentPage
                 CurrentUser.Contact = profile.Contact;
                 CurrentUser.Role = profile.Role;
                 CurrentUser.AvatarUrl = profile.AvatarUrl;
+                CurrentUser.FacilityName = profile.FacilityName;
+                CurrentUser.FacilityAddress = profile.FacilityAddress;
+                CurrentUser.FacilityRegNumber = profile.FacilityRegNumber;
+                if (!string.IsNullOrWhiteSpace(EditProfile.Address)
+                    || !string.IsNullOrWhiteSpace(EditProfile.City)
+                    || !string.IsNullOrWhiteSpace(EditProfile.State))
+                {
+                    var address = CurrentUser.Addresses.FirstOrDefault();
+                    if (address is null)
+                    {
+                        address = new CommerceShippingAddress();
+                        CurrentUser.Addresses.Add(address);
+                    }
+                    address.Address = EditProfile.Address;
+                    address.City = EditProfile.City;
+                    address.State = EditProfile.State;
+                    address.Country = EditProfile.Country;
+                    address.Zip = EditProfile.Zip;
+                    address.Phone = EditProfile.AddressPhone;
+                }
                 OnPropertyChanged(nameof(CurrentUser));
                 OnPropertyChanged(nameof(RoleText));
+                OnPropertyChanged(nameof(AccountType));
+                OnPropertyChanged(nameof(HasVerificationStatus));
+                OnPropertyChanged(nameof(VerificationText));
+                OnPropertyChanged(nameof(IsWholesaler));
+                OnPropertyChanged(nameof(HasShippingAddress));
+                OnPropertyChanged(nameof(HasNoShippingAddress));
+                OnPropertyChanged(nameof(HasAdditionalAddresses));
+                OnPropertyChanged(nameof(AdditionalAddresses));
+                OnPropertyChanged(nameof(PrimaryAddressText));
+                OnPropertyChanged(nameof(PrimaryAddressDetails));
+                OnPropertyChanged(nameof(CurrentAvatarUrl));
                 OnPropertyChanged(nameof(HasInventoryAccess));
                 OnPropertyChanged(nameof(IsCustomer));
                 OnPropertyChanged(nameof(IsAdmin));
@@ -67,6 +109,7 @@ public partial class AccountPage : ContentPage
             EditProfile.UserProfile.AvatarUrl = imageUrl;
             EditProfile.AvatarUrl = imageUrl;
             OnPropertyChanged(nameof(CurrentUser));
+            OnPropertyChanged(nameof(CurrentAvatarUrl));
             CommerceSessionState.CurrentUser = CurrentUser;
         };
         ProfilePhoto.UploadFailed += (_, exception) => SetStatus(exception.Message);
@@ -82,9 +125,11 @@ public partial class AccountPage : ContentPage
             CurrentUser.Role = request.Role;
             OnPropertyChanged(nameof(CurrentUser));
             OnPropertyChanged(nameof(RoleText));
+            OnPropertyChanged(nameof(AccountType));
             OnPropertyChanged(nameof(HasInventoryAccess));
             OnPropertyChanged(nameof(IsCustomer));
             OnPropertyChanged(nameof(IsAdmin));
+            OnPropertyChanged(nameof(IsWholesaler));
             CommerceSessionState.CurrentUser = CurrentUser;
         };
         UpgradeAccount.SubmissionFailed += (_, exception) => SetStatus(exception.Message);
@@ -105,7 +150,24 @@ public partial class AccountPage : ContentPage
             _currentUser = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(WalletBalanceText));
+            OnPropertyChanged(nameof(WalletTitle));
+            OnPropertyChanged(nameof(AffiliateEarningsText));
+            OnPropertyChanged(nameof(AffiliatePerformanceSummary));
+            OnPropertyChanged(nameof(IsAffiliate));
+            OnPropertyChanged(nameof(HasNoAffiliateReferrals));
+            OnPropertyChanged(nameof(HasNoAffiliatePayouts));
             OnPropertyChanged(nameof(RoleText));
+            OnPropertyChanged(nameof(AccountType));
+            OnPropertyChanged(nameof(HasVerificationStatus));
+            OnPropertyChanged(nameof(VerificationText));
+            OnPropertyChanged(nameof(IsWholesaler));
+            OnPropertyChanged(nameof(HasShippingAddress));
+            OnPropertyChanged(nameof(HasNoShippingAddress));
+            OnPropertyChanged(nameof(HasAdditionalAddresses));
+            OnPropertyChanged(nameof(AdditionalAddresses));
+            OnPropertyChanged(nameof(PrimaryAddressText));
+            OnPropertyChanged(nameof(PrimaryAddressDetails));
+            OnPropertyChanged(nameof(CurrentAvatarUrl));
             OnPropertyChanged(nameof(HasInventoryAccess));
             OnPropertyChanged(nameof(IsCustomer));
             OnPropertyChanged(nameof(IsAdmin));
@@ -128,6 +190,65 @@ public partial class AccountPage : ContentPage
         SetStatus("Affiliate link copied.");
     }
 
+    private async Task CopyAffiliateIdAsync()
+    {
+        if (string.IsNullOrWhiteSpace(AffiliateId))
+        {
+            SetStatus("The affiliate ID is unavailable.");
+            return;
+        }
+
+        await Clipboard.Default.SetTextAsync(AffiliateId);
+        SetStatus("Affiliate ID copied.");
+    }
+
+    private async Task LoadAffiliateHistoryAsync()
+    {
+        var affiliateUser = CurrentUser;
+        if (_isAffiliateHistoryLoading || affiliateUser?.IsAffiliate != true)
+            return;
+
+        var userId = affiliateUser.Id;
+        _isAffiliateHistoryLoading = true;
+        OnPropertyChanged(nameof(HasNoAffiliateReferrals));
+        OnPropertyChanged(nameof(HasNoAffiliatePayouts));
+        try
+        {
+            var referralsUri = UtilityApi.CreateUri(PageLayout.ApiBaseUrl, "api/affiliate/referrals");
+            var payoutsUri = UtilityApi.CreateUri(PageLayout.ApiBaseUrl, "api/affiliate/payouts");
+            using var referralsResponse = await UtilityApi.SendAsync(HttpMethod.Get, referralsUri, (object?)null);
+            using var payoutsResponse = await UtilityApi.SendAsync(HttpMethod.Get, payoutsUri, (object?)null);
+            var referralsResult = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<AffiliateReferralsResponse>(referralsResponse.Content, JsonOptions)
+                ?? throw new JsonException("The affiliate referrals endpoint returned an empty response.");
+            var payoutsResult = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<AffiliatePayoutsResponse>(payoutsResponse.Content, JsonOptions)
+                ?? throw new JsonException("The affiliate payouts endpoint returned an empty response.");
+            if (!string.Equals(CurrentUser?.Id, userId, StringComparison.Ordinal)
+                || CurrentUser?.IsAffiliate != true)
+                return;
+
+            _totalAffiliateReferrals = referralsResult.Referrals.Count;
+            AffiliateReferrals.Clear();
+            foreach (var referral in referralsResult.Referrals.Take(8))
+                AffiliateReferrals.Add(referral);
+
+            AffiliatePayouts.Clear();
+            foreach (var payout in payoutsResult.Payouts.Take(8))
+                AffiliatePayouts.Add(payout);
+            _totalAffiliatePayouts = payoutsResult.Payouts.Sum(payout => payout.Amount);
+            OnPropertyChanged(nameof(AffiliatePerformanceSummary));
+            OnPropertyChanged(nameof(HasNoAffiliateReferrals));
+            OnPropertyChanged(nameof(HasNoAffiliatePayouts));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+        {
+            SetStatus(exception.Message);
+        }
+        finally
+        {
+            _isAffiliateHistoryLoading = false;
+        }
+    }
+
     private async Task ExportAccountCsvAsync()
     {
         if (CurrentUser is null)
@@ -141,11 +262,11 @@ public partial class AccountPage : ContentPage
             "Name,Email,Phone,Role,AffiliateId",
             string.Join(",", escape(CurrentUser.Name), escape(CurrentUser.Email), escape(CurrentUser.Contact),
                 escape(CurrentUser.Role), escape(CurrentUser.Affiliate?.AffiliateId)));
-        var path = Path.Combine(FileSystem.CacheDirectory, "healthclique-account.csv");
+        var path = Path.Combine(FileSystem.CacheDirectory, $"{AppEnvironment.AppSlug}-account.csv");
         await File.WriteAllTextAsync(path, csv);
         await Share.Default.RequestAsync(new ShareFileRequest
         {
-            Title = "Export HealthClique account",
+            Title = $"Export {AppEnvironment.Name} account",
             File = new ShareFile(path)
         });
         SetStatus("Account CSV is ready to share.");
@@ -161,9 +282,13 @@ public partial class AccountPage : ContentPage
             _isSignedIn = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsSignedOut));
+            OnPropertyChanged(nameof(IsAuthenticatedAccountVisible));
+            OnPropertyChanged(nameof(IsAuthEntryVisible));
+            OnPropertyChanged(nameof(IsAuthChoiceVisible));
             OnPropertyChanged(nameof(IsLoginVisible));
             OnPropertyChanged(nameof(IsSignupVisible));
             OnPropertyChanged(nameof(IsNotAffiliate));
+            OnPropertyChanged(nameof(HasNoShippingAddress));
         }
     }
 
@@ -176,7 +301,7 @@ public partial class AccountPage : ContentPage
         {
             using var response = await UtilityApi.SendAsync(HttpMethod.Get,
                 UtilityApi.CreateUri(PageLayout.ApiBaseUrl, "api/affiliate"), (object?)null);
-            var status = await response.Content.ReadFromJsonAsync<AffiliateStatusResponse>(JsonOptions)
+            var status = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<AffiliateStatusResponse>(response.Content, JsonOptions)
                 ?? throw new JsonException("The affiliate endpoint returned an empty response.");
 
             CurrentUser.IsAffiliate = status.IsAffiliate;
@@ -188,6 +313,8 @@ public partial class AccountPage : ContentPage
             OnPropertyChanged(nameof(AffiliateLink));
             CommerceSessionState.CurrentUser = CurrentUser;
             SetStatus(status.IsAffiliate ? "Affiliate account activated." : "Affiliate status could not be confirmed.");
+            if (status.IsAffiliate)
+                await LoadAffiliateHistoryAsync();
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
@@ -195,7 +322,29 @@ public partial class AccountPage : ContentPage
         }
     }
 
-    public bool IsSignedOut => !IsSignedIn && !IsLoading;
+    public bool IsSignedOut => !IsAuthenticatedAccountVisible && !IsLoading;
+    public bool IsDesktopDefaultStaffAccount => OperatingSystem.IsWindows()
+        && string.Equals(CurrentUser?.Id, AppEnvironment.DesktopStaffId, StringComparison.Ordinal);
+    public string AuthPromptText => IsDesktopDefaultStaffAccount
+        ? "You are using the desktop staff session. Sign in or create an account to switch to your personal account."
+        : "Sign in or create an account to access your personal profile.";
+    public bool IsAuthenticatedAccountVisible => IsSignedIn && !IsDesktopDefaultStaffAccount;
+    public bool IsAuthEntryVisible => !IsSignedIn || IsDesktopDefaultStaffAccount;
+    public bool IsAuthChoiceVisible => IsAuthEntryVisible && !IsAuthFormOpen && !IsLoading;
+    public bool IsAuthFormOpen
+    {
+        get => _isAuthFormOpen;
+        private set
+        {
+            if (_isAuthFormOpen == value)
+                return;
+            _isAuthFormOpen = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsAuthChoiceVisible));
+            OnPropertyChanged(nameof(IsLoginVisible));
+            OnPropertyChanged(nameof(IsSignupVisible));
+        }
+    }
     public bool IsSigningUp
     {
         get => _isSigningUp;
@@ -209,8 +358,8 @@ public partial class AccountPage : ContentPage
             OnPropertyChanged(nameof(IsSignupVisible));
         }
     }
-    public bool IsLoginVisible => !IsSignedIn && !IsSigningUp;
-    public bool IsSignupVisible => !IsSignedIn;
+    public bool IsLoginVisible => IsAuthEntryVisible && IsAuthFormOpen && !IsSigningUp;
+    public bool IsSignupVisible => IsAuthEntryVisible && IsAuthFormOpen && IsSigningUp;
     public bool IsLoading
     {
         get => _isLoading;
@@ -221,12 +370,54 @@ public partial class AccountPage : ContentPage
             _isLoading = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsSignedOut));
+            OnPropertyChanged(nameof(IsAuthChoiceVisible));
             (SignOutCommand as Command)?.ChangeCanExecute();
         }
     }
     public bool HasStatus { get => _hasStatus; private set { _hasStatus = value; OnPropertyChanged(); } }
     public string StatusMessage { get => _statusMessage; private set { _statusMessage = value; OnPropertyChanged(); } }
-    public string RoleText => $"Account type: {CurrentUser?.Role ?? "customer"}";
+    public string RoleText => $"Account type: {AccountType}";
+    public string AccountType => string.Equals(CurrentUser?.Role, "professional", StringComparison.OrdinalIgnoreCase)
+        ? "customer"
+        : CurrentUser?.Role ?? "customer";
+    public bool HasVerificationStatus => string.Equals(CurrentUser?.VerificationStatus, "verified", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(CurrentUser?.VerificationStatus, "pending", StringComparison.OrdinalIgnoreCase);
+    public string VerificationText => string.IsNullOrWhiteSpace(CurrentUser?.VerificationStatus)
+        ? "Unverified"
+        : char.ToUpperInvariant(CurrentUser.VerificationStatus[0]) + CurrentUser.VerificationStatus[1..];
+    public bool IsWholesaler => string.Equals(CurrentUser?.Role, "wholesaler", StringComparison.OrdinalIgnoreCase);
+    public bool HasShippingAddress => CurrentUser?.Addresses.Count > 0;
+    public bool HasNoShippingAddress => IsAuthenticatedAccountVisible && !HasShippingAddress;
+    public bool HasAdditionalAddresses => CurrentUser?.Addresses.Count > 1;
+    public IReadOnlyList<CommerceShippingAddress> AdditionalAddresses =>
+        CurrentUser?.Addresses.Skip(1).ToArray() ?? [];
+    public string PrimaryAddressText => CurrentUser?.Addresses.FirstOrDefault()?.DisplayText ?? string.Empty;
+    public string PrimaryAddressDetails
+    {
+        get
+        {
+            var address = CurrentUser?.Addresses.FirstOrDefault();
+            if (address is null)
+                return string.Empty;
+
+            var details = new List<string>();
+            if (!string.IsNullOrWhiteSpace(address.Zip))
+                details.Add($"ZIP: {address.Zip}");
+            if (!string.IsNullOrWhiteSpace(address.Phone))
+                details.Add($"Phone: {address.Phone}");
+            return string.Join(" · ", details);
+        }
+    }
+    public string CurrentAvatarUrl => string.IsNullOrWhiteSpace(CurrentUser?.AvatarUrl)
+        ? AppEnvironment.DefaultAvatarUrl
+        : CurrentUser.AvatarUrl;
+    public string WalletTitle => $"{AppEnvironment.Name} Wallet";
+    public string AffiliateEarningsText => $"Affiliate earnings: {CurrentUser?.WalletCurrency ?? "₦"}{CurrentUser?.Affiliate?.Earnings ?? 0:N2}";
+    public string AffiliatePerformanceSummary => $"Referrals: {_totalAffiliateReferrals} · Total payouts: {_totalAffiliatePayouts:N2}";
+    public ObservableCollection<CommerceAffiliateReferral> AffiliateReferrals { get; } = [];
+    public ObservableCollection<CommerceAffiliatePayout> AffiliatePayouts { get; } = [];
+    public bool HasNoAffiliateReferrals => IsAffiliate && !_isAffiliateHistoryLoading && AffiliateReferrals.Count == 0;
+    public bool HasNoAffiliatePayouts => IsAffiliate && !_isAffiliateHistoryLoading && AffiliatePayouts.Count == 0;
     public string WalletBalanceText => $"{CurrentUser?.WalletCurrency ?? "₦"}{CurrentUser?.WalletBalance ?? 0:N2}";
     public bool IsAdmin => string.Equals(CurrentUser?.Role, "admin", StringComparison.OrdinalIgnoreCase);
     public bool IsAffiliate => CurrentUser?.IsAffiliate == true;
@@ -236,10 +427,16 @@ public partial class AccountPage : ContentPage
         ? string.Empty
         : $"{PageLayout.ApiBaseUrl.TrimEnd('/')}/?affiliate={Uri.EscapeDataString(AffiliateId)}";
     public ICommand CopyAffiliateLinkCommand { get; }
+    public ICommand CopyAffiliateIdCommand { get; }
     public ICommand ExportCsvCommand { get; }
     public ICommand OpenOrdersCommand { get; }
     public ICommand OpenCartCommand { get; }
     public ICommand OpenSupportCommand { get; }
+    public ICommand OpenPharmacistCommand { get; }
+    public ICommand OpenSettingsCommand { get; }
+    public ICommand OpenLoginCommand { get; }
+    public ICommand OpenSignupCommand { get; }
+    public ICommand CloseAuthFormCommand { get; }
     public bool HasInventoryAccess => IsAdmin || string.Equals(CurrentUser?.Role, "staff", StringComparison.OrdinalIgnoreCase);
     public bool IsCustomer => CurrentUser is not null && !HasInventoryAccess
         && !CurrentUser.Role.Equals("professional", StringComparison.OrdinalIgnoreCase)
@@ -304,8 +501,26 @@ public partial class AccountPage : ContentPage
         CurrentUser = user;
         IsSignedIn = user is not null;
         CommerceSessionState.CurrentUser = user;
+        if (user is not null && !string.Equals(user.Id, AppEnvironment.DesktopStaffId, StringComparison.Ordinal))
+            IsAuthFormOpen = false;
+        OnPropertyChanged(nameof(IsDesktopDefaultStaffAccount));
+        OnPropertyChanged(nameof(AuthPromptText));
+        OnPropertyChanged(nameof(IsAuthenticatedAccountVisible));
+        OnPropertyChanged(nameof(IsAuthEntryVisible));
+        OnPropertyChanged(nameof(IsAuthChoiceVisible));
+        OnPropertyChanged(nameof(IsLoginVisible));
+        OnPropertyChanged(nameof(IsSignupVisible));
+        OnPropertyChanged(nameof(HasNoAffiliateReferrals));
+        OnPropertyChanged(nameof(HasNoAffiliatePayouts));
         if (user is null)
         {
+            AffiliateReferrals.Clear();
+            AffiliatePayouts.Clear();
+            _totalAffiliateReferrals = 0;
+            _totalAffiliatePayouts = 0;
+            OnPropertyChanged(nameof(AffiliatePerformanceSummary));
+            OnPropertyChanged(nameof(HasNoAffiliateReferrals));
+            OnPropertyChanged(nameof(HasNoAffiliatePayouts));
             EditProfile.UserProfile = new UserEditProfile();
             UpgradeAccount.UserId = string.Empty;
             UpgradeAccount.UserRole = string.Empty;
@@ -323,6 +538,14 @@ public partial class AccountPage : ContentPage
         };
         UpgradeAccount.UserId = user.Id;
         UpgradeAccount.UserRole = user.Role;
+        if (user.IsAffiliate)
+            _ = LoadAffiliateHistoryAsync();
+    }
+
+    private void OpenAuthForm(bool signUp)
+    {
+        IsSigningUp = signUp;
+        IsAuthFormOpen = true;
     }
 
     private void SetStatus(string message)
@@ -335,5 +558,15 @@ public partial class AccountPage : ContentPage
     {
         public bool IsAffiliate { get; set; }
         public CommerceAffiliate? Affiliate { get; set; }
+    }
+
+    private sealed class AffiliateReferralsResponse
+    {
+        public List<CommerceAffiliateReferral> Referrals { get; set; } = [];
+    }
+
+    private sealed class AffiliatePayoutsResponse
+    {
+        public List<CommerceAffiliatePayout> Payouts { get; set; } = [];
     }
 }

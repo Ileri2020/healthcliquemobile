@@ -10,11 +10,11 @@ public sealed class AutoPlayCarousel : ContentView
 {
     private static readonly List<WeakReference<AutoPlayCarousel>> RegisteredCarousels = [];
     private static object? _activeGroup;
+    private static IDisposable? _autoplayRegistration;
     private static int _electionQueued;
 
     private readonly ScrollView _scroll;
     private readonly HorizontalStackLayout _track;
-    private IDispatcherTimer? _timer;
     private ScrollView? _ancestorScrollView;
     private INotifyCollectionChanged? _notifyingSource;
     private double _offset;
@@ -155,7 +155,6 @@ public sealed class AutoPlayCarousel : ContentView
     private void OnCarouselUnloaded(object? sender, EventArgs args)
     {
         DetachFromAncestorScrollView();
-        StopAutoPlay();
         RegisteredCarousels.RemoveAll(reference =>
             !reference.TryGetTarget(out var carousel) || ReferenceEquals(carousel, this));
         ElectActiveCarousel();
@@ -226,27 +225,30 @@ public sealed class AutoPlayCarousel : ContentView
             }
         }
 
-        if (!ReferenceEquals(_activeGroup, closestGroup))
+        Volatile.Write(ref _activeGroup, closestGroup);
+        if (closestGroup is not null)
         {
-            foreach (var reference in RegisteredCarousels)
-            {
-                if (reference.TryGetTarget(out var carousel))
-                    carousel.StopAutoPlay();
-            }
-            _activeGroup = closestGroup;
+            _autoplayRegistration ??= AutoplayScheduler.Register(TimeSpan.FromMilliseconds(250), TickActiveGroupAsync);
+            return;
         }
+        _autoplayRegistration?.Dispose();
+        _autoplayRegistration = null;
+    }
 
-        foreach (var reference in RegisteredCarousels)
+    private static async Task TickActiveGroupAsync()
+    {
+        var group = _activeGroup;
+        if (group is null)
+            return;
+
+        foreach (var reference in RegisteredCarousels.ToArray())
         {
-            if (reference.TryGetTarget(out var carousel))
-            {
-                if (closestGroup is not null
-                    && ReferenceEquals(GetAutoPlayGroup(carousel), closestGroup)
-                    && carousel.TryGetViewportDistance(out _))
-                    carousel.StartAutoPlay();
-                else
-                    carousel.StopAutoPlay();
-            }
+            if (!reference.TryGetTarget(out var carousel)
+                || !ReferenceEquals(GetAutoPlayGroup(carousel), group)
+                || !carousel.TryGetViewportDistance(out _))
+                continue;
+
+            await carousel.TickAsync();
         }
     }
 
@@ -310,20 +312,10 @@ public sealed class AutoPlayCarousel : ContentView
         return true;
     }
 
-    private void StartAutoPlay()
-    {
-        if (_timer is not null || !TryGetViewportDistance(out _)) return;
-        if (AutoPlayReverse && _offset == 0) _offset = _maxOffset;
-        _lastTick = DateTime.UtcNow;
-        _timer = Dispatcher.CreateTimer();
-        _timer.Interval = TimeSpan.FromMilliseconds(250);
-        _timer.Tick += OnTick;
-        _timer.Start();
-    }
-
-    private async void OnTick(object? sender, EventArgs e)
+    private async Task TickAsync()
     {
         if (_maxOffset <= 0 || !IsLoaded || !AutoPlay || _isScrolling) return;
+        if (AutoPlayReverse && _offset == 0) _offset = _maxOffset;
         var now = DateTime.UtcNow;
         var elapsed = Math.Min((now - _lastTick).TotalSeconds, 0.25);
         _lastTick = now;
@@ -333,9 +325,14 @@ public sealed class AutoPlayCarousel : ContentView
         if (AutoPlayReverse && _offset <= 0) _offset = _maxOffset;
         _isScrolling = true;
         try { await _scroll.ScrollToAsync(_offset, 0, false); }
-        catch (InvalidOperationException) { }
+        catch (InvalidOperationException exception)
+        {
+            System.Diagnostics.Trace.TraceWarning($"Carousel scroll was interrupted: {exception}");
+        }
+        catch (TaskCanceledException exception)
+        {
+            System.Diagnostics.Trace.TraceWarning($"Carousel scroll was canceled: {exception}");
+        }
         finally { _isScrolling = false; }
     }
-
-    private void StopAutoPlay() { _timer?.Stop(); _timer = null; }
 }

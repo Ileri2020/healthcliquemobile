@@ -97,7 +97,7 @@ public partial class PostButton : ContentView
                 ["type"] = Type,
                 ["authorId"] = AuthorId
             });
-            var created = await response.Content.ReadFromJsonAsync<DiscoveryPost>(new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))
+            var created = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<DiscoveryPost>(response.Content, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))
                 ?? throw new System.Text.Json.JsonException("Post API returned an invalid record.");
             PostCreated?.Invoke(this, created);
             _file = null;

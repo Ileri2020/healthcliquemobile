@@ -15,8 +15,8 @@
                 <ui:Button Grid.Column="1" Text="Save name" Variant="Outline" Command="{Binding SaveNameCommand, Source={x:Reference Root}}" />
             </Grid>
             <ui:Badge Text="{Binding Status, Source={x:Reference Root}}" />
-            <Image Source="{Binding PrescriptionUrl, Source={x:Reference Root}}" Aspect="AspectFit" HeightRequest="180"
-                   IsVisible="{Binding HasPrescription, Source={x:Reference Root}}" />
+            <ui:CachedImage Source="{Binding PrescriptionUrl, Source={x:Reference Root}}" Aspect="AspectFit" HeightRequest="180"
+                            IsVisible="{Binding HasPrescription, Source={x:Reference Root}}" />
             <Label Text="Delivery address" FontAttributes="Bold" IsVisible="{Binding CanCheckout, Source={x:Reference Root}}" />
             <Picker Title="Select a delivery address"
                     ItemsSource="{Binding Addresses, Source={x:Reference Root}}"
@@ -31,7 +31,7 @@
                                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                                 StrokeShape="RoundRectangle 10">
                             <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="10">
-                                <Image Source="{Binding Product.Images[0]}" WidthRequest="64" HeightRequest="64" Aspect="AspectFill" />
+                                <ui:CachedImage Source="{Binding Product.Images[0]}" WidthRequest="64" HeightRequest="64" Aspect="AspectFill" />
                                 <VerticalStackLayout Grid.Column="1" Spacing="4">
                                     <Label Text="{Binding DisplayName}" FontAttributes="Bold" />
                                     <Label Text="{Binding Quantity, StringFormat='Quantity: {0}'}" FontSize="12"

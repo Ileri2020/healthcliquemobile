@@ -87,10 +87,9 @@ public partial class FeaturedProducts : DeferredContentView
         {
             var uri = UtilityApi.CreateUri(
                 ApiBaseUrl,
-                "api/dbhandler?model=featuredProduct&minimal=true&limit=15");
+                "api/dbhandler?model=featuredProduct&card=true&minimal=true&limit=15");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null, useLocalData: false);
-            var featured = await response.Content.ReadFromJsonAsync<List<DiscoveryFeaturedProduct>>(JsonOptions)
-                ?? throw new JsonException("Featured product API returned an invalid response.");
+            var featured = await UtilityApi.ReadJsonAsync<List<DiscoveryFeaturedProduct>>(response.Content, JsonOptions);
 
             Products.Clear();
             foreach (var item in featured)

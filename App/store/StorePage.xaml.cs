@@ -2,6 +2,7 @@ using System.Windows.Input;
 using EEE.Components.Utility;
 using EEE.ClientApp;
 using Microsoft.Maui.ApplicationModel;
+using EEE.Components.UI;
 
 namespace EEE.ClientApp.Pages;
 
@@ -11,6 +12,8 @@ public partial class StorePage : ContentPage, IQueryAttributable
     {
         InitializeComponent();
         BindingContext = this;
+        StoreCardLayout = AppSettings.StoreCardLayout;
+        ToggleCardLayoutCommand = new Command(ToggleCardLayout);
         ContactCommand = new Command(async () => await PageLayout.NavigateToAsync("/contact"));
         OpenSpecialOrderCommand = new Command(() => SpecialOrderForm.IsOpen = true);
 
@@ -30,15 +33,45 @@ public partial class StorePage : ContentPage, IQueryAttributable
 
     public ICommand ContactCommand { get; }
     public ICommand OpenSpecialOrderCommand { get; }
+    public ICommand ToggleCardLayoutCommand { get; }
+    public string StoreCardLayout { get; private set; }
+    public string LayoutToggleText => StoreCardLayout == "Horizontal" ? "▦  Vertical cards" : "☷  Horizontal cards";
+    public bool IsLayoutToggleVisible => Width > 0 && Width < TailwindScale.BreakpointMd;
 
     private void OnStoreLoaded(object? sender, EventArgs args)
     {
         CommerceSessionState.CurrentUserChanged += OnCurrentUserChanged;
+        AppSettings.Changed += OnAppSettingsChanged;
         UpdateSessionBindings();
+        UpdateCardLayout();
     }
 
-    private void OnStoreUnloaded(object? sender, EventArgs args) =>
+    private void OnStoreUnloaded(object? sender, EventArgs args)
+    {
         CommerceSessionState.CurrentUserChanged -= OnCurrentUserChanged;
+        AppSettings.Changed -= OnAppSettingsChanged;
+    }
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        OnPropertyChanged(nameof(IsLayoutToggleVisible));
+    }
+
+    private void ToggleCardLayout() =>
+        AppSettings.SetStoreCardLayout(StoreCardLayout == "Horizontal" ? "Vertical" : "Horizontal");
+
+    private void OnAppSettingsChanged(object? sender, EventArgs args) =>
+        MainThread.BeginInvokeOnMainThread(UpdateCardLayout);
+
+    private void UpdateCardLayout()
+    {
+        StoreCardLayout = AppSettings.StoreCardLayout;
+        StoreProducts.CardLayoutPreference = StoreCardLayout;
+        OnPropertyChanged(nameof(StoreCardLayout));
+        OnPropertyChanged(nameof(LayoutToggleText));
+        OnPropertyChanged(nameof(IsLayoutToggleVisible));
+    }
 
     private void OnCurrentUserChanged() =>
         MainThread.BeginInvokeOnMainThread(UpdateSessionBindings);

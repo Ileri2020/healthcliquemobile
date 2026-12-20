@@ -37,7 +37,7 @@ public partial class SheetPage : ContentPage, IQueryAttributable
     {
         Workspace.Children.Clear();
         AddLabel("Product and inventory data sheet", 28, true);
-        AddLabel("Browse the catalog dataset from the HealthClique admin service.");
+        AddLabel($"Browse the catalog dataset from the {AppEnvironment.Name} admin service.");
         try
         {
             var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);

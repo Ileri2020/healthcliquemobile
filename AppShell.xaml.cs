@@ -12,11 +12,13 @@ public partial class AppShell : Shell
 		SetPage<StorePage>(StoreShellContent, services);
 		SetPage<ProductDetailsPage>(ProductShellContent, services);
 		SetPage<AccountPage>(AccountShellContent, services);
+		SetPage<SettingsPage>(SettingsShellContent, services);
 		SetPage<SalesPage>(SalesShellContent, services);
 		SetPage<StockPage>(StockShellContent, services);
 		SetPage<BlogPage>(BlogShellContent, services);
 		SetPage<CartPage>(CartShellContent, services);
 		SetPage<ContactPage>(ContactShellContent, services);
+		SetPage<PharmacistPage>(PharmacistShellContent, services);
 		SetPage<CountPage>(CountShellContent, services);
 		SetPage<ExpensesPage>(ExpensesShellContent, services);
 		SetPage<AdminPage>(AdminShellContent, services);

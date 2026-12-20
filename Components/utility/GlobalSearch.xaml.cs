@@ -64,6 +64,8 @@ public partial class GlobalSearch : ContentView
     public event Action<object?, DiscoveryProduct>? ProductSelected;
     public event Action<object?, Exception>? SearchFailed;
 
+    public void FocusSearchInput() => SearchEntry.Focus();
+
     private static void OnShowFiltersChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var control = (GlobalSearch)bindable;
@@ -128,10 +130,8 @@ public partial class GlobalSearch : ContentView
                 HttpMethod.Get, brandsUri, (object?)null, useLocalData: !UseOnlineData);
             using var categoriesResponse = await categoriesTask;
             using var brandsResponse = await brandsTask;
-            var categories = await categoriesResponse.Content.ReadFromJsonAsync<List<DiscoveryCategory>>(JsonOptions)
-                ?? throw new JsonException("Category search filter returned an invalid response.");
-            var brands = await brandsResponse.Content.ReadFromJsonAsync<List<DiscoveryBrand>>(JsonOptions)
-                ?? throw new JsonException("Brand search filter returned an invalid response.");
+            var categories = await UtilityApi.ReadJsonAsync<List<DiscoveryCategory>>(categoriesResponse.Content, JsonOptions);
+            var brands = await UtilityApi.ReadJsonAsync<List<DiscoveryBrand>>(brandsResponse.Content, JsonOptions);
             Categories.Clear();
             Categories.Add("All");
             foreach (var category in categories.Select(item => item.Name).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name))
@@ -198,8 +198,7 @@ public partial class GlobalSearch : ContentView
             var uri = UtilityApi.CreateUri(ApiBaseUrl, path);
             using var response = await UtilityApi.SendAsync(
                 HttpMethod.Get, uri, (object?)null, cancellationToken, useLocalData: !UseOnlineData);
-            var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions, cancellationToken)
-                ?? throw new JsonException("Product search returned an invalid response.");
+            var products = await UtilityApi.ReadJsonAsync<List<DiscoveryProduct>>(response.Content, JsonOptions, cancellationToken);
             Results.Clear();
             foreach (var product in products.Where(product => MatchesPrice(product)).Take(8))
                 Results.Add(new SearchProductView(product, UserRole));

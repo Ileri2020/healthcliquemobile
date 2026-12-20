@@ -8,16 +8,22 @@ namespace EEE.ClientApp.Pages;
 
 public partial class ExpensesPage : ContentPage, IQueryAttributable
 {
+    private const double ExpenseFormTableWidth = 940;
+    private const double ExpenseHistoryTableWidth = 1040;
     private readonly List<ExpenseDraft> _drafts = [];
     private string _path = string.Empty;
     private string? _from;
     private string? _to;
     private DateTime _date = DateTime.Today;
+    private DatePicker? _viewDatePicker;
+    private DatePicker? _rangeFromPicker;
+    private DatePicker? _rangeToPicker;
     private Label? _draftTotal;
 
     public ExpensesPage()
     {
         InitializeComponent();
+        ConfigureViewDialog();
         PageLayout.NavigationFailed += async (_, exception) =>
             await DisplayAlertAsync("Navigation unavailable", exception.Message, "OK");
         Loaded += async (_, _) => await RenderAsync();
@@ -36,14 +42,15 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
     {
         Workspace.Children.Clear();
         AddHeading(IsHistory ? "Expense history" : "Expense ledger",
-            IsHistory ? "Saved expense records from the HealthClique service." : "Capture one-off costs and expenses shared over a time frame.");
+            IsHistory ? $"Saved expense records from the {AppEnvironment.Name} service." : "Capture one-off costs and expenses shared over a time frame.");
         AddNavigation();
 
         try
         {
             if (IsHistory)
             {
-                AddRangeFilter();
+                Workspace.Children.Add(CreateButton("Back to expenses", async () =>
+                    await PageLayout.NavigateToAsync("/expenses"), outline: true));
                 var expenses = await LoadExpensesAsync();
                 AddExpenseList(expenses);
                 return;
@@ -62,80 +69,164 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
 
     private bool IsHistory => !string.IsNullOrWhiteSpace(_path);
 
+    private void ConfigureViewDialog()
+    {
+        _viewDatePicker = new DatePicker { Date = DateTime.Today };
+        _rangeFromPicker = new DatePicker { Date = DateTime.Today };
+        _rangeToPicker = new DatePicker { Date = DateTime.Today };
+        ViewExpensesDialog.BodyContent = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(2),
+            Children =
+            {
+                CreateInlineLabel("Single date", 13, true),
+                _viewDatePicker,
+                CreateInlineLabel("Range from", 13, true),
+                _rangeFromPicker,
+                CreateInlineLabel("Range to", 13, true),
+                _rangeToPicker
+            }
+        };
+        var actions = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
+        actions.Children.Add(CreateButton("All", async () =>
+        {
+            ViewExpensesDialog.IsOpen = false;
+            await PageLayout.NavigateToAsync("/expenses/all");
+        }, outline: true));
+        actions.Children.Add(CreateButton("View", async () =>
+        {
+            var from = _rangeFromPicker.Date.GetValueOrDefault().Date;
+            var to = _rangeToPicker.Date.GetValueOrDefault().Date;
+            var path = from != DateTime.Today || to != DateTime.Today
+                ? $"/expenses/{from:yyyy-MM-dd}_to_{to:yyyy-MM-dd}"
+                : $"/expenses/{_viewDatePicker.Date:yyyy-MM-dd}";
+            ViewExpensesDialog.IsOpen = false;
+            await PageLayout.NavigateToAsync(path);
+        }));
+        ViewExpensesDialog.FooterContent = actions;
+    }
+
     private void AddExpenseForm()
     {
-        AddLabel("Expense date", 16, true);
-        var datePicker = new DatePicker { Date = _date, MaximumDate = DateTime.Today.AddYears(2) };
+        var datePicker = new DatePicker
+        {
+            Date = _date,
+            MaximumDate = DateTime.Today.AddYears(2),
+            MaximumWidthRequest = 160,
+            BackgroundColor = Colors.Transparent
+        };
+        SetThemeColor(datePicker, DatePicker.TextColorProperty, "ThemeForegroundLight", "ThemeForegroundDark");
         datePicker.DateSelected += (_, args) => _date = args.NewDate.GetValueOrDefault().Date;
-        Workspace.Children.Add(datePicker);
 
-        _draftTotal = AddLabel("Draft total: ₦0", 18, true);
-        var rows = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
-        Workspace.Children.Add(rows);
+        _draftTotal = CreateInlineLabel("Draft total: ₦0", 18, true);
+        var form = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(3),
+            HorizontalOptions = LayoutOptions.Fill
+        };
+        form.Children.Add(new Grid
+        {
+            ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)],
+            ColumnSpacing = TailwindScale.Space(2),
+            Children =
+            {
+                new VerticalStackLayout
+                {
+                    Spacing = TailwindScale.Space(0.5),
+                    Children =
+                    {
+                        CreateInlineLabel("New expense", 19, true),
+                        CreateInlineLabel("Use Span for costs distributed over a date range.", 13)
+                    }
+                },
+                _draftTotal
+            }
+        });
+        Grid.SetColumn(_draftTotal, 1);
+        var dateField = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(0.5),
+            MaximumWidthRequest = 160
+        };
+        dateField.Children.Add(CreateInlineLabel("Expense date", 13, true));
+        dateField.Children.Add(datePicker);
+        form.Children.Add(dateField);
+        var rows = new VerticalStackLayout { Spacing = 0, WidthRequest = ExpenseFormTableWidth };
+        rows.Children.Add(CreateExpenseFormHeader());
+        var table = new EEE.Components.UI.Table
+        {
+            BodyContent = rows,
+            WidthRequest = ExpenseFormTableWidth,
+            HorizontalOptions = LayoutOptions.Start
+        };
+        form.Children.Add(new ScrollView
+        {
+            Orientation = ScrollOrientation.Horizontal,
+            Content = table,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Always,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Never
+        });
         _drafts.Clear();
         AddDraft(rows);
         AddDraft(rows);
         AddDraft(rows);
 
-        Workspace.Children.Add(CreateButton("Add expense row", () =>
+        var actions = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
+        actions.Children.Add(CreateButton("Add row", () =>
         {
             AddDraft(rows);
             return Task.CompletedTask;
         }, outline: true));
-        Workspace.Children.Add(CreateButton("Save expenses", async () => await SaveAsync(), outline: false));
+        actions.Children.Add(CreateButton("Save expenses", async () => await SaveAsync(), outline: false));
+        form.Children.Add(actions);
+        Workspace.Children.Add(CreateCard(form));
     }
 
     private void AddDraft(VerticalStackLayout container)
     {
         var draft = new ExpenseDraft();
-        var content = new VerticalStackLayout { Spacing = TailwindScale.Space(1.5), Padding = TailwindScale.Space(2.5) };
-        var panel = new Border
-        {
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
-            Content = content
-        };
         var name = new Entry { Placeholder = "Expense name (e.g. Transport)" };
         var amount = new Entry { Placeholder = "Amount (₦)", Keyboard = Keyboard.Numeric };
         var span = new CheckBox();
         var from = new DatePicker { Date = _date };
         var to = new DatePicker { Date = _date };
-        var spanDates = new VerticalStackLayout
+        var spanDates = new Grid
         {
-            Spacing = TailwindScale.Space(1),
-            IsVisible = false,
-            Children =
-            {
-                new Label { Text = "Shared expense date range" },
-                from,
-                to
-            }
+            ColumnDefinitions = [new ColumnDefinition(170), new ColumnDefinition(170)],
+            ColumnSpacing = TailwindScale.Space(1)
         };
+        spanDates.Add(new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(0.5),
+            Children = { new Label { Text = "From", FontSize = 11 }, from }
+        });
+        spanDates.Add(new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(0.5),
+            Children = { new Label { Text = "To", FontSize = 11 }, to }
+        }, 1);
+        spanDates.IsVisible = false;
         span.CheckedChanged += (_, args) => spanDates.IsVisible = args.Value;
         amount.TextChanged += (_, _) => UpdateDraftTotal();
-        var rowGrid = new Grid
+
+        var row = CreateExpenseTableRow(ExpenseFormTableWidth, 260, 130, 100, 350, 100);
+        AddExpenseTableCell(row, name, 0);
+        AddExpenseTableCell(row, amount, 1);
+        AddExpenseTableCell(row, new HorizontalStackLayout
         {
-            ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)],
-            ColumnSpacing = TailwindScale.Space(2)
-        };
-        rowGrid.Add(name);
+            Spacing = TailwindScale.Space(1),
+            Children = { span, new Label { Text = "Shared", VerticalTextAlignment = TextAlignment.Center } }
+        }, 2);
+        AddExpenseTableCell(row, spanDates, 3);
         var remove = CreateButton("Remove", () =>
         {
             _drafts.Remove(draft);
-            container.Children.Remove(panel);
+            container.Children.Remove(row);
             UpdateDraftTotal();
             return Task.CompletedTask;
         }, outline: true);
-        rowGrid.Add(remove, 1, 0);
-        content.Children.Add(rowGrid);
-        content.Children.Add(amount);
-        content.Children.Add(new HorizontalStackLayout
-        {
-            Spacing = TailwindScale.Space(1.5),
-            Children = { span, new Label { Text = "Shared across dates", VerticalTextAlignment = TextAlignment.Center } }
-        });
-        content.Children.Add(spanDates);
-        panel.BackgroundColor = TailwindScale.ThemeColor("ThemeMutedLight", "ThemeMutedDark", Colors.LightGray);
-        container.Children.Add(panel);
+        AddExpenseTableCell(row, remove, 4);
+        container.Children.Add(row);
         draft.Name = name;
         draft.Amount = amount;
         draft.Span = span;
@@ -195,7 +286,12 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
         var path = "api/expenses";
         if (IsHistory && _path.Equals("all", StringComparison.OrdinalIgnoreCase))
         {
-            // No date filter means all saved records.
+            if (!string.IsNullOrWhiteSpace(_from) || !string.IsNullOrWhiteSpace(_to))
+            {
+                var from = _from ?? _to!;
+                var to = _to ?? _from!;
+                path += $"?from={Uri.EscapeDataString(from)}&to={Uri.EscapeDataString(to)}";
+            }
         }
         else if (IsHistory && (!string.IsNullOrWhiteSpace(_from) || !string.IsNullOrWhiteSpace(_to)))
         {
@@ -213,31 +309,6 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
         return await InventoryApi.GetAsync<List<ExpenseRecord>>(PageLayout.ApiBaseUrl, path);
     }
 
-    private void AddRangeFilter()
-    {
-        var range = _path.Split("_to_", StringSplitOptions.None);
-        var fallback = DateTime.TryParse(range[0], CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-            ? date.Date
-            : DateTime.Today;
-        var fromPicker = new DatePicker
-        {
-            Date = DateTime.TryParse(_from, CultureInfo.InvariantCulture, DateTimeStyles.None, out var from) ? from.Date : fallback
-        };
-        var toPicker = new DatePicker
-        {
-            Date = DateTime.TryParse(_to, CultureInfo.InvariantCulture, DateTimeStyles.None, out var to)
-                ? to.Date
-                : range.Length > 1 && DateTime.TryParse(range[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out var rangeTo)
-                    ? rangeTo.Date
-                    : fallback
-        };
-        AddLabel("Filter saved records", 16, true);
-        Workspace.Children.Add(fromPicker);
-        Workspace.Children.Add(toPicker);
-        Workspace.Children.Add(CreateButton("Apply date range", async () =>
-            await PageLayout.NavigateToAsync($"/expenses/all?from={fromPicker.Date:yyyy-MM-dd}&to={toPicker.Date:yyyy-MM-dd}"), outline: true));
-    }
-
     private void AddExpenseList(List<ExpenseRecord> expenses)
     {
         if (expenses.Count == 0)
@@ -246,6 +317,20 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
             return;
         }
 
+        var rows = new VerticalStackLayout { Spacing = 0, WidthRequest = ExpenseHistoryTableWidth };
+        var header = CreateExpenseTableRow(ExpenseHistoryTableWidth, 150, 440, 300, 150);
+        var headings = new[] { "Date", "Expenses", "Shared spans", "Total" };
+        for (var index = 0; index < headings.Length; index++)
+        {
+            var label = new Label
+            {
+                Text = headings[index],
+                FontAttributes = FontAttributes.Bold,
+                HorizontalTextAlignment = TextAlignment.Center
+            };
+            AddExpenseTableCell(header, label, index, true);
+        }
+        rows.Children.Add(header);
         foreach (var expense in expenses.OrderByDescending(item => item.Date))
         {
             var names = string.Join(", ", expense.Items.Select(item => $"{item.Name} (₦{item.Amount:N0})"));
@@ -253,33 +338,111 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
                 .Select(item => item.SpanFrom.HasValue && item.SpanTo.HasValue
                     ? $"{item.SpanFrom.Value.ToLocalTime():MMM d}–{item.SpanTo.Value.ToLocalTime():MMM d}"
                     : "Shared").ToList();
-            var panel = new VerticalStackLayout
-            {
-                Padding = TailwindScale.Space(3),
-                Spacing = TailwindScale.Space(1.25),
-                Children =
-                {
-                    new Label { Text = expense.Date.ToLocalTime().ToString("MMM d, yyyy"), FontAttributes = FontAttributes.Bold },
-                    new Label { Text = string.IsNullOrWhiteSpace(names) ? "No expense items" : names },
-                    new Label { Text = spans.Count > 0 ? $"Shared spans: {string.Join(", ", spans)}" : "One-day expenses" },
-                    new Label { Text = $"Total: ₦{expense.Total:N0}", FontAttributes = FontAttributes.Bold }
-                }
-            };
-            Workspace.Children.Add(new Border
-            {
-                Padding = TailwindScale.Space(0.5),
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
-                Content = panel
-            });
+            var row = CreateExpenseTableRow(ExpenseHistoryTableWidth, 150, 440, 300, 150);
+            AddExpenseTableCell(row, new Label { Text = expense.Date.ToLocalTime().ToString("MMM d, yyyy") }, 0);
+            AddExpenseTableCell(row, new Label { Text = string.IsNullOrWhiteSpace(names) ? "No expense items" : names }, 1);
+            AddExpenseTableCell(row, new Label { Text = spans.Count > 0 ? string.Join(", ", spans) : "-" }, 2);
+            AddExpenseTableCell(row, new Label { Text = $"₦{expense.Total:N0}", FontAttributes = FontAttributes.Bold }, 3);
+            rows.Children.Add(row);
         }
+        var table = new EEE.Components.UI.Table
+        {
+            BodyContent = rows,
+            WidthRequest = ExpenseHistoryTableWidth,
+            HorizontalOptions = LayoutOptions.Start
+        };
+        Workspace.Children.Add(new ScrollView
+        {
+            Orientation = ScrollOrientation.Horizontal,
+            Content = table,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Always,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Never
+        });
+    }
+
+    private static Grid CreateExpenseFormHeader()
+    {
+        var header = CreateExpenseTableRow(ExpenseFormTableWidth, 260, 130, 100, 350, 100);
+        var headings = new[] { "Expense name", "Amount", "Span", "Shared dates", "Action" };
+        for (var index = 0; index < headings.Length; index++)
+        {
+            var label = new Label
+            {
+                Text = headings[index],
+                FontAttributes = FontAttributes.Bold,
+                HorizontalTextAlignment = TextAlignment.Center
+            };
+            AddExpenseTableCell(header, label, index, true);
+        }
+        return header;
+    }
+
+    private static Grid CreateExpenseTableRow(double width, params double[] columnWidths)
+    {
+        var row = new Grid
+        {
+            WidthRequest = width,
+            RowDefinitions = [new RowDefinition(GridLength.Auto)],
+            ColumnSpacing = 0
+        };
+        foreach (var columnWidth in columnWidths)
+            row.ColumnDefinitions.Add(new ColumnDefinition(columnWidth));
+        return row;
+    }
+
+    private static void AddExpenseTableCell(Grid row, View content, int column, bool isHeader = false)
+    {
+        var border = new Border
+        {
+            StrokeThickness = 0.5,
+            Padding = isHeader ? new Thickness(8, 8) : new Thickness(6, 5),
+            Content = content,
+            VerticalOptions = LayoutOptions.Fill
+        };
+        SetThemeColor(border, Border.BackgroundColorProperty,
+            isHeader ? "ThemeSecondaryLight" : "ThemeMutedLight",
+            isHeader ? "ThemeSecondaryDark" : "ThemeMutedDark");
+        SetThemeColor(border, Border.StrokeProperty, "ThemeBorderLight", "ThemeBorderDark");
+        row.Add(border, column);
+    }
+
+    private static void SetThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+    {
+        var brush = new SolidColorBrush();
+        brush.SetAppThemeColor(SolidColorBrush.ColorProperty,
+            (Color)Application.Current!.Resources[lightKey],
+            (Color)Application.Current.Resources[darkKey]);
+        target.SetValue(property, brush);
+    }
+
+    private static Border CreateCard(View content)
+    {
+        var border = new Border
+        {
+            Content = content,
+            Padding = TailwindScale.Space(3),
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 }
+        };
+        SetThemeColor(border, Border.BackgroundColorProperty, "ThemeSurfaceLight", "ThemeSurfaceDark");
+        SetThemeColor(border, Border.StrokeProperty, "ThemeBorderLight", "ThemeBorderDark");
+        return border;
     }
 
     private void AddNavigation()
     {
         var links = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         links.Children.Add(CreateButton("New expense", async () => await PageLayout.NavigateToAsync("/expenses")));
-        links.Children.Add(CreateButton("All expenses", async () => await PageLayout.NavigateToAsync("/expenses/all")));
-        links.Children.Add(CreateButton("Today", async () => await PageLayout.NavigateToAsync($"/expenses/{DateTime.Today:yyyy-MM-dd}")));
+        if (IsHistory)
+            links.Children.Add(CreateButton("All expenses", async () => await PageLayout.NavigateToAsync("/expenses/all")));
+        else
+        {
+            links.Children.Add(CreateButton("View expenses", () =>
+            {
+                ViewExpensesDialog.IsOpen = true;
+                return Task.CompletedTask;
+            }, outline: true));
+            links.Children.Add(CreateButton("Today", async () => await PageLayout.NavigateToAsync($"/expenses/{DateTime.Today:yyyy-MM-dd}"), outline: true));
+        }
         Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = TailwindScale.Space(12) });
     }
 
@@ -309,7 +472,23 @@ public partial class ExpensesPage : ContentPage, IQueryAttributable
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
             TextColor = error ? TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red) : TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
         };
+        SetThemeColor(label, Label.TextColorProperty,
+            error ? "ThemeDestructiveLight" : "ThemeForegroundLight",
+            error ? "ThemeDestructiveDark" : "ThemeForegroundDark");
         Workspace.Children.Add(label);
+        return label;
+    }
+
+    private static Label CreateInlineLabel(string text, double size = 14, bool bold = false)
+    {
+        var label = new Label
+        {
+            Text = text,
+            FontSize = size,
+            FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
+            TextColor = TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
+        };
+        SetThemeColor(label, Label.TextColorProperty, "ThemeForegroundLight", "ThemeForegroundDark");
         return label;
     }
 

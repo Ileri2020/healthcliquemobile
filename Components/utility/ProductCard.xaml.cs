@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Windows.Input;
 using EEE.ClientApp;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
@@ -20,6 +21,8 @@ public partial class ProductCard : ContentView
     public static readonly BindableProperty IsInWishlistProperty = BindableProperty.Create(nameof(IsInWishlist), typeof(bool), typeof(ProductCard), false, BindingMode.TwoWay, propertyChanged: OnDisplayChanged);
     public static readonly BindableProperty DiscountProperty = BindableProperty.Create(nameof(Discount), typeof(double), typeof(ProductCard), 0d, propertyChanged: OnDisplayChanged);
     public static readonly BindableProperty ImageHeightRequestProperty = BindableProperty.Create(nameof(ImageHeightRequest), typeof(double), typeof(ProductCard), 190d);
+    public static readonly BindableProperty CardOrientationProperty = BindableProperty.Create(
+        nameof(CardOrientation), typeof(string), typeof(ProductCard), "Vertical", propertyChanged: OnOrientationChanged);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(ProductCard), false);
     public static readonly BindableProperty IsDetailsOpenProperty = BindableProperty.Create(nameof(IsDetailsOpen), typeof(bool), typeof(ProductCard), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(ProductCard), string.Empty);
@@ -27,6 +30,7 @@ public partial class ProductCard : ContentView
     public ProductCard()
     {
         InitializeComponent();
+        UpdateOrientationClasses();
         AddToCartCommand = new Command(() =>
         {
             if (Product is not null)
@@ -59,6 +63,9 @@ public partial class ProductCard : ContentView
     public bool IsInWishlist { get => (bool)GetValue(IsInWishlistProperty); set => SetValue(IsInWishlistProperty, value); }
     public double Discount { get => (double)GetValue(DiscountProperty); set => SetValue(DiscountProperty, value); }
     public double ImageHeightRequest { get => (double)GetValue(ImageHeightRequestProperty); set => SetValue(ImageHeightRequestProperty, value); }
+    public string CardOrientation { get => (string)GetValue(CardOrientationProperty); set => SetValue(CardOrientationProperty, value); }
+    public bool IsHorizontalLayout => string.Equals(CardOrientation, "Horizontal", StringComparison.OrdinalIgnoreCase);
+    public bool IsVerticalLayout => !IsHorizontalLayout;
     public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
     public bool IsDetailsOpen { get => (bool)GetValue(IsDetailsOpenProperty); set => SetValue(IsDetailsOpenProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
@@ -77,6 +84,23 @@ public partial class ProductCard : ContentView
                 && (baseUri.Scheme == Uri.UriSchemeHttps || baseUri.Scheme == Uri.UriSchemeHttp))
                 return new Uri(baseUri, imageUrl).ToString();
             return imageUrl;
+        }
+    }
+    public ImageSource? ProductImageSource
+    {
+        get
+        {
+            var imageUrl = ProductImageUrl;
+            if (string.IsNullOrWhiteSpace(imageUrl))
+                return null;
+
+            if (Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+            {
+                return CachedImage.CreateUriSource(uri);
+            }
+
+            return ImageSource.FromFile(imageUrl);
         }
     }
     public string PriceText => $"₦{Math.Ceiling((Product?.PriceForRole(UserRole) ?? 0) * (1 - Math.Clamp(Discount, 0, 100) / 100) / 5) * 5:N0}";
@@ -98,7 +122,33 @@ public partial class ProductCard : ContentView
     {
         base.OnSizeAllocated(width, height);
         if (width <= 0) return;
-        ImageHeightRequest = Math.Clamp(width * 0.78, 112, 190);
+        UpdateImageHeight(width);
+    }
+
+    private static void OnOrientationChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var control = (ProductCard)bindable;
+        control.OnPropertyChanged(nameof(IsHorizontalLayout));
+        control.OnPropertyChanged(nameof(IsVerticalLayout));
+        control.UpdateOrientationClasses();
+        control.UpdateImageHeight(control.Width);
+    }
+
+    private void UpdateOrientationClasses()
+    {
+        var classes = IsHorizontalLayout
+            ? "w-full max-w-[560px] max-h-[320px] md:max-w-[320px] md:max-h-[600px]"
+            : "w-full max-w-[320px] max-h-[600px]";
+        TailwindStyle.SetClasses(this, classes);
+    }
+
+    private void UpdateImageHeight(double width)
+    {
+        if (width <= 0)
+            return;
+        ImageHeightRequest = IsHorizontalLayout
+            ? Math.Clamp(width * 0.4, 112, 160)
+            : Math.Clamp(width * 0.78, 112, 190);
     }
 
     private static void OnProductChanged(BindableObject bindable, object oldValue, object newValue)
@@ -106,6 +156,7 @@ public partial class ProductCard : ContentView
         var control = (ProductCard)bindable;
         control.OnPropertyChanged(nameof(CategoryName));
         control.OnPropertyChanged(nameof(ProductImageUrl));
+        control.OnPropertyChanged(nameof(ProductImageSource));
         control.OnPropertyChanged(nameof(PriceText));
         control.OnPropertyChanged(nameof(RatingText));
         control.OnPropertyChanged(nameof(DetailsTitle));
@@ -119,6 +170,7 @@ public partial class ProductCard : ContentView
     {
         var control = (ProductCard)bindable;
         control.OnPropertyChanged(nameof(ProductImageUrl));
+        control.OnPropertyChanged(nameof(ProductImageSource));
         _ = control.LoadWishlistStatusAsync();
     }
 
@@ -139,6 +191,7 @@ public partial class ProductCard : ContentView
     {
         OnPropertyChanged(nameof(CategoryName));
         OnPropertyChanged(nameof(ProductImageUrl));
+        OnPropertyChanged(nameof(ProductImageSource));
         OnPropertyChanged(nameof(PriceText));
         OnPropertyChanged(nameof(DetailsTitle));
     }
@@ -181,7 +234,7 @@ public partial class ProductCard : ContentView
             using var response = await UtilityApi.SendAsync(HttpMethod.Post,
                 UtilityApi.CreateUri(ApiBaseUrl, "api/wishlist"),
                 new { productId = Product.Id });
-            var result = await response.Content.ReadFromJsonAsync<WishlistToggleResult>()
+            var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<WishlistToggleResult>(response.Content)
                 ?? throw new System.Text.Json.JsonException("The wishlist endpoint returned an empty response.");
             IsInWishlist = result.Added;
             UpdateWishlistCache(ApiBaseUrl, UserId, Product.Id, result.Added);
@@ -231,7 +284,7 @@ public partial class ProductCard : ContentView
     {
         using var response = await UtilityApi.SendAsync(HttpMethod.Get,
             UtilityApi.CreateUri(apiBaseUrl, "api/wishlist"), (object?)null);
-        var result = await response.Content.ReadFromJsonAsync<WishlistProducts>()
+        var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<WishlistProducts>(response.Content)
             ?? throw new System.Text.Json.JsonException("The wishlist endpoint returned an empty response.");
         return result.ProductIds.ToHashSet(StringComparer.Ordinal);
     }

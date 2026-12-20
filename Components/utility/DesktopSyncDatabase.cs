@@ -249,7 +249,7 @@ public static class DesktopSyncDatabase
 
         var fileId = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             System.Text.Encoding.UTF8.GetBytes(userId)));
-        var path = Path.Combine(FileSystem.AppDataDirectory, $"healthclique-desktop-v2-{fileId}.db3");
+        var path = Path.Combine(FileSystem.AppDataDirectory, $"{AppEnvironment.AppSlug}-desktop-v2-{fileId}.db3");
         if (!_sqliteProviderInitialized)
         {
             SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_e_sqlite3());

@@ -140,8 +140,9 @@ public partial class AdminBulkManager : ContentView
                     .ToDictionary(item => item.header, item => item.value, StringComparer.OrdinalIgnoreCase))
                 .ToArray();
             using var response = await UtilityApi.SendAsync(HttpMethod.Post, uri, new { data });
-            var body = await response.Content.ReadAsStringAsync();
-            var result = JsonSerializer.Deserialize<BulkImportResult>(body, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            var result = await UtilityApi.ReadJsonAsync<BulkImportResult>(
+                response.Content,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             if (result is null)
                 throw new JsonException("The import endpoint returned an empty or invalid result.");
             foreach (var error in result.Errors)

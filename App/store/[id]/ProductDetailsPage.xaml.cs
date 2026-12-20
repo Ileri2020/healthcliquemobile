@@ -49,7 +49,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         if (width <= 0)
             return;
 
-        var isCompact = width < 640;
+        var isCompact = width < TailwindScale.BreakpointSm;
         if (_isCompactLayout != isCompact)
         {
             _isCompactLayout = isCompact;
@@ -64,7 +64,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
             NotifyProductChanged();
         }
 
-        var isWide = width >= TailwindScale.BreakpointMd;
+        var isWide = width >= TailwindScale.BreakpointLg;
         if (_isWideLayout != isWide)
         {
             _isWideLayout = isWide;
@@ -169,7 +169,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
             var path = $"api/dbhandler?model=product&id={Uri.EscapeDataString(productId)}";
             using var response = await UtilityApi.SendAsync(HttpMethod.Get,
                 UtilityApi.CreateUri(PageLayout.ApiBaseUrl, path), (object?)null, useLocalData: false);
-            Product = await response.Content.ReadFromJsonAsync<DiscoveryProduct>(JsonOptions)
+            Product = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<DiscoveryProduct>(response.Content, JsonOptions)
                 ?? throw new JsonException("The product endpoint returned an empty response.");
             _selectedImageIndex = 0;
 
@@ -179,7 +179,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
                 : $"api/dbhandler?model=product&card=true&categoryId={Uri.EscapeDataString(categoryId)}&include=category,brand,stock&limit=11";
             using var similarResponse = await UtilityApi.SendAsync(HttpMethod.Get,
                 UtilityApi.CreateUri(PageLayout.ApiBaseUrl, similarPath), (object?)null, useLocalData: false);
-            var similarProducts = await similarResponse.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
+            var similarProducts = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<DiscoveryProduct>>(similarResponse.Content, JsonOptions)
                 ?? throw new JsonException("The similar products endpoint returned an empty response.");
             SimilarProducts.Products = similarProducts
                 .Where(item => !string.Equals(item.Id, Product.Id, StringComparison.Ordinal))
@@ -252,7 +252,7 @@ public partial class ProductDetailsPage : ContentPage, IQueryAttributable
         var message = Uri.EscapeDataString(messageText);
         try
         {
-            await Launcher.Default.OpenAsync($"https://wa.me/2348188762448?text={message}");
+            await Launcher.Default.OpenAsync($"{AppEnvironment.WhatsAppUrl}?text={message}");
         }
         catch (Exception exception) when (exception is FeatureNotSupportedException or UriFormatException or InvalidOperationException)
         {

@@ -5,32 +5,45 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.FeaturedCategories"
              x:Name="Root">
-    <VerticalStackLayout Spacing="{StaticResource TWSpacing3}"
-                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
-        <Grid ColumnDefinitions="*,Auto" Padding="16,0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+    <VerticalStackLayout Padding="0,48" Spacing="{StaticResource TWSpacing3}"
+                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto py-12 md:py-16">
+        <ui:TailwindFlexLayout Direction="Column" Wrap="Wrap" Gap="{StaticResource TWSpacing4}" Padding="16,0"
+                               ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto flex-col md:flex-row md:items-end md:justify-between gap-4">
             <VerticalStackLayout Spacing="2">
                 <Label Text="Shop All Categories" FontSize="26" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Label Text="Find essentials for your health and wellbeing."
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             </VerticalStackLayout>
-            <HorizontalStackLayout Grid.Column="1" Spacing="8" IsVisible="{Binding IsAdmin, Source={x:Reference Root}}">
+            <ui:TailwindFlexLayout Direction="Row" Wrap="Wrap" Gap="{StaticResource TWSpacing2}"
+                                   IsVisible="{Binding IsAdmin, Source={x:Reference Root}}">
                 <ui:Button Text="Add category" Variant="Outline" Command="{Binding NewCommand, Source={x:Reference Root}}" />
                 <ui:Button Text="Refresh" Variant="Outline" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
+            </ui:TailwindFlexLayout>
+        </ui:TailwindFlexLayout>
+        <VerticalStackLayout IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
+                             Spacing="0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+            <HorizontalStackLayout HeightRequest="310" Spacing="16" Padding="16,12">
+                <Border WidthRequest="180" HeightRequest="286" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="12" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="188" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="18" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="14" IsActive="True"/></VerticalStackLayout>
+                </Border>
+                <Border WidthRequest="180" HeightRequest="286" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="12" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="188" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="18" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="14" IsActive="True"/></VerticalStackLayout>
+                </Border>
             </HorizontalStackLayout>
-        </Grid>
-        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}"
-              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
-            <ui:SkeletonPlaceholder HeightRequest="150" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
-            <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="150" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
-        </Grid>
-        <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
-                           IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
-                           Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+            <HorizontalStackLayout HeightRequest="310" Spacing="16" Padding="16,12">
+                <Border WidthRequest="180" HeightRequest="286" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="12" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="188" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="18" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="14" IsActive="True"/></VerticalStackLayout>
+                </Border>
+                <Border WidthRequest="180" HeightRequest="286" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="12" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="188" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="18" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="14" IsActive="True"/></VerticalStackLayout>
+                </Border>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
         <ui:AutoPlayCarousel x:Name="CategoryRowOneCarousel" ItemsSource="{Binding CategoryRowOne, Source={x:Reference Root}}"
-                             HeightRequest="310" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="6"
+                             HeightRequest="310" SmallColumns="3" MediumColumns="4" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="6"
                              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto"
                              IsVisible="{Binding HasCategories, Source={x:Reference Root}}" AutoPlay="True" AutoPlayIntervalSeconds="8">
             <ui:AutoPlayCarousel.ItemsLayout>
@@ -49,7 +62,7 @@
             </ui:AutoPlayCarousel.ItemTemplate>
         </ui:AutoPlayCarousel>
         <ui:AutoPlayCarousel x:Name="CategoryRowTwoCarousel" ItemsSource="{Binding CategoryRowTwo, Source={x:Reference Root}}"
-                             HeightRequest="310" SmallColumns="2" MediumColumns="3" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="6"
+                             HeightRequest="310" SmallColumns="3" MediumColumns="4" LargeColumns="6" ExtraLargeColumns="6" TwoXlColumns="6"
                              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto"
                              IsVisible="{Binding HasCategories, Source={x:Reference Root}}" AutoPlay="True" AutoPlayReverse="True" AutoPlayIntervalSeconds="8">
             <ui:AutoPlayCarousel.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="16" /></ui:AutoPlayCarousel.ItemsLayout>

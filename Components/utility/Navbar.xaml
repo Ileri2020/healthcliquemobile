@@ -8,10 +8,10 @@
             StrokeThickness="0,0,0,1"
             Padding="0"
             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
-        <VerticalStackLayout Spacing="0">
+        <VerticalStackLayout x:Name="HeaderStack" Spacing="0" Padding="0">
             <Grid x:Name="HeaderGrid" RowDefinitions="Auto,Auto"
                   Padding="0"
-                  ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-2"
+                  ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto"
                   ColumnSpacing="{StaticResource TWSpacing3}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -30,6 +30,7 @@
 
                 <ContentView x:Name="SearchPresenter" Grid.Row="0" Grid.Column="1"
                              Content="{Binding SearchContent, Source={x:Reference Root}}"
+                             IsVisible="{Binding IsSearchVisible, Source={x:Reference Root}}"
                              MaximumWidthRequest="{StaticResource TWMaxWidthSearch}" MinimumWidthRequest="0"
                              HorizontalOptions="Fill" VerticalOptions="Center" />
 

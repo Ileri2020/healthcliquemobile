@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows.Input;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
@@ -31,6 +32,9 @@ public partial class Stocks : ContentView
     public static readonly BindableProperty CardWidthProperty = BindableProperty.Create(nameof(CardWidth), typeof(double), typeof(Stocks), 320d);
     public static readonly BindableProperty CardImageHeightProperty = BindableProperty.Create(nameof(CardImageHeight), typeof(double), typeof(Stocks), 190d);
     public static readonly BindableProperty ColumnCountProperty = BindableProperty.Create(nameof(ColumnCount), typeof(int), typeof(Stocks), 1);
+    public static readonly BindableProperty CardLayoutPreferenceProperty = BindableProperty.Create(
+        nameof(CardLayoutPreference), typeof(string), typeof(Stocks), AppSettings.StoreCardLayout,
+        propertyChanged: OnCardLayoutPreferenceChanged);
     public static readonly BindableProperty HeaderContentProperty = BindableProperty.Create(nameof(HeaderContent), typeof(View), typeof(Stocks));
     public static readonly BindableProperty HasLoadedProperty = BindableProperty.Create(nameof(HasLoaded), typeof(bool), typeof(Stocks), false);
     public static readonly BindableProperty IsFilterDialogOpenProperty = BindableProperty.Create(nameof(IsFilterDialogOpen), typeof(bool), typeof(Stocks), false);
@@ -94,6 +98,19 @@ public partial class Stocks : ContentView
     public double CardWidth { get => (double)GetValue(CardWidthProperty); private set => SetValue(CardWidthProperty, value); }
     public double CardImageHeight { get => (double)GetValue(CardImageHeightProperty); private set => SetValue(CardImageHeightProperty, value); }
     public int ColumnCount { get => (int)GetValue(ColumnCountProperty); private set => SetValue(ColumnCountProperty, value); }
+    public string CardLayoutPreference { get => (string)GetValue(CardLayoutPreferenceProperty); set => SetValue(CardLayoutPreferenceProperty, value); }
+    public string CardOrientation
+    {
+        get
+        {
+            var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
+            var viewportWidth = windowWidth > 0 ? windowWidth : Width;
+            return viewportWidth < TailwindScale.BreakpointMd
+                && string.Equals(CardLayoutPreference, "Horizontal", StringComparison.OrdinalIgnoreCase)
+                ? "Horizontal"
+                : "Vertical";
+        }
+    }
     public View? HeaderContent { get => (View?)GetValue(HeaderContentProperty); set => SetValue(HeaderContentProperty, value); }
     public bool HasLoaded { get => (bool)GetValue(HasLoadedProperty); private set => SetValue(HasLoadedProperty, value); }
     public bool IsFilterDialogOpen { get => (bool)GetValue(IsFilterDialogOpenProperty); set => SetValue(IsFilterDialogOpenProperty, value); }
@@ -119,10 +136,22 @@ public partial class Stocks : ContentView
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
+        UpdateResponsiveLayout(width);
+    }
+
+    private void UpdateResponsiveLayout(double width)
+    {
         if (width <= 0)
             return;
 
-        var columns = width >= 1120 ? 4 : width >= 900 ? 3 : width >= 680 ? 2 : 1;
+        var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
+        var viewportWidth = windowWidth > 0 ? windowWidth : width;
+        var widthIsMobile = viewportWidth < TailwindScale.BreakpointMd;
+        var columns = widthIsMobile
+            ? string.Equals(CardLayoutPreference, "Horizontal", StringComparison.OrdinalIgnoreCase) ? 1 : 2
+            : viewportWidth >= TailwindScale.BreakpointXl ? 4
+            : viewportWidth >= TailwindScale.BreakpointLg ? 3
+            : 2;
         var availableWidth = Math.Max(1, width - 28);
         var cardWidth = Math.Max(1, (availableWidth - (columns - 1) * 12) / columns);
         var imageHeight = Math.Min(270, Math.Max(180, cardWidth - 24));
@@ -132,6 +161,15 @@ public partial class Stocks : ContentView
             CardWidth = cardWidth;
         if (Math.Abs(CardImageHeight - imageHeight) > 1)
             CardImageHeight = imageHeight;
+        OnPropertyChanged(nameof(CardOrientation));
+    }
+
+    private static void OnCardLayoutPreferenceChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is not Stocks control)
+            return;
+        control.OnPropertyChanged(nameof(CardOrientation));
+        control.UpdateResponsiveLayout(control.Width);
     }
 
     public async Task ApplyFiltersAsync()
@@ -236,7 +274,7 @@ public partial class Stocks : ContentView
     {
         using var response = await UtilityApi.SendAsync(
             HttpMethod.Get, requestUri, (object?)null, useLocalData: false);
-        return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
+        return await EEE.Components.Utility.UtilityApi.ReadJsonAsync<T>(response.Content, JsonOptions)
             ?? throw new JsonException($"The product endpoint returned an empty response for '{requestUri}'.");
     }
 

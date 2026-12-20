@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows.Input;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
@@ -62,7 +63,7 @@ public partial class Post : ContentView
             if (string.IsNullOrWhiteSpace(source))
                 return null;
             return Uri.TryCreate(source, UriKind.Absolute, out var uri)
-                ? ImageSource.FromUri(uri)
+                ? CachedImage.CreateUriSource(uri)
                 : ImageSource.FromFile(source);
         }
     }
@@ -174,7 +175,7 @@ public partial class Post : ContentView
     private async Task<List<T>> GetAsync<T>(string path)
     {
         using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null);
-        return await response.Content.ReadFromJsonAsync<List<T>>(JsonOptions)
+        return await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<T>>(response.Content, JsonOptions)
             ?? throw new JsonException("The community endpoint returned an empty response.");
     }
 
@@ -218,7 +219,7 @@ public partial class Post : ContentView
                 using var response = await UtilityApi.SendAsync(HttpMethod.Post,
                     UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=likes"),
                     new { userId = UserId, contentId = PostData.Id });
-                var like = await response.Content.ReadFromJsonAsync<CommunityLike>(JsonOptions)
+                var like = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<CommunityLike>(response.Content, JsonOptions)
                     ?? throw new JsonException("The like endpoint returned an empty response.");
                 _likeId = like.Id;
                 IsLiked = true;
@@ -322,7 +323,7 @@ public partial class Post : ContentView
             var origin = string.IsNullOrWhiteSpace(ApiBaseUrl) ? string.Empty : new Uri(ApiBaseUrl).GetLeftPart(UriPartial.Authority);
             await Share.Default.RequestAsync(new ShareTextRequest
             {
-                Title = PostData.Title ?? "HealthClique clinical post",
+                Title = PostData.Title ?? $"{AppEnvironment.Name} clinical post",
                 Text = $"{origin}/blog#{PostData.Id}",
             });
         }

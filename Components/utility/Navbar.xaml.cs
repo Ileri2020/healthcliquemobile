@@ -24,10 +24,17 @@ public partial class Navbar : ContentView
                 {
                     navbar.OnPropertyChanged(nameof(IsDesktop));
                     navbar.PlaceSearchContent();
+                    navbar.UpdateResponsivePadding();
                 }
             });
+    public static readonly BindableProperty IsSearchVisibleProperty =
+        BindableProperty.Create(nameof(IsSearchVisible), typeof(bool), typeof(Navbar), true);
 
-    public Navbar() => InitializeComponent();
+    public Navbar()
+    {
+        InitializeComponent();
+        UpdateResponsivePadding();
+    }
 
     public View? BrandContent { get => (View?)GetValue(BrandContentProperty); set => SetValue(BrandContentProperty, value); }
     public View? SideNavigation { get => (View?)GetValue(SideNavigationProperty); set => SetValue(SideNavigationProperty, value); }
@@ -36,6 +43,7 @@ public partial class Navbar : ContentView
     public View? ActionsContent { get => (View?)GetValue(ActionsContentProperty); set => SetValue(ActionsContentProperty, value); }
     public View? BannerContent { get => (View?)GetValue(BannerContentProperty); set => SetValue(BannerContentProperty, value); }
     public bool IsCompact { get => (bool)GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
+    public bool IsSearchVisible { get => (bool)GetValue(IsSearchVisibleProperty); set => SetValue(IsSearchVisibleProperty, value); }
     public bool IsDesktop => !IsCompact;
 
     private void PlaceSearchContent()
@@ -48,5 +56,21 @@ public partial class Navbar : ContentView
         SearchPresenter.Margin = IsCompact
             ? new Thickness(TailwindScale.Space(4), 0, TailwindScale.Space(4), TailwindScale.Space(2.5))
             : new Thickness(TailwindScale.Space(2), 0);
+    }
+
+    private void UpdateResponsivePadding()
+    {
+        if (HeaderStack is null || HeaderGrid is null)
+            return;
+
+        var compact = IsCompact;
+        var outerPadding = TailwindScale.Space(compact ? 0.5 : 0.75);
+        var headerPadding = TailwindScale.Space(compact ? 1 : 1.25);
+        HeaderStack.Padding = new Thickness(0, outerPadding, 0, outerPadding);
+        HeaderGrid.Padding = new Thickness(
+            TailwindScale.Space(4),
+            headerPadding,
+            TailwindScale.Space(4),
+            headerPadding);
     }
 }

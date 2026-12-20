@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "HealthClique: Build Windows",
+      "label": "MAUI: Build Windows",
       "type": "shell",
       "command": "C:\\Program Files\\dotnet\\dotnet.exe",
       "args": ["build", "EEE.csproj", "-f", "net10.0-windows10.0.19041.0"],
@@ -10,7 +10,7 @@
       "problemMatcher": "$msCompile"
     },
     {
-      "label": "HealthClique: Build Android",
+      "label": "MAUI: Build Android",
       "type": "shell",
       "command": "C:\\Program Files\\dotnet\\dotnet.exe",
       "args": ["build", "EEE.csproj", "-f", "net10.0-android"],
@@ -18,7 +18,7 @@
       "problemMatcher": "$msCompile"
     },
     {
-      "label": "HealthClique: Run Windows",
+      "label": "MAUI: Run Windows",
       "type": "shell",
       "command": "C:\\Program Files\\dotnet\\dotnet.exe",
       "args": ["run", "--project", "EEE.csproj", "--framework", "net10.0-windows10.0.19041.0"],

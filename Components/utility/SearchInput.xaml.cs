@@ -61,7 +61,7 @@ public partial class SearchInput : ContentView
         {
             var path = $"api/dbhandler?model=product&card=true&include=category,brand,stock&minimal=true&limit=20&query={Uri.EscapeDataString(SearchText.Trim())}";
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, path), (object?)null);
-            var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
+            var products = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<DiscoveryProduct>>(response.Content, JsonOptions)
                 ?? throw new JsonException("The product search endpoint returned an empty response.");
             Results.Clear();
             foreach (var product in products)

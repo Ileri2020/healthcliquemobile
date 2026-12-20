@@ -5,7 +5,8 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.Similar"
              x:Name="Root">
-    <VerticalStackLayout Spacing="10" IsVisible="{Binding HasProducts, Source={x:Reference Root}}">
+    <VerticalStackLayout Spacing="10" IsVisible="{Binding HasProducts, Source={x:Reference Root}}"
+                         ui:TailwindStyle.Classes="w-full max-w-[600px] lg:max-w-[850px] xl:max-w-[1000px] mx-auto mt-10">
         <Label Text="{Binding Title, Source={x:Reference Root}}" FontSize="20" FontAttributes="Bold"
                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
         <CollectionView x:Name="ProductsCarousel" ItemsSource="{Binding Items, Source={x:Reference Root}}" HeightRequest="380">
@@ -14,7 +15,7 @@
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <utility:ProductCard WidthRequest="200"
+                    <utility:ProductCard WidthRequest="{Binding Source={x:Reference Root}, Path=ItemWidth}"
                                          Product="{Binding .}"
                                          UserRole="{Binding Source={x:Reference Root}, Path=UserRole}" />
                 </DataTemplate>

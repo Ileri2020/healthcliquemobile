@@ -11,10 +11,12 @@ public partial class Footer : ContentView
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private static List<DiscoveryCategory>? _categoryCache;
     private bool _hasLoadedCategories;
+    private bool? _isMobileFooter;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(Footer), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty CurrentPathProperty = BindableProperty.Create(nameof(CurrentPath), typeof(string), typeof(Footer), "/", propertyChanged: OnPathChanged);
-    public static readonly BindableProperty SiteNameProperty = BindableProperty.Create(nameof(SiteName), typeof(string), typeof(Footer), "Health Clique");
-    public static readonly BindableProperty CopyrightTextProperty = BindableProperty.Create(nameof(CopyrightText), typeof(string), typeof(Footer), $"© {DateTime.Now.Year} Health Clique. All rights reserved.");
+    public static readonly BindableProperty SiteNameProperty = BindableProperty.Create(nameof(SiteName), typeof(string), typeof(Footer), AppEnvironment.Name);
+    public static readonly BindableProperty TaglineProperty = BindableProperty.Create(nameof(Tagline), typeof(string), typeof(Footer), AppEnvironment.Tagline);
+    public static readonly BindableProperty CopyrightTextProperty = BindableProperty.Create(nameof(CopyrightText), typeof(string), typeof(Footer), $"© {DateTime.Now.Year} {AppEnvironment.Name}. All rights reserved.");
     public static readonly BindableProperty ShowFooterProperty = BindableProperty.Create(nameof(ShowFooter), typeof(bool), typeof(Footer), true);
     public static readonly BindableProperty IsAffiliateFormOpenProperty = BindableProperty.Create(nameof(IsAffiliateFormOpen), typeof(bool), typeof(Footer), false);
     public static readonly BindableProperty AffiliateNameProperty = BindableProperty.Create(nameof(AffiliateName), typeof(string), typeof(Footer), string.Empty);
@@ -44,6 +46,7 @@ public partial class Footer : ContentView
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
     public string SiteName { get => (string)GetValue(SiteNameProperty); set => SetValue(SiteNameProperty, value); }
+    public string Tagline { get => (string)GetValue(TaglineProperty); set => SetValue(TaglineProperty, value); }
     public string CopyrightText { get => (string)GetValue(CopyrightTextProperty); set => SetValue(CopyrightTextProperty, value); }
     public bool ShowFooter { get => (bool)GetValue(ShowFooterProperty); private set => SetValue(ShowFooterProperty, value); }
     public bool IsAffiliateFormOpen { get => (bool)GetValue(IsAffiliateFormOpenProperty); private set => SetValue(IsAffiliateFormOpenProperty, value); }
@@ -60,6 +63,29 @@ public partial class Footer : ContentView
     public event Action<object?, DiscoveryCategory>? CategorySelected;
     public event Action<object?, Exception>? RequestFailed;
 
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0)
+            return;
+
+        var isMobile = width < EEE.Components.UI.TailwindScale.BreakpointMd;
+        if (_isMobileFooter == isMobile)
+            return;
+
+        _isMobileFooter = isMobile;
+        PagesColumn.IsVisible = !isMobile;
+        CategoriesColumn.IsVisible = !isMobile;
+        FooterColumns.ColumnDefinitions.Clear();
+        for (var index = 0; index < (isMobile ? 2 : 4); index++)
+            FooterColumns.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+
+        Grid.SetRow(SupportColumn, 0);
+        Grid.SetColumn(SupportColumn, isMobile ? 0 : 2);
+        Grid.SetRow(AdvertColumn, 0);
+        Grid.SetColumn(AdvertColumn, isMobile ? 1 : 3);
+    }
+
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue)
     {
         if (bindable is Footer footer && footer.IsLoaded)
@@ -69,13 +95,7 @@ public partial class Footer : ContentView
     private static void OnPathChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var footer = (Footer)bindable;
-        var path = footer.CurrentPath.Trim('/');
-        footer.ShowFooter = !(path.Equals("stock", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("sales", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("expenses", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("stock/", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("sales/", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("expenses/", StringComparison.OrdinalIgnoreCase));
+        footer.ShowFooter = true;
     }
 
     private async Task LoadCategoriesAsync(bool force = false)
@@ -94,7 +114,7 @@ public partial class Footer : ContentView
             }
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=category&limit=5");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var categories = await response.Content.ReadFromJsonAsync<List<DiscoveryCategory>>(JsonOptions)
+            var categories = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<DiscoveryCategory>>(response.Content, JsonOptions)
                 ?? throw new JsonException("Footer category API returned an invalid response.");
             Categories.Clear();
             _categoryCache = categories.Take(5).ToList();
@@ -125,7 +145,7 @@ public partial class Footer : ContentView
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/affiliate");
             using var response = await UtilityApi.SendAsync(HttpMethod.Post, uri, new { name = AffiliateName.Trim() });
-            var result = await response.Content.ReadFromJsonAsync<AffiliateResponse>(JsonOptions)
+            var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<AffiliateResponse>(response.Content, JsonOptions)
                 ?? throw new JsonException("Affiliate API returned an invalid response.");
             if (!result.Success)
                 throw new InvalidOperationException("Affiliate application was not accepted.");

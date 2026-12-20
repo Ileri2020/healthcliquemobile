@@ -8,6 +8,7 @@ namespace EEE.ClientApp.Pages;
 
 public partial class SalesPage : ContentPage, IQueryAttributable
 {
+    private const double SalesTableWidth = 1275;
     private readonly List<SaleLineEditor> _lineEditors = [];
     private readonly Dictionary<string, InventorySalePricing> _stockPricing = new(StringComparer.OrdinalIgnoreCase);
     private string _path = string.Empty;
@@ -43,7 +44,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         try
         {
             Workspace.Children.Clear();
-            AddHeading("Sales", "Record sales and review saved transactions.");
+            AddHeading("Sales", "Track daily and range-based sales.");
             AddNavigation();
             AddMessage("Checking inventory access...");
 
@@ -66,7 +67,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
             }
 
             Workspace.Children.Clear();
-            AddHeading(GetPageTitle(), "Connected to the HealthClique inventory service.");
+            AddHeading(GetPageTitle(), "Track daily and range-based sales.");
             AddNavigation();
             if (string.Equals(_path, "daily", StringComparison.OrdinalIgnoreCase))
                 await RenderHistoryAsync("daily");
@@ -95,58 +96,156 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         : _path.Equals("daily", StringComparison.OrdinalIgnoreCase) ? "Daily sales"
         : _path.StartsWith("view/", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrWhiteSpace(_saleId) ? "Sale details"
         : IsRangePath(_path) ? "Sales history"
-        : string.IsNullOrWhiteSpace(_editId) ? "Record a sale" : "Edit sale";
+        : string.IsNullOrWhiteSpace(_editId) ? "Sales" : "Edit sale";
 
     private void AddNavigation()
     {
         var links = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
-        links.Children.Add(CreateButton("New sale", async () => await PageLayout.NavigateToAsync("/sales")));
-        links.Children.Add(CreateButton("Today", async () => await PageLayout.NavigateToAsync($"/sales/daily?date={DateTime.Today:yyyy-MM-dd}")));
-        links.Children.Add(CreateButton("All sales", async () => await PageLayout.NavigateToAsync("/sales/all")));
-        links.Children.Add(CreateButton("Unstocked", async () => await PageLayout.NavigateToAsync("/sales/unstocked")));
-        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = TailwindScale.Space(12) });
+        AddNavigationButton(links, "New sale", async () => await PageLayout.NavigateToAsync("/sales"));
+        AddNavigationButton(links, "Today's sales", async () => await PageLayout.NavigateToAsync($"/sales/daily?date={DateTime.Today:yyyy-MM-dd}"));
+        AddNavigationButton(links, "View sales", async () => await PageLayout.NavigateToAsync("/sales/all"));
+        AddNavigationButton(links, "Unstocked", async () => await PageLayout.NavigateToAsync("/sales/unstocked"));
+        Workspace.Children.Add(new ScrollView
+        {
+            Orientation = ScrollOrientation.Horizontal,
+            Content = links,
+            HeightRequest = TailwindScale.Space(11),
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Never
+        });
     }
 
     private async Task RenderSaleFormAsync(string? editId)
     {
-        Workspace.Children.Add(CreateLabel("Sale date"));
-        var datePicker = new DatePicker { Date = _selectedDate, MaximumDate = DateTime.Today.AddYears(2) };
+        var datePicker = new DatePicker
+        {
+            Date = _selectedDate,
+            MaximumDate = DateTime.Today.AddYears(2),
+            BackgroundColor = Colors.Transparent,
+            MaximumWidthRequest = 320
+        };
+        SetThemeColor(datePicker, DatePicker.TextColorProperty, "ThemeForegroundLight", "ThemeForegroundDark");
         datePicker.DateSelected += (_, args) =>
         {
             _selectedDate = args.NewDate.GetValueOrDefault().Date;
             _rangeTo = null;
         };
-        Workspace.Children.Add(datePicker);
-
-        var customer = new Entry { Placeholder = "Customer name (optional)" };
-        var staff = new Entry
+        var globalWholesale = new CheckBox { VerticalOptions = LayoutOptions.Center };
+        var globalWholesaleLabel = CreateLabel("Wholesale");
+        globalWholesale.CheckedChanged += (_, args) =>
         {
-            Placeholder = $"Staff: {CommerceSessionState.CurrentUser?.Name ?? "Signed-in user"}",
-            IsReadOnly = true
+            foreach (var editor in _lineEditors)
+                editor.Wholesale.IsChecked = args.Value;
         };
-        Workspace.Children.Add(customer);
-        Workspace.Children.Add(staff);
+        var saleMeta = new Grid
+        {
+            ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)],
+            ColumnSpacing = TailwindScale.Space(3),
+            RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
+            MaximumWidthRequest = 640,
+            HorizontalOptions = LayoutOptions.Center
+        };
+        saleMeta.Add(CreateLabel("Date", 13, true));
+        saleMeta.Add(new HorizontalStackLayout
+        {
+            Spacing = TailwindScale.Space(1),
+            Children = { globalWholesale, globalWholesaleLabel }
+        }, 1);
+        saleMeta.Add(datePicker, 0, 1);
+        var staffName = CommerceSessionState.CurrentUser?.Name ?? "Signed-in user";
+        saleMeta.Add(CreateLabel($"Staff: {staffName}", 13), 1, 1);
 
-        var payment = new Picker { Title = "Payment method", ItemsSource = new[] { "cash", "pos", "cash&pos" }, SelectedIndex = 0 };
+        var customer = CreateFormEntry("Enter customer name", Keyboard.Default);
+        var customerField = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(1),
+            Children = { CreateLabel("Customer name", 13, true), customer }
+        };
+        customerField.MaximumWidthRequest = 440;
+
+        var lineContainer = new VerticalStackLayout { Spacing = 0, WidthRequest = SalesTableWidth };
+        lineContainer.Children.Add(CreateSalesTableHeader());
+        var table = new EEE.Components.UI.Table
+        {
+            BodyContent = lineContainer,
+            WidthRequest = SalesTableWidth,
+            HorizontalOptions = LayoutOptions.Start
+        };
+        var tableScroll = new ScrollView
+        {
+            Orientation = ScrollOrientation.Horizontal,
+            Content = table,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Always,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Never
+        };
+        var tableSection = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(2),
+            Children =
+            {
+                CreateLabel("Products", 19, true),
+                tableScroll
+            }
+        };
+        var totalSales = CreateLabel("Total sales: ₦0", 17, true);
+        var payment = new Picker
+        {
+            Title = "Payment method",
+            ItemsSource = new[] { "cash", "pos", "cash&pos" },
+            SelectedIndex = 0,
+            BackgroundColor = Colors.Transparent
+        };
+        SetThemeColor(payment, Picker.TextColorProperty, "ThemeForegroundLight", "ThemeForegroundDark");
         var cashPaid = NumberEntry("Cash paid");
         var posPaid = NumberEntry("POS / transfer paid");
         var change = NumberEntry("Change");
-        Workspace.Children.Add(payment);
-        Workspace.Children.Add(cashPaid);
-        Workspace.Children.Add(posPaid);
-        Workspace.Children.Add(change);
+        var paymentGrid = new Grid
+        {
+            ColumnDefinitions =
+            [
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star)
+            ],
+            RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
+            ColumnSpacing = TailwindScale.Space(2),
+            RowSpacing = TailwindScale.Space(1),
+            MaximumWidthRequest = 880,
+            HorizontalOptions = LayoutOptions.Center
+        };
+        AddFormField(paymentGrid, "Payment method", payment, 0);
+        AddFormField(paymentGrid, "Cash paid", cashPaid, 1);
+        AddFormField(paymentGrid, "POS / transfer paid", posPaid, 2);
+        AddFormField(paymentGrid, "Change", change, 3);
 
-        var lineContainer = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
-        var linesHeading = CreateLabel("Products", 19, true);
-        Workspace.Children.Add(linesHeading);
-        Workspace.Children.Add(lineContainer);
         var buttons = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
-        buttons.Children.Add(CreateActionButton("Add product", () => AddSaleLine(lineContainer)));
+        buttons.Children.Add(CreateActionButton("Add row", () =>
+        {
+            AddSaleLine(lineContainer, totalSales);
+            RefreshSaleTotal(totalSales);
+        }));
         buttons.Children.Add(CreateButton(editId is null ? "Save sale" : "Save changes", async () =>
             await SaveSaleAsync(editId, customer.Text, payment.SelectedItem?.ToString() ?? string.Empty, cashPaid.Text, posPaid.Text, change.Text)));
-        Workspace.Children.Add(buttons);
 
-        AddSaleLine(lineContainer);
+        var form = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(4),
+            Children =
+            {
+                saleMeta,
+                customerField,
+                tableSection,
+                CreateDivider(),
+                totalSales,
+                paymentGrid,
+                buttons
+            }
+        };
+        Workspace.Children.Add(CreateCard(form));
+
+        for (var index = 0; index < 4; index++)
+            AddSaleLine(lineContainer, totalSales);
+        RefreshSaleTotal(totalSales);
         _ = LoadSaleCatalogAsync();
         if (editId is null)
             return;
@@ -162,17 +261,31 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         var savedRows = record.Sales;
         if (savedRows.Count > 0)
         {
-            lineContainer.Children.Clear();
+            while (lineContainer.Children.Count > 1)
+                lineContainer.Children.RemoveAt(1);
             _lineEditors.Clear();
             foreach (var row in savedRows)
             {
-                var editor = AddSaleLine(lineContainer);
+                var editor = AddSaleLine(lineContainer, totalSales);
                 editor.Product.Text = row.ProductName;
-                editor.Quantity.Text = (row.TotalPcs ?? row.Qty)?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+                editor.Carton.IsChecked = row.Carton;
+                editor.CartonQuantity.Text = row.CartonQty?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+                editor.Pack.IsChecked = row.Pack;
+                editor.PackQuantity.Text = row.PackQty?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+                var piecesQuantity = row.PcsQty ?? row.Qty ?? ((!row.Carton && !row.Pack) ? row.TotalPcs : null);
+                editor.Quantity.Text = piecesQuantity?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+                editor.Wholesale.IsChecked = row.Wholesale;
                 editor.Price.Text = (row.SalesPrice ?? row.Price)?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+                editor.HasManualPrice = editor.Price.Text.Length > 0;
+                RefreshSaleLine(editor, true);
             }
+            if (savedRows.All(row => row.Wholesale))
+                globalWholesale.IsChecked = true;
             customer.Text = savedRows.FirstOrDefault()?.CustomerName ?? record.CustomerName;
         }
+        else
+            AddSaleLine(lineContainer, totalSales);
+        RefreshSaleTotal(totalSales);
         payment.SelectedItem = string.IsNullOrWhiteSpace(record.PaymentMethod) ? "cash" : record.PaymentMethod;
         cashPaid.Text = record.CashPaid?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         posPaid.Text = record.PosPayment?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
@@ -187,6 +300,8 @@ public partial class SalesPage : ContentPage, IQueryAttributable
             _stockPricing.Clear();
             foreach (var (name, pricing) in catalog.StockPricing)
                 _stockPricing[name.Trim()] = pricing;
+            foreach (var editor in _lineEditors)
+                RefreshSaleLine(editor, true);
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
@@ -194,45 +309,253 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         }
     }
 
-    private SaleLineEditor AddSaleLine(VerticalStackLayout container)
+    private SaleLineEditor AddSaleLine(VerticalStackLayout container, Label totalSales)
     {
         var editor = new SaleLineEditor
         {
-            Product = new Entry { Placeholder = "Product name", ReturnType = ReturnType.Next },
-            Quantity = NumberEntry("Pcs quantity"),
-            Price = NumberEntry("Price per piece")
+            Product = CreateFormEntry("Product name", Keyboard.Default),
+            CartonQuantity = NumberEntry("Qty"),
+            PackQuantity = NumberEntry("Qty"),
+            Quantity = NumberEntry("Pcs qty"),
+            TotalPcs = CreateFormEntry("Total pcs", Keyboard.Numeric),
+            Price = NumberEntry("Sales price"),
+            Total = CreateFormEntry("Total price", Keyboard.Numeric)
         };
-        editor.Product.Unfocused += (_, _) =>
+        editor.TotalPcs.IsReadOnly = true;
+        editor.Total.IsReadOnly = true;
+        editor.CartonQuantity.IsVisible = false;
+        editor.PackQuantity.IsVisible = false;
+
+        editor.Product.Unfocused += (_, _) => RefreshSaleLine(editor, true);
+        editor.Product.TextChanged += (_, _) => RefreshSaleLine(editor, true);
+        editor.Carton.CheckedChanged += (_, _) =>
         {
-            var productName = editor.Product.Text?.Trim() ?? string.Empty;
-            if (editor.Price.Text is null || editor.Price.Text.Trim().Length == 0)
-            {
-                if (_stockPricing.TryGetValue(productName, out var pricing)
-                    && pricing.PcsSalesPrice is double price)
-                    editor.Price.Text = price.ToString(CultureInfo.InvariantCulture);
-            }
+            editor.CartonQuantity.IsVisible = editor.Carton.IsChecked;
+            RefreshSaleLine(editor, true);
         };
-        var grid = new Grid
+        editor.Pack.CheckedChanged += (_, _) =>
         {
-            ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)],
-            RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
-            ColumnSpacing = TailwindScale.Space(2),
-            RowSpacing = TailwindScale.Space(1.5),
-            Padding = TailwindScale.Space(2.5)
+            editor.PackQuantity.IsVisible = editor.Pack.IsChecked;
+            RefreshSaleLine(editor, true);
         };
-        grid.Add(editor.Product);
-        Grid.SetColumnSpan(editor.Product, 2);
-        grid.Add(editor.Quantity, 0, 1);
-        grid.Add(editor.Price, 1, 1);
-        grid.Add(CreateActionButton("Remove product", () =>
+        editor.Wholesale.CheckedChanged += (_, _) => RefreshSaleLine(editor, true);
+        editor.CartonQuantity.TextChanged += (_, _) => RefreshSaleLine(editor, false);
+        editor.PackQuantity.TextChanged += (_, _) => RefreshSaleLine(editor, false);
+        editor.Quantity.TextChanged += (_, _) => RefreshSaleLine(editor, false);
+        editor.Price.TextChanged += (_, _) =>
         {
-            container.Children.Remove(grid);
+            if (!editor.IsSettingPrice)
+                editor.HasManualPrice = true;
+            RefreshSaleLine(editor, false);
+        };
+
+        var row = CreateSalesTableRow();
+        editor.Row = row;
+        editor.SerialNumber = CreateLabel((_lineEditors.Count + 1).ToString(CultureInfo.InvariantCulture), 13);
+        editor.SerialNumber.HorizontalTextAlignment = TextAlignment.Center;
+        AddTableCell(row, editor.SerialNumber, 0);
+        AddTableCell(row, editor.Product, 1);
+        AddTableCell(row, CreateQuantityToggleCell(editor.Carton, editor.CartonQuantity), 2);
+        AddTableCell(row, CreateQuantityToggleCell(editor.Pack, editor.PackQuantity), 3);
+        AddTableCell(row, editor.Quantity, 4);
+        AddTableCell(row, editor.TotalPcs, 5);
+        AddTableCell(row, editor.Wholesale, 6);
+        AddTableCell(row, editor.Price, 7);
+        AddTableCell(row, editor.Total, 8);
+        AddTableCell(row, CreateActionButton("Remove", () =>
+        {
+            container.Children.Remove(row);
             _lineEditors.Remove(editor);
-        }), 1, 2);
-        grid.BackgroundColor = TailwindScale.ThemeColor("ThemeMutedLight", "ThemeMutedDark", Colors.LightGray);
-        container.Children.Add(grid);
+            UpdateSaleRowNumbers();
+            RefreshSaleTotal(totalSales);
+        }), 9);
+        container.Children.Add(row);
         _lineEditors.Add(editor);
         return editor;
+    }
+
+    private static View CreateSalesTableHeader()
+    {
+        var header = CreateSalesTableRow();
+        var labels = new[] { "S/N", "Product name", "Carton", "Pack", "Pcs Qty", "Total Pcs", "Wholesale", "Sales Price", "Total Price", "Action" };
+        for (var index = 0; index < labels.Length; index++)
+        {
+            var label = CreateLabel(labels[index], 12, true);
+            label.HorizontalTextAlignment = TextAlignment.Center;
+            AddTableCell(header, label, index, true);
+        }
+        return header;
+    }
+
+    private static Grid CreateSalesTableRow()
+    {
+        var grid = new Grid
+        {
+            WidthRequest = SalesTableWidth,
+            RowDefinitions = [new RowDefinition(GridLength.Auto)],
+            ColumnDefinitions =
+            [
+                new ColumnDefinition(55),
+                new ColumnDefinition(310),
+                new ColumnDefinition(105),
+                new ColumnDefinition(105),
+                new ColumnDefinition(115),
+                new ColumnDefinition(115),
+                new ColumnDefinition(100),
+                new ColumnDefinition(145),
+                new ColumnDefinition(145),
+                new ColumnDefinition(80)
+            ],
+            ColumnSpacing = 0
+        };
+        SetThemeColor(grid, Grid.BackgroundColorProperty, "ThemeMutedLight", "ThemeMutedDark");
+        return grid;
+    }
+
+    private static void AddTableCell(Grid row, View content, int column, bool isHeader = false)
+    {
+        var border = new Border
+        {
+            StrokeThickness = 0.5,
+            Padding = isHeader ? new Thickness(6, 8) : new Thickness(6, 5),
+            Content = content,
+            VerticalOptions = LayoutOptions.Fill
+        };
+        SetThemeColor(border, Border.BackgroundColorProperty,
+            isHeader ? "ThemeSecondaryLight" : "ThemeMutedLight",
+            isHeader ? "ThemeSecondaryDark" : "ThemeMutedDark");
+        var stroke = new SolidColorBrush();
+        stroke.SetAppThemeColor(SolidColorBrush.ColorProperty,
+            (Color)Application.Current!.Resources["ThemeBorderLight"],
+            (Color)Application.Current.Resources["ThemeBorderDark"]);
+        border.Stroke = stroke;
+        row.Add(border, column);
+    }
+
+    private static View CreateQuantityToggleCell(CheckBox checkBox, Entry quantity)
+    {
+        var layout = new VerticalStackLayout
+        {
+            Spacing = 2,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Children = { checkBox, quantity }
+        };
+        return layout;
+    }
+
+    private void RefreshSaleLine(SaleLineEditor editor, bool updateCatalogPrice)
+    {
+        var productName = editor.Product.Text?.Trim() ?? string.Empty;
+        var productChanged = !string.Equals(productName, editor.LastProductName, StringComparison.OrdinalIgnoreCase);
+        if (productChanged)
+        {
+            editor.LastProductName = productName;
+            editor.HasManualPrice = false;
+            SetSalePrice(editor, null);
+        }
+
+        _stockPricing.TryGetValue(productName, out var pricing);
+        editor.PacksPerCarton = Math.Max(1, pricing?.PacksPerCarton ?? 1);
+        editor.PcsCount = Math.Max(1, pricing?.PcsCount ?? 1);
+        var cartonQuantity = editor.Carton.IsChecked ? ParseNumber(editor.CartonQuantity.Text) : 0;
+        var packQuantity = editor.Pack.IsChecked ? ParseNumber(editor.PackQuantity.Text) : 0;
+        var piecesQuantity = ParseNumber(editor.Quantity.Text);
+        var totalPieces = cartonQuantity * editor.PacksPerCarton * editor.PcsCount
+            + packQuantity * editor.PcsCount
+            + piecesQuantity;
+        editor.TotalPcs.Text = totalPieces > 0
+            ? totalPieces.ToString("0.##", CultureInfo.InvariantCulture)
+            : string.Empty;
+
+        if (pricing is not null && updateCatalogPrice && !editor.HasManualPrice)
+        {
+            var unitPrice = editor.Carton.IsChecked
+                ? editor.Wholesale.IsChecked ? pricing.WholesaleCartonSalesPrice ?? pricing.CartonSalesPrice : pricing.CartonSalesPrice ?? pricing.WholesaleCartonSalesPrice
+                : editor.Pack.IsChecked
+                    ? editor.Wholesale.IsChecked ? pricing.WholesalePackSalesPrice ?? pricing.PackSalesPrice : pricing.PackSalesPrice ?? pricing.WholesalePackSalesPrice
+                    : editor.Wholesale.IsChecked ? pricing.WholesalePcsSalesPrice ?? pricing.PcsSalesPrice : pricing.PcsSalesPrice ?? pricing.WholesalePcsSalesPrice;
+            if (unitPrice.HasValue)
+                SetSalePrice(editor, unitPrice.Value);
+        }
+
+        var price = ParseNumber(editor.Price.Text);
+        var total = editor.Carton.IsChecked
+            ? cartonQuantity * price + packQuantity * price / editor.PacksPerCarton
+                + piecesQuantity * price / (editor.PacksPerCarton * editor.PcsCount)
+            : editor.Pack.IsChecked
+                ? cartonQuantity * editor.PacksPerCarton * price + packQuantity * price
+                    + piecesQuantity * price / editor.PcsCount
+                : totalPieces * price;
+        editor.Total.Text = total > 0 ? total.ToString("0.##", CultureInfo.InvariantCulture) : string.Empty;
+        if (_lineEditors.Contains(editor))
+            RefreshSaleTotalFromEditor(editor);
+    }
+
+    private void RefreshSaleTotalFromEditor(SaleLineEditor editor)
+    {
+        var totalSales = _lineEditors.FirstOrDefault()?.TotalSalesLabel;
+        if (totalSales is not null)
+            RefreshSaleTotal(totalSales);
+    }
+
+    private void RefreshSaleTotal(Label totalSales)
+    {
+        var total = _lineEditors.Sum(editor => ParseNumber(editor.Total.Text));
+        totalSales.Text = $"Total sales: ₦{total:N2}";
+        foreach (var editor in _lineEditors)
+            editor.TotalSalesLabel = totalSales;
+    }
+
+    private static void SetSalePrice(SaleLineEditor editor, double? price)
+    {
+        editor.IsSettingPrice = true;
+        editor.Price.Text = price?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        editor.IsSettingPrice = false;
+    }
+
+    private void UpdateSaleRowNumbers()
+    {
+        for (var index = 0; index < _lineEditors.Count; index++)
+            _lineEditors[index].SerialNumber.Text = (index + 1).ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static void AddFormField(Grid grid, string label, View field, int column)
+    {
+        grid.Add(CreateLabel(label, 12, true), column);
+        grid.Add(field, column, 1);
+    }
+
+    private static Entry CreateFormEntry(string placeholder, Keyboard keyboard)
+    {
+        var entry = new Entry
+        {
+            Placeholder = placeholder,
+            Keyboard = keyboard,
+            HeightRequest = 42
+        };
+        SetThemeColor(entry, Entry.TextColorProperty, "ThemeForegroundLight", "ThemeForegroundDark");
+        SetThemeColor(entry, Entry.PlaceholderColorProperty, "ThemeMutedForegroundLight", "ThemeMutedForegroundDark");
+        SetThemeColor(entry, Entry.BackgroundColorProperty, "ThemeBackgroundLight", "ThemeBackgroundDark");
+        return entry;
+    }
+
+    private static BoxView CreateDivider()
+    {
+        var divider = new BoxView { HeightRequest = 1 };
+        SetThemeColor(divider, BoxView.ColorProperty, "ThemeBorderLight", "ThemeBorderDark");
+        return divider;
+    }
+
+    private static void AddNavigationButton(HorizontalStackLayout links, string text, Func<Task> onClick)
+    {
+        var button = CreateButton(text, onClick);
+        button.Style = (Style)Application.Current!.Resources["ThemeButtonOutline"];
+        button.FontSize = 13;
+        button.Padding = new Thickness(12, 6);
+        button.MinimumHeightRequest = 38;
+        button.HeightRequest = 38;
+        links.Children.Add(button);
     }
 
     private async Task SaveSaleAsync(string? editId, string? customerName, string payment, string? cashText, string? posText, string? changeText)
@@ -242,12 +565,19 @@ public partial class SalesPage : ContentPage, IQueryAttributable
             {
                 sn = index + 1,
                 productName = editor.Product.Text?.Trim() ?? string.Empty,
+                carton = editor.Carton.IsChecked,
+                cartonQty = editor.Carton.IsChecked ? ParseNumber(editor.CartonQuantity.Text) : 0,
+                packsPerCarton = editor.Carton.IsChecked ? editor.PacksPerCarton : 0,
+                pack = editor.Pack.IsChecked,
+                packQty = editor.Pack.IsChecked ? ParseNumber(editor.PackQuantity.Text) : 0,
+                pcsCount = editor.Carton.IsChecked || editor.Pack.IsChecked ? editor.PcsCount : 1,
                 pcsQty = ParseNumber(editor.Quantity.Text),
-                totalPcs = ParseNumber(editor.Quantity.Text),
+                totalPcs = ParseNumber(editor.TotalPcs.Text),
+                wholesale = editor.Wholesale.IsChecked,
                 salesPrice = ParseNumber(editor.Price.Text),
-                total = ParseNumber(editor.Quantity.Text) * ParseNumber(editor.Price.Text)
+                total = ParseNumber(editor.Total.Text)
             })
-            .Where(row => row.productName.Length > 0 && row.pcsQty > 0)
+            .Where(row => row.productName.Length > 0 && row.totalPcs > 0)
             .ToList();
         if (rows.Count == 0)
         {
@@ -265,7 +595,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
             var section = new
             {
                 staffId = CommerceSessionState.CurrentUser?.Id ?? string.Empty,
-                staffName = CommerceSessionState.CurrentUser?.Name ?? "HealthClique Desktop Staff",
+                staffName = CommerceSessionState.CurrentUser?.Name ?? AppEnvironment.DesktopStaffName,
                 customerName = customerName?.Trim() ?? string.Empty,
                 paymentMethod = payment,
                 cashPaid = ParseNumber(cashText),
@@ -286,7 +616,7 @@ public partial class SalesPage : ContentPage, IQueryAttributable
             var request = new
             {
                 staffId = CommerceSessionState.CurrentUser?.Id ?? string.Empty,
-                staffName = CommerceSessionState.CurrentUser?.Name ?? "HealthClique Desktop Staff",
+                staffName = CommerceSessionState.CurrentUser?.Name ?? AppEnvironment.DesktopStaffName,
                 date,
                 sections = new[] { section }
             };
@@ -452,7 +782,6 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         {
             var card = new Border
             {
-                Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
                 StrokeThickness = 1,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
                 Padding = TailwindScale.Space(4),
@@ -467,25 +796,38 @@ public partial class SalesPage : ContentPage, IQueryAttributable
                     }
                 }
             };
+            SetThemeColor(card, Border.BackgroundColorProperty, "ThemeSurfaceLight", "ThemeSurfaceDark");
+            var stroke = new SolidColorBrush();
+            stroke.SetAppThemeColor(SolidColorBrush.ColorProperty,
+                (Color)Application.Current!.Resources["ThemeBorderLight"],
+                (Color)Application.Current.Resources["ThemeBorderDark"]);
+            card.Stroke = stroke;
             Workspace.Children.Add(card);
             cards.Add(card);
         }
         return cards;
     }
 
-    private static Label CreateLabel(string text, double size = 14, bool bold = false, bool isError = false) =>
-        new()
+    private static Label CreateLabel(string text, double size = 14, bool bold = false, bool isError = false)
+    {
+        var label = new Label
         {
             Text = text,
             FontSize = size,
-            FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = isError
-                ? (Color)Application.Current!.Resources[Application.Current.RequestedTheme == AppTheme.Dark ? "ThemeDestructiveDark" : "ThemeDestructiveLight"]
-                : (Color)Application.Current!.Resources[Application.Current.RequestedTheme == AppTheme.Dark ? "ThemeForegroundDark" : "ThemeForegroundLight"]
+            FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None
         };
+        SetThemeColor(label, Label.TextColorProperty,
+            isError ? "ThemeDestructiveLight" : "ThemeForegroundLight",
+            isError ? "ThemeDestructiveDark" : "ThemeForegroundDark");
+        return label;
+    }
 
-    private static Entry NumberEntry(string placeholder) =>
-        new() { Placeholder = placeholder, Keyboard = Keyboard.Numeric };
+    private static void SetThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey) =>
+        target.SetAppThemeColor(property,
+            (Color)Application.Current!.Resources[lightKey],
+            (Color)Application.Current.Resources[darkKey]);
+
+    private static Entry NumberEntry(string placeholder) => CreateFormEntry(placeholder, Keyboard.Numeric);
 
     private static Button CreateButton(string text, Func<Task> onClick)
     {
@@ -496,19 +838,37 @@ public partial class SalesPage : ContentPage, IQueryAttributable
 
     private static Button CreateActionButton(string text, Action onClick)
     {
-        var button = new Button { Text = text };
+        var button = new Button
+        {
+            Text = text,
+            FontSize = 12,
+            Padding = new Thickness(8, 4),
+            MinimumHeightRequest = 34,
+            Style = (Style)Application.Current!.Resources["ThemeButtonOutline"]
+        };
         button.Clicked += (_, _) => onClick();
         return button;
     }
 
-    private static Border CreateCard(View content) =>
-        new()
+    private static Border CreateCard(View content)
+    {
+        var border = new Border
         {
             Content = content,
             Padding = TailwindScale.Space(3),
-            Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.Gray),
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 }
         };
+        SetThemeColor(border, Border.BackgroundColorProperty, "ThemeSurfaceLight", "ThemeSurfaceDark");
+        var stroke = new SolidColorBrush();
+        stroke.SetAppThemeColor(SolidColorBrush.ColorProperty,
+            (Color)Application.Current!.Resources["ThemeBorderLight"],
+            (Color)Application.Current.Resources["ThemeBorderDark"]);
+        border.Stroke = stroke;
+        return border;
+    }
+
+    private static Color ThemeColor(string lightKey, string darkKey, Color fallback) =>
+        TailwindScale.ThemeColor(lightKey, darkKey, fallback);
 
     private static (View View, DatePicker From, DatePicker To) CreateDateRangeInputs(string from, string to)
     {
@@ -542,7 +902,22 @@ public partial class SalesPage : ContentPage, IQueryAttributable
     private sealed class SaleLineEditor
     {
         public Entry Product { get; init; } = new();
+        public CheckBox Carton { get; } = new() { HorizontalOptions = LayoutOptions.Center };
+        public Entry CartonQuantity { get; init; } = new();
+        public CheckBox Pack { get; } = new() { HorizontalOptions = LayoutOptions.Center };
+        public Entry PackQuantity { get; init; } = new();
         public Entry Quantity { get; init; } = new();
+        public Entry TotalPcs { get; init; } = new();
+        public CheckBox Wholesale { get; } = new() { HorizontalOptions = LayoutOptions.Center };
         public Entry Price { get; init; } = new();
+        public Entry Total { get; init; } = new();
+        public Label SerialNumber { get; set; } = new();
+        public Grid Row { get; set; } = new();
+        public Label? TotalSalesLabel { get; set; }
+        public string LastProductName { get; set; } = string.Empty;
+        public double PacksPerCarton { get; set; } = 1;
+        public double PcsCount { get; set; } = 1;
+        public bool IsSettingPrice { get; set; }
+        public bool HasManualPrice { get; set; }
     }
 }

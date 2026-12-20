@@ -12,6 +12,7 @@
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-        <ui:TailwindFlexLayout x:Name="MetricCards" Wrap="Wrap" Direction="Row" Gap="{StaticResource TWSpacing2}" />
+        <ui:TailwindGrid x:Name="MetricCards" Gap="{StaticResource TWSpacing4}"
+                         ui:TailwindStyle.Classes="grid-cols-1 md:grid-cols-2 lg:grid-cols-4" />
     </VerticalStackLayout>
 </ContentView>

@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows.Input;
+using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.Components.Utility;
 
@@ -51,7 +52,7 @@ public partial class ChatInterface : ContentView
         if (width <= 0)
             return;
 
-        var isCompact = width < 640;
+        var isCompact = width < TailwindScale.BreakpointSm;
         if (_isCompactLayout == isCompact)
             return;
 
@@ -145,7 +146,7 @@ public partial class ChatInterface : ContentView
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=user&limit=100");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var users = await response.Content.ReadFromJsonAsync<List<CommerceChatUser>>(JsonOptions);
+            var users = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<CommerceChatUser>>(response.Content, JsonOptions);
             if (users is null)
                 throw new JsonException("User API returned an invalid response.");
             Users.Clear();
@@ -174,7 +175,7 @@ public partial class ChatInterface : ContentView
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=message&limit=500");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var messages = await response.Content.ReadFromJsonAsync<List<CommerceMessage>>(JsonOptions)
+            var messages = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<CommerceMessage>>(response.Content, JsonOptions)
                 ?? throw new JsonException("Message API returned an invalid response.");
             var conversation = messages
                 .Where(message => IsStaff

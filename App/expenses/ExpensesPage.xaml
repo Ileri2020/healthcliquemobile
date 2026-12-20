@@ -7,10 +7,13 @@
              Title="Expenses"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RootLayout x:Name="PageLayout" CurrentPath="/expenses">
-        <ScrollView>
-            <VerticalStackLayout x:Name="Workspace" Padding="0" Spacing="{StaticResource TWSpacing3}"
-                                 HorizontalOptions="Center"
-                                 ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-8" />
-        </ScrollView>
+        <Grid>
+            <ScrollView>
+                <VerticalStackLayout x:Name="Workspace" Padding="0" Spacing="{StaticResource TWSpacing3}"
+                                     HorizontalOptions="Center"
+                                     ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-8" />
+            </ScrollView>
+            <ui:Dialog x:Name="ViewExpensesDialog" Title="View saved expenses" />
+        </Grid>
     </app:RootLayout>
 </ContentPage>

@@ -7,12 +7,16 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Security.Cryptography;
 using Microsoft.Maui.Networking;
+using Microsoft.Maui.Storage;
 
 namespace EEE.Components.Utility;
 
 internal static class UtilityApi
 {
     private static readonly CookieContainer Cookies = new();
+    private static readonly SemaphoreSlim RememberedCookieGate = new(1, 1);
+    private static string? _restoredCookieHost;
+    private static string RememberedCookieKeyPrefix => $"{AppEnvironment.AppSlug}.auth-cookie.v1.";
     private static readonly HttpClient HttpClient = new(new HttpClientHandler
     {
         CookieContainer = Cookies,
@@ -23,8 +27,8 @@ internal static class UtilityApi
     };
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 #if WINDOWS
-    private const string DesktopUserKey = "healthclique.desktop.signed-in-user.v1";
-    private const string DesktopCredentialKey = "healthclique.desktop.login-verifier.v1";
+    private static string DesktopUserKey => $"{AppEnvironment.AppSlug}.desktop.signed-in-user.v1";
+    private static string DesktopCredentialKey => $"{AppEnvironment.AppSlug}.desktop.login-verifier.v1";
     private static string? _desktopCacheIdentity;
     private static readonly HashSet<string> WritableDbHandlerModels = new(StringComparer.Ordinal)
     {
@@ -93,7 +97,7 @@ internal static class UtilityApi
                     Content = new StringContent(localData, Encoding.UTF8, "application/json"),
                     RequestMessage = request,
                 };
-                localResponse.Headers.Add("X-HealthClique-Data-Source", "local");
+                localResponse.Headers.Add("X-App-Data-Source", "local");
                 return localResponse;
             }
         }
@@ -130,7 +134,7 @@ internal static class UtilityApi
                     Content = new StringContent(localRecord, Encoding.UTF8, "application/json"),
                     RequestMessage = request,
                 };
-                localResponse.Headers.Add("X-HealthClique-Data-Source", "local-pending-sync");
+                localResponse.Headers.Add("X-App-Data-Source", "local-pending-sync");
                 return localResponse;
             }
             throw;
@@ -170,6 +174,26 @@ internal static class UtilityApi
         throw new HttpRequestException($"API request failed ({(int)statusCode}): {message}", null, statusCode);
     }
 
+    public static Task<T> ReadJsonAsync<T>(HttpContent content, CancellationToken cancellationToken = default) =>
+        ReadJsonAsync<T>(content, JsonOptions, cancellationToken);
+
+    public static async Task<T> ReadJsonAsync<T>(
+        HttpContent content,
+        JsonSerializerOptions options,
+        CancellationToken cancellationToken = default)
+    {
+        var payload = await content.ReadAsStringAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(payload))
+            throw new JsonException($"The API returned an empty response for {typeof(T).Name}.");
+
+        var result = await Task.Run(
+            () => JsonSerializer.Deserialize<T>(payload, options),
+            cancellationToken);
+        return result is null
+            ? throw new JsonException($"The API returned invalid data for {typeof(T).Name}.")
+            : result;
+    }
+
     public static async Task<HttpResponseMessage> SendFileAsync(
         HttpMethod method,
         Uri uri,
@@ -201,6 +225,7 @@ internal static class UtilityApi
     public static async Task<CommerceChatUser> SignInAsync(string baseUrl, string email, string password, CancellationToken cancellationToken = default)
     {
         var normalizedEmail = email.Trim().ToLowerInvariant();
+        await RestoreRememberedCookiesAsync(baseUrl, cancellationToken);
 #if WINDOWS
         if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
             return await SignInDesktopOfflineAsync(normalizedEmail, password, cancellationToken);
@@ -210,7 +235,7 @@ internal static class UtilityApi
         var csrfUri = CreateUri(baseUrl, "api/auth/csrf");
         using var csrfResponse = await HttpClient.GetAsync(csrfUri, cancellationToken);
         csrfResponse.EnsureSuccessStatusCode();
-        var csrf = await csrfResponse.Content.ReadFromJsonAsync<CsrfResponse>(JsonOptions, cancellationToken)
+        var csrf = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<CsrfResponse>(csrfResponse.Content, JsonOptions, cancellationToken)
             ?? throw new JsonException("The sign-in service did not return a CSRF token.");
 
         var callbackUri = CreateUri(baseUrl, "api/auth/callback/credentials");
@@ -257,10 +282,11 @@ internal static class UtilityApi
         using var sessionResponse = await HttpClient.GetAsync(sessionUri, cancellationToken);
         if (!sessionResponse.IsSuccessStatusCode)
             throw new HttpRequestException($"Unable to load the signed-in session ({(int)sessionResponse.StatusCode}).", null, sessionResponse.StatusCode);
-        var session = await sessionResponse.Content.ReadFromJsonAsync<AuthSession>(JsonOptions, cancellationToken)
+        var session = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<AuthSession>(sessionResponse.Content, JsonOptions, cancellationToken)
             ?? throw new JsonException("The sign-in service returned an invalid session.");
         if (string.IsNullOrWhiteSpace(session.User?.Id))
             throw new HttpRequestException("The credentials were not accepted by the sign-in service.");
+        await SaveRememberedCookiesAsync(baseUrl, cancellationToken);
 #if WINDOWS
             await SaveDesktopUserAsync(session.User, cancellationToken, password);
 #endif
@@ -285,13 +311,14 @@ internal static class UtilityApi
             if (string.IsNullOrWhiteSpace(baseUrl))
                 return null;
 
+            await RestoreRememberedCookiesAsync(baseUrl, cancellationToken);
             using var response = await HttpClient.GetAsync(CreateUri(baseUrl, "api/auth/session"), cancellationToken);
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
                 return null;
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            var session = await response.Content.ReadFromJsonAsync<AuthSession>(JsonOptions, cancellationToken);
+            var session = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<AuthSession>(response.Content, JsonOptions, cancellationToken);
             var user = session?.User;
             if (string.IsNullOrWhiteSpace(user?.Id))
                 return null;
@@ -310,7 +337,7 @@ internal static class UtilityApi
     {
         using var csrfResponse = await HttpClient.GetAsync(CreateUri(baseUrl, "api/auth/csrf"), cancellationToken);
         csrfResponse.EnsureSuccessStatusCode();
-        var csrf = await csrfResponse.Content.ReadFromJsonAsync<CsrfResponse>(JsonOptions, cancellationToken)
+        var csrf = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<CsrfResponse>(csrfResponse.Content, JsonOptions, cancellationToken)
             ?? throw new JsonException("The sign-out service did not return a CSRF token.");
 
         using var content = new FormUrlEncodedContent(new Dictionary<string, string>
@@ -334,12 +361,123 @@ internal static class UtilityApi
 
         if (await GetSignedInUserAsync(baseUrl, cancellationToken) is not null)
             throw new HttpRequestException("The sign-out service did not clear the active session.");
+        await RemoveRememberedCookiesAsync(baseUrl);
 #if WINDOWS
         SecureStorage.Default.Remove(DesktopUserKey);
         SecureStorage.Default.Remove(DesktopCredentialKey);
         await ClearDesktopUserAsync();
 #endif
     }
+
+    public static async Task SetRememberedLoginEnabledAsync(bool enabled)
+    {
+        if (enabled)
+            return;
+
+        await RemoveRememberedCookiesAsync(AppEnvironment.ApiBaseUrl);
+#if WINDOWS
+        SecureStorage.Default.Remove(DesktopUserKey);
+        SecureStorage.Default.Remove(DesktopCredentialKey);
+        await ClearDesktopUserAsync();
+#endif
+    }
+
+    private static async Task RestoreRememberedCookiesAsync(string baseUrl, CancellationToken cancellationToken)
+    {
+        if (!AppSettings.RememberLastLogin || string.IsNullOrWhiteSpace(baseUrl))
+            return;
+
+        var baseUri = CreateUri(baseUrl, string.Empty);
+        await RememberedCookieGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (string.Equals(_restoredCookieHost, baseUri.Host, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var stored = await SecureStorage.Default.GetAsync(GetRememberedCookieKey(baseUri.Host));
+            if (!string.IsNullOrWhiteSpace(stored))
+            {
+                var rememberedCookies = JsonSerializer.Deserialize<List<RememberedCookie>>(stored, JsonOptions)
+                    ?? throw new JsonException("The saved sign-in session contains invalid cookie data.");
+                foreach (var item in rememberedCookies)
+                {
+                    if (string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.Domain))
+                        throw new JsonException("The saved sign-in session contains an invalid cookie.");
+                    var cookie = new Cookie(item.Name, item.Value, item.Path, item.Domain)
+                    {
+                        Expires = item.Expires,
+                        Secure = item.Secure,
+                        HttpOnly = item.HttpOnly
+                    };
+                    Cookies.Add(baseUri, cookie);
+                }
+            }
+            _restoredCookieHost = baseUri.Host;
+        }
+        finally
+        {
+            RememberedCookieGate.Release();
+        }
+    }
+
+    private static async Task SaveRememberedCookiesAsync(string baseUrl, CancellationToken cancellationToken)
+    {
+        if (!AppSettings.RememberLastLogin)
+        {
+            await RemoveRememberedCookiesAsync(baseUrl);
+            return;
+        }
+
+        var baseUri = CreateUri(baseUrl, string.Empty);
+        var cookies = Cookies.GetCookies(baseUri).Cast<Cookie>()
+            .Select(cookie => new RememberedCookie(
+                cookie.Name,
+                cookie.Value,
+                cookie.Domain,
+                cookie.Path,
+                cookie.Expires,
+                cookie.Secure,
+                cookie.HttpOnly))
+            .ToList();
+        var key = GetRememberedCookieKey(baseUri.Host);
+        if (cookies.Count == 0)
+        {
+            SecureStorage.Default.Remove(key);
+            return;
+        }
+
+        await SecureStorage.Default.SetAsync(key, JsonSerializer.Serialize(cookies, JsonOptions));
+        _restoredCookieHost = baseUri.Host;
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    private static async Task RemoveRememberedCookiesAsync(string baseUrl)
+    {
+        var baseUri = CreateUri(baseUrl, string.Empty);
+        await RememberedCookieGate.WaitAsync();
+        try
+        {
+            SecureStorage.Default.Remove(GetRememberedCookieKey(baseUri.Host));
+            if (string.Equals(_restoredCookieHost, baseUri.Host, StringComparison.OrdinalIgnoreCase))
+                _restoredCookieHost = null;
+        }
+        finally
+        {
+            RememberedCookieGate.Release();
+        }
+    }
+
+    private static string GetRememberedCookieKey(string host) =>
+        RememberedCookieKeyPrefix + host.ToLowerInvariant();
+
+    private sealed record RememberedCookie(
+        string Name,
+        string Value,
+        string Domain,
+        string Path,
+        DateTime Expires,
+        bool Secure,
+        bool HttpOnly);
 
 #if WINDOWS
     public static async Task ClearDesktopLoginAsync()

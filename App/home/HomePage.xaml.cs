@@ -11,7 +11,6 @@ public partial class HomePage : ContentPage
     private readonly HashSet<DeferredContentView> _activatedHomeSections = [];
     private DeferredContentView[] _deferredHomeSections = [];
     private bool _sectionActivationQueued;
-    private bool _isHomeSectionsManagerOpen;
 
     public HomePage() : this(new MainViewModel())
     {
@@ -41,7 +40,7 @@ public partial class HomePage : ContentPage
 
         HomeCommonMedications.AddToCartRequested += (_, product) => CommerceCartState.Shared.Add(product);
         HomeCommonMedications.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
-        HomeCommonMedications.ManageRequested += (_, _) => IsHomeSectionsManagerOpen = true;
+        HomeCommonMedications.ManageRequested += (_, _) => HomeSectionsForm.IsOpen = true;
         HomeCommonMedications.FeaturedProductsChanged += (_, _) => HomeProducts.RefreshCommand.Execute(null);
         HomeCommonMedications.RequestFailed += (_, _) =>
             PageLayout.ShowNotification("Home products unavailable", "Saved home products couldn't be refreshed or stored. Please try again.");
@@ -77,18 +76,6 @@ public partial class HomePage : ContentPage
     }
 
     public ICommand ContactCommand { get; }
-    public bool IsHomeSectionsManagerOpen
-    {
-        get => _isHomeSectionsManagerOpen;
-        set
-        {
-            if (_isHomeSectionsManagerOpen == value)
-                return;
-            _isHomeSectionsManagerOpen = value;
-            OnPropertyChanged();
-        }
-    }
-
     private void OnHomeLoaded(object? sender, EventArgs args)
     {
         CommerceSessionState.CurrentUserChanged += OnCurrentUserChanged;
@@ -96,6 +83,7 @@ public partial class HomePage : ContentPage
         HomeScroll.SizeChanged += OnHomeLayoutChanged;
         UpdateSessionBindings();
         ActivateNearbySections();
+        QueueNearbySectionActivation();
     }
 
     private void OnHomeUnloaded(object? sender, EventArgs args)
@@ -144,7 +132,8 @@ public partial class HomePage : ContentPage
             if (sectionTop is null)
                 continue;
             var sectionBottom = sectionTop.Value + section.Bounds.Height;
-            if (sectionBottom < activationTop || sectionTop.Value > activationBottom)
+            var isNearViewport = sectionBottom >= activationTop && sectionTop.Value <= activationBottom;
+            if (!isNearViewport)
                 continue;
 
             _activatedHomeSections.Add(section);

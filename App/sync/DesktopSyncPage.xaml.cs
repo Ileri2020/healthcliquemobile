@@ -88,7 +88,7 @@ public partial class DesktopSyncPage : ContentPage
     {
         Workspace.Children.Clear();
         AddLabel("Desktop database sync", 26, true);
-        AddLabel("Compare local records with the HealthClique server. Public catalog data is available to everyone; sensitive records and remote changes remain protected.");
+        AddLabel($"Compare local records with the {AppEnvironment.Name} server. Public catalog data is available to everyone; sensitive records and remote changes remain protected.");
 
 #if !WINDOWS
         AddLabel("Database synchronization is available in the Windows desktop app only.");
@@ -422,7 +422,7 @@ public partial class DesktopSyncPage : ContentPage
         using var response = await UtilityApi.SendAsync(HttpMethod.Post,
             UtilityApi.CreateUri(PageLayout.ApiBaseUrl, "api/desktop-sync"),
             new { model = modelName, records = payloadRecords });
-        var result = await response.Content.ReadFromJsonAsync<SyncWriteResponse>(JsonOptions)
+        var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<SyncWriteResponse>(response.Content, JsonOptions)
             ?? throw new JsonException("The desktop sync endpoint returned an empty response.");
 
         foreach (var remote in result.Records)
@@ -473,7 +473,7 @@ public partial class DesktopSyncPage : ContentPage
     {
         using var response = await UtilityApi.SendAsync(HttpMethod.Get,
             UtilityApi.CreateUri(PageLayout.ApiBaseUrl, path), (object?)null, useLocalData: false);
-        return await response.Content.ReadFromJsonAsync<T>(JsonOptions)
+        return await EEE.Components.Utility.UtilityApi.ReadJsonAsync<T>(response.Content, JsonOptions)
             ?? throw new JsonException($"The desktop sync endpoint returned an empty response for '{path}'.");
     }
 
@@ -523,14 +523,17 @@ public partial class DesktopSyncPage : ContentPage
 
     private void AddLabel(string text, double fontSize = 14, bool bold = false, bool isError = false)
     {
-        Workspace.Children.Add(new Label
+        var label = new Label
         {
             Text = text,
             FontSize = fontSize,
             FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            TextColor = isError ? Colors.DarkRed : null,
             LineBreakMode = LineBreakMode.WordWrap,
-        });
+        };
+        label.SetAppThemeColor(Label.TextColorProperty,
+            (Color)Application.Current!.Resources[isError ? "ThemeDestructiveLight" : "ThemeForegroundLight"],
+            (Color)Application.Current.Resources[isError ? "ThemeDestructiveDark" : "ThemeForegroundDark"]);
+        Workspace.Children.Add(label);
     }
 
     private sealed class SyncCatalogResponse

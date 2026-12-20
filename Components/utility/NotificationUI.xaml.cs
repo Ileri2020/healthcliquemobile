@@ -17,7 +17,16 @@ public partial class NotificationUI : ContentView
     public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(NotificationUI), string.Empty, propertyChanged: OnSessionChanged);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(NotificationUI), string.Empty);
     public static readonly BindableProperty CompactProperty = BindableProperty.Create(nameof(Compact), typeof(bool), typeof(NotificationUI), false,
-        propertyChanged: (bindable, oldValue, newValue) => ((NotificationUI)bindable).OnPropertyChanged(nameof(IsFullView)));
+        propertyChanged: (bindable, oldValue, newValue) =>
+        {
+            var control = (NotificationUI)bindable;
+            control.OnPropertyChanged(nameof(IsFullView));
+            control.OnPropertyChanged(nameof(IsCompactButtonVisible));
+        });
+    public static readonly BindableProperty ShowCompactButtonProperty = BindableProperty.Create(nameof(ShowCompactButton), typeof(bool), typeof(NotificationUI), true,
+        propertyChanged: (bindable, oldValue, newValue) => ((NotificationUI)bindable).OnPropertyChanged(nameof(IsCompactButtonVisible)));
+    public static readonly BindableProperty ShowUnreadBadgeProperty = BindableProperty.Create(nameof(ShowUnreadBadge), typeof(bool), typeof(NotificationUI), true,
+        propertyChanged: (bindable, oldValue, newValue) => ((NotificationUI)bindable).OnPropertyChanged(nameof(ShouldShowUnreadBadge)));
     public static readonly BindableProperty UnreadCountProperty = BindableProperty.Create(nameof(UnreadCount), typeof(int), typeof(NotificationUI), 0);
     public static readonly BindableProperty IsToastVisibleProperty = BindableProperty.Create(nameof(IsToastVisible), typeof(bool), typeof(NotificationUI), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(NotificationUI), false);
@@ -47,10 +56,14 @@ public partial class NotificationUI : ContentView
     public string UserId { get => (string)GetValue(UserIdProperty); set => SetValue(UserIdProperty, value); }
     public string UserRole { get => (string)GetValue(UserRoleProperty); set => SetValue(UserRoleProperty, value); }
     public bool Compact { get => (bool)GetValue(CompactProperty); set => SetValue(CompactProperty, value); }
+    public bool ShowCompactButton { get => (bool)GetValue(ShowCompactButtonProperty); set => SetValue(ShowCompactButtonProperty, value); }
+    public bool ShowUnreadBadge { get => (bool)GetValue(ShowUnreadBadgeProperty); set => SetValue(ShowUnreadBadgeProperty, value); }
+    public bool IsCompactButtonVisible => Compact && ShowCompactButton;
     public bool IsFullView => !Compact;
     public int UnreadCount { get => (int)GetValue(UnreadCountProperty); private set => SetValue(UnreadCountProperty, value); }
     public bool IsToastVisible { get => (bool)GetValue(IsToastVisibleProperty); private set => SetValue(IsToastVisibleProperty, value); }
     public bool HasUnread => UnreadCount > 0;
+    public bool ShouldShowUnreadBadge => ShowUnreadBadge && HasUnread;
     public bool HasStatus { get => (bool)GetValue(HasStatusProperty); private set => SetValue(HasStatusProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public string ToastMessage { get => (string)GetValue(ToastMessageProperty); private set => SetValue(ToastMessageProperty, value); }
@@ -95,7 +108,7 @@ public partial class NotificationUI : ContentView
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=message");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var messages = await response.Content.ReadFromJsonAsync<List<CommerceMessage>>(JsonOptions)
+            var messages = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<CommerceMessage>>(response.Content, JsonOptions)
                 ?? throw new JsonException("Messages API returned an invalid response.");
             var unread = messages.Where(message => message.ReceiverId == UserId && !message.IsRead).ToList();
             SetUnread(unread);
@@ -123,6 +136,7 @@ public partial class NotificationUI : ContentView
         UnreadCount = unread.Count;
         UnreadBadgeText = UnreadCount > 9 ? "9+" : UnreadCount.ToString();
         OnPropertyChanged(nameof(HasUnread));
+        OnPropertyChanged(nameof(ShouldShowUnreadBadge));
         if (UnreadCount == 0)
             IsToastVisible = false;
         if (UnreadCount > _lastUnreadCount)

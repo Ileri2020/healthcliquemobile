@@ -8,7 +8,8 @@
     <VerticalStackLayout Padding="0,14" Spacing="12"
                          IsVisible="{Binding ShouldShow, Source={x:Reference Root}}"
                          BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="14,0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+        <ui:TailwindFlexLayout Direction="Column" Wrap="Wrap" Gap="{StaticResource TWSpacing6}" Padding="14,0"
+                               ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto flex-col md:flex-row md:items-end md:justify-between gap-6">
             <VerticalStackLayout Spacing="4">
                 <Label Text="RAPID SALE" FontSize="13" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentForegroundLight}, Dark={StaticResource ThemeAccentForegroundDark}}" />
@@ -17,24 +18,28 @@
                 <Label Text="Authentic medical supplies at clearance prices. Limited quantities available — move fast!"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             </VerticalStackLayout>
-            <VerticalStackLayout Grid.Column="1" Spacing="8">
+            <ui:TailwindFlexLayout Direction="Row" Wrap="Wrap" Gap="{StaticResource TWSpacing2}">
                 <ui:Button Text="View All Deals" Variant="Ghost"
                            Command="{Binding NavigateCommand, Source={x:Reference Root}}"
                            CommandParameter="/store?discounted=true" />
                 <ui:Button Text="List for Rapid Sale"
                            IsVisible="{Binding IsProfessional, Source={x:Reference Root}}"
                            Command="{Binding OpenManageCommand, Source={x:Reference Root}}" />
-            </VerticalStackLayout>
-        </Grid>
-        <HorizontalStackLayout IsVisible="{Binding IsLoading, Source={x:Reference Root}}" Spacing="12" Padding="16,0"
-                               ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
-            <Border WidthRequest="220" HeightRequest="320" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
-            <Border WidthRequest="220" HeightRequest="320" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
-            <Border WidthRequest="220" HeightRequest="320" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
-        </HorizontalStackLayout>
-        <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
-                           IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
-                           Color="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+            </ui:TailwindFlexLayout>
+        </ui:TailwindFlexLayout>
+        <VerticalStackLayout IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
+                             Spacing="0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+            <HorizontalStackLayout HeightRequest="340" Spacing="16" Padding="16,0">
+                <Border WidthRequest="220" HeightRequest="340" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+                <Border WidthRequest="220" HeightRequest="340" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+                <Border WidthRequest="220" HeightRequest="340" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+            </HorizontalStackLayout>
+            <HorizontalStackLayout HeightRequest="340" Spacing="16" Padding="16,0">
+                <Border WidthRequest="220" HeightRequest="340" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+                <Border WidthRequest="220" HeightRequest="340" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+                <Border WidthRequest="220" HeightRequest="340" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="155" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
@@ -54,7 +59,7 @@
                         <ui:Card Title="{Binding Name}" Subtitle="{Binding PriceText}">
                             <ui:Card.BodyContent>
                                 <VerticalStackLayout Spacing="6">
-                                    <Image Source="{Binding ImageUrl}" HeightRequest="150" Aspect="AspectFill" />
+                                    <ui:CachedImage Source="{Binding ImageUrl}" HeightRequest="150" Aspect="AspectFill" />
                                     <Label Text="{Binding Description}" MaxLines="2" LineBreakMode="TailTruncation"
                                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                                     <ui:Badge Text="{Binding ApprovalText}"
@@ -99,7 +104,7 @@
                         <ui:Card Title="{Binding Name}" Subtitle="{Binding PriceText}">
                             <ui:Card.BodyContent>
                                 <VerticalStackLayout Spacing="6">
-                                    <Image Source="{Binding ImageUrl}" HeightRequest="150" Aspect="AspectFill" />
+                                    <ui:CachedImage Source="{Binding ImageUrl}" HeightRequest="150" Aspect="AspectFill" />
                                     <Label Text="{Binding Description}" MaxLines="2" LineBreakMode="TailTruncation"
                                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                                     <ui:Badge Text="{Binding ApprovalText}" IsVisible="{Binding IsPending}" />

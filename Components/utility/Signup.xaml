@@ -2,10 +2,11 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
+             xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.Signup"
              x:Name="Root">
     <VerticalStackLayout Padding="14" Spacing="12">
-        <Label Text="Create an account with HealthClique" FontSize="22" FontAttributes="Bold"
+        <Label Text="{Binding Source={x:Static utility:AppEnvironment.Name}, StringFormat='Create an account with {0}'}" FontSize="22" FontAttributes="Bold"
                HorizontalTextAlignment="Center"
                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
         <ui:Input Placeholder="Full name" Text="{Binding Name, Source={x:Reference Root}, Mode=TwoWay}" />

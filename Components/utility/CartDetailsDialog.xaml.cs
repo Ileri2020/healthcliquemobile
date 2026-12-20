@@ -11,6 +11,12 @@ public partial class CartDetailsDialog : ContentView
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(CartDetailsDialog), string.Empty);
     public static readonly BindableProperty CartProperty = BindableProperty.Create(nameof(Cart), typeof(CommerceCart), typeof(CartDetailsDialog), null, propertyChanged: OnCartChanged);
     public static readonly BindableProperty TriggerTextProperty = BindableProperty.Create(nameof(TriggerText), typeof(string), typeof(CartDetailsDialog), "Order details");
+    public static readonly BindableProperty ShowTriggerProperty = BindableProperty.Create(nameof(ShowTrigger), typeof(bool), typeof(CartDetailsDialog), true,
+        propertyChanged: (bindable, oldValue, newValue) =>
+        {
+            if (bindable is CartDetailsDialog dialog)
+                dialog.UpdateOverlay(dialog.IsOpen);
+        });
     public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(CartDetailsDialog), false,
         propertyChanged: (bindable, oldValue, newValue) =>
         {
@@ -41,6 +47,8 @@ public partial class CartDetailsDialog : ContentView
 
     private void UpdateOverlay(bool isOpen)
     {
+        if (RootGrid is not null)
+            RootGrid.InputTransparent = !isOpen && !ShowTrigger;
         if (OverlayGrid is not null)
         {
             OverlayGrid.IsVisible = isOpen;
@@ -51,6 +59,7 @@ public partial class CartDetailsDialog : ContentView
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public CommerceCart? Cart { get => (CommerceCart?)GetValue(CartProperty); set => SetValue(CartProperty, value); }
     public string TriggerText { get => (string)GetValue(TriggerTextProperty); set => SetValue(TriggerTextProperty, value); }
+    public bool ShowTrigger { get => (bool)GetValue(ShowTriggerProperty); set => SetValue(ShowTriggerProperty, value); }
     public bool IsOpen { get => (bool)GetValue(IsOpenProperty); set => SetValue(IsOpenProperty, value); }
     public bool IsLoading { get => (bool)GetValue(IsLoadingProperty); private set => SetValue(IsLoadingProperty, value); }
     public bool CanSendEmail { get => (bool)GetValue(CanSendEmailProperty); private set => SetValue(CanSendEmailProperty, value); }
@@ -146,7 +155,7 @@ public partial class CartDetailsDialog : ContentView
                 tx_ref = Cart.Payment.TxRef,
                 method
             });
-            var result = await response.Content.ReadFromJsonAsync<PaymentConfirmation>(JsonOptions);
+            var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<PaymentConfirmation>(response.Content, JsonOptions);
             if (result?.Success != true)
                 throw new InvalidOperationException(result?.Message ?? "The server could not confirm payment.");
             Cart.Status = "paid";

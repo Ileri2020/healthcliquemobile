@@ -15,7 +15,7 @@ public partial class PartnerBrands : DeferredContentView
 
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(PartnerBrands), string.Empty, propertyChanged: OnApiChanged);
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(PartnerBrands), false, propertyChanged: OnAdminChanged);
-    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(PartnerBrands), true);
+    public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(PartnerBrands), false);
     public static readonly BindableProperty IsEditorOpenProperty = BindableProperty.Create(nameof(IsEditorOpen), typeof(bool), typeof(PartnerBrands), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(PartnerBrands), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(PartnerBrands), string.Empty);
@@ -85,9 +85,12 @@ public partial class PartnerBrands : DeferredContentView
         HasStatus = false;
         try
         {
-            using var response = await UtilityApi.SendAsync(HttpMethod.Get, UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=brand&limit=80"), (object?)null);
-            var brands = await response.Content.ReadFromJsonAsync<List<PartnerBrand>>(JsonOptions)
-                ?? throw new JsonException("The brand endpoint returned an empty response.");
+            using var response = await UtilityApi.SendAsync(
+                HttpMethod.Get,
+                UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=brand&limit=80"),
+                (object?)null,
+                useLocalData: false);
+            var brands = await UtilityApi.ReadJsonAsync<List<PartnerBrand>>(response.Content, JsonOptions);
             Brands.Clear();
             foreach (var brand in brands.OrderBy(item => item.Order).ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase))
                 Brands.Add(brand);

@@ -5,19 +5,22 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:pages="clr-namespace:EEE.ClientApp.Pages"
     xmlns:local="clr-namespace:EEE"
+    xmlns:utility="clr-namespace:EEE.Components.Utility"
     Shell.NavBarIsVisible="False"
     Shell.FlyoutBehavior="Disabled"
-    Title="HealthClique">
+    Title="{x:Static utility:AppEnvironment.Name}">
 
     <ShellContent x:Name="HomeShellContent" Route="home" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="StoreShellContent" Route="store" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="ProductShellContent" Route="product" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="AccountShellContent" Route="account" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="SettingsShellContent" Route="settings" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="SalesShellContent" Route="sales" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="StockShellContent" Route="stock" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="BlogShellContent" Route="blog" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="CartShellContent" Route="cart" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="ContactShellContent" Route="contact" Shell.FlyoutItemIsVisible="False" />
+    <ShellContent x:Name="PharmacistShellContent" Route="pharmacist" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="CountShellContent" Route="count" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="ExpensesShellContent" Route="expenses" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="AdminShellContent" Route="admin" Shell.FlyoutItemIsVisible="False" />

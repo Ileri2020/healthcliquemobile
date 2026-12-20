@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using EEE.Components.Utility;
 
 namespace EEE.Components.UI;
 
@@ -47,7 +48,7 @@ public partial class Button : ContentView
     public static readonly BindableProperty ButtonPaddingProperty =
         BindableProperty.Create(nameof(ButtonPadding), typeof(Thickness), typeof(Button), new Thickness(16, 10), propertyChanged: OnVariantChanged);
     public static readonly BindableProperty FontSizeProperty =
-        BindableProperty.Create(nameof(FontSize), typeof(double), typeof(Button), 14d, propertyChanged: OnVariantChanged);
+        BindableProperty.Create(nameof(FontSize), typeof(double), typeof(Button), 0d, propertyChanged: OnVariantChanged);
     public static readonly BindableProperty TextColorProperty =
         BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(Button), null, propertyChanged: OnVariantChanged);
     public static readonly BindableProperty NativeStyleProperty =
@@ -59,6 +60,8 @@ public partial class Button : ContentView
     {
         InitializeComponent();
         ApplyVariant();
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
     }
 
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
@@ -106,12 +109,14 @@ public partial class Button : ContentView
             return;
 
         NativeButton.Style = NativeStyle ?? (Style)Application.Current!.Resources[$"ThemeButton{Variant}"];
+        NativeButton.FontFamily = AppSettings.DefaultFontFamily;
+        var defaultFontSize = FontSize > 0 ? FontSize : AppSettings.DefaultTextSize;
         var (padding, height, width, fontSize) = Size switch
         {
-            ButtonSize.Small => (new Thickness(12, 6), 36d, -1d, Math.Min(FontSize, 14)),
-            ButtonSize.Large => (new Thickness(24, 12), 52d, -1d, Math.Max(FontSize, 16)),
-            ButtonSize.Icon => (Thickness.Zero, 44d, 44d, Math.Max(FontSize, 18)),
-            _ => (ButtonPadding, -1d, -1d, FontSize)
+            ButtonSize.Small => (new Thickness(12, 6), 36d, -1d, Math.Min(defaultFontSize, 14)),
+            ButtonSize.Large => (new Thickness(24, 12), 52d, -1d, Math.Max(defaultFontSize, 16)),
+            ButtonSize.Icon => (Thickness.Zero, 44d, 44d, Math.Max(defaultFontSize, 18)),
+            _ => (ButtonPadding, -1d, -1d, defaultFontSize)
         };
         NativeButton.CornerRadius = (int)Math.Round(CornerRadius);
         NativeButton.Padding = padding;
@@ -126,4 +131,12 @@ public partial class Button : ContentView
         LoadingIndicator.IsRunning = IsLoading;
         LoadingIndicator.Color = NativeButton.TextColor;
     }
+
+    private void OnLoaded(object? sender, EventArgs args) =>
+        AppSettings.Changed += OnAppSettingsChanged;
+
+    private void OnUnloaded(object? sender, EventArgs args) =>
+        AppSettings.Changed -= OnAppSettingsChanged;
+
+    private void OnAppSettingsChanged(object? sender, EventArgs args) => ApplyVariant();
 }

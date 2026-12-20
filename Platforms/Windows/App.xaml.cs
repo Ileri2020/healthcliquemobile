@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using System.Diagnostics;
 using System.IO;
+using EEE.Components.Utility;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -32,7 +33,7 @@ public partial class App : MauiWinUIApplication
 		{
 			var logDirectory = Path.Combine(
 				Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-				"HealthClique");
+				AppEnvironment.StorageDirectoryName);
 			Directory.CreateDirectory(logDirectory);
 			File.AppendAllText(Path.Combine(logDirectory, "windows-crash.log"), details);
 		}

@@ -17,6 +17,7 @@ public partial class VitalsPage : ContentPage
     private Entry? _bloodSugar;
     private DatePicker? _date;
     private VerticalStackLayout? _readingList;
+    private Label? _customerSelectionSummary;
     private string? _selectedCustomer;
 
     public VitalsPage()
@@ -51,28 +52,61 @@ public partial class VitalsPage : ContentPage
                 _customerPicker.ItemsSource = match;
                 _customerPicker.SelectedItem = null;
                 _selectedCustomer = null;
+                UpdateCustomerSelectionSummary();
                 _readingList?.Children.Clear();
             };
             _customerPicker.SelectedIndexChanged += async (_, _) =>
             {
                 _selectedCustomer = _customerPicker.SelectedItem?.ToString();
+                UpdateCustomerSelectionSummary();
                 if (!string.IsNullOrWhiteSpace(_selectedCustomer))
                     await LoadReadingsAsync(_selectedCustomer);
             };
-            Workspace.Children.Add(_search);
-            Workspace.Children.Add(_customerPicker);
-            AddLabel("Reading date");
             _date = new DatePicker { Date = DateTime.Today, MaximumDate = DateTime.Today };
-            Workspace.Children.Add(_date);
+            var customerField = new VerticalStackLayout
+            {
+                Spacing = TailwindScale.Space(2),
+                Children = { AddFieldLabel("Customer"), _search, _customerPicker }
+            };
+            var dateField = new VerticalStackLayout
+            {
+                Spacing = TailwindScale.Space(2),
+                Children = { AddFieldLabel("Reading date"), _date }
+            };
+            _customerSelectionSummary = new Label
+            {
+                Text = "Choose a customer to view saved readings.",
+                VerticalOptions = LayoutOptions.End,
+                FontSize = TailwindScale.Text("sm"),
+                TextColor = TailwindScale.ThemeColor("ThemeMutedForegroundLight", "ThemeMutedForegroundDark", Colors.Gray)
+            };
+            var selectionGrid = new EEE.Components.UI.TailwindGrid
+            {
+                Gap = TailwindScale.Space(4),
+                RowGap = TailwindScale.Space(4)
+            };
+            EEE.Components.UI.TailwindStyle.SetClasses(selectionGrid, "grid-cols-1 md:grid-cols-3 gap-4");
+            selectionGrid.Children.Add(customerField);
+            selectionGrid.Children.Add(dateField);
+            selectionGrid.Children.Add(_customerSelectionSummary);
+            Workspace.Children.Add(selectionGrid);
+
             AddLabel("Measurements", 20, true);
             _systolic = NumberEntry("Systolic pressure (30–300 mmHg)");
             _diastolic = NumberEntry("Diastolic pressure (20–200 mmHg)");
             _pulse = NumberEntry("Pulse (20–250 bpm)");
             _bloodSugar = NumberEntry("Blood sugar (optional, mg/dL)");
-            Workspace.Children.Add(_systolic);
-            Workspace.Children.Add(_diastolic);
-            Workspace.Children.Add(_pulse);
-            Workspace.Children.Add(_bloodSugar);
+            var measurements = new EEE.Components.UI.TailwindGrid
+            {
+                Gap = TailwindScale.Space(4),
+                RowGap = TailwindScale.Space(4)
+            };
+            EEE.Components.UI.TailwindStyle.SetClasses(measurements, "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4");
+            measurements.Children.Add(_systolic);
+            measurements.Children.Add(_diastolic);
+            measurements.Children.Add(_pulse);
+            measurements.Children.Add(_bloodSugar);
+            Workspace.Children.Add(measurements);
             Workspace.Children.Add(CreateButton("Save reading", SaveReadingAsync));
             AddLabel("Reading history", 20, true);
             _readingList = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
@@ -82,6 +116,21 @@ public partial class VitalsPage : ContentPage
         {
             AddLabel($"Vitals service unavailable: {exception.Message}", error: true);
         }
+    }
+
+    private Label AddFieldLabel(string text) => new()
+    {
+        Text = text,
+        FontAttributes = FontAttributes.Bold,
+        TextColor = TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
+    };
+
+    private void UpdateCustomerSelectionSummary()
+    {
+        if (_customerSelectionSummary is not null)
+            _customerSelectionSummary.Text = string.IsNullOrWhiteSpace(_selectedCustomer)
+                ? "Choose a customer to view saved readings."
+                : $"Showing readings for {_selectedCustomer}.";
     }
 
     private async Task LoadReadingsAsync(string customerName)
@@ -98,6 +147,7 @@ public partial class VitalsPage : ContentPage
                 _readingList.Children.Add(new Label { Text = "No saved readings for this customer." });
                 return;
             }
+
             foreach (var reading in readings.OrderByDescending(item => item.RecordedAt))
             {
                 var bloodSugar = reading.BloodSugar.HasValue ? $" · Blood sugar {reading.BloodSugar.Value:N1} mg/dL" : string.Empty;

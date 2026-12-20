@@ -7,7 +7,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Windows.Input;
-using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
 
 namespace EEE.Components.Utility;
@@ -16,7 +15,6 @@ public partial class CommonMedications : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private static readonly SemaphoreSlim CacheGate = new(1, 1);
-    private static int _refreshScheduled;
     private readonly Dictionary<string, string> _featuredIds = [];
     private bool _hasLoaded;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(CommonMedications), string.Empty, propertyChanged: OnApiBaseUrlChanged);
@@ -77,13 +75,12 @@ public partial class CommonMedications : DeferredContentView
 
     protected override void OnLoadEnabled() => _ = LoadAsync();
 
-    private async Task LoadAsync(bool force = false, bool allowDeferredLoad = false)
+    private async Task LoadAsync(bool force = false)
     {
-        if ((!IsLoadEnabled && !allowDeferredLoad) || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
+        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
             return;
         IsLoading = true;
         HasStatus = false;
-        ScheduleDelayedRefresh();
         try
         {
 #if WINDOWS
@@ -103,7 +100,8 @@ public partial class CommonMedications : DeferredContentView
                 if (cached is not null)
                 {
                     ApplyCatalog(cached.Products ?? [], cached.Featured ?? []);
-                    return;
+                    if (Products.Count > 0)
+                        ShowSkeleton = false;
                 }
             }
 #endif
@@ -115,10 +113,8 @@ public partial class CommonMedications : DeferredContentView
                 HttpMethod.Get, featuredUri, (object?)null, useLocalData: false);
             using var productsResponse = await productsTask;
             using var featuredResponse = await featuredTask;
-            var products = await productsResponse.Content.ReadFromJsonAsync<List<CommerceProduct>>(JsonOptions)
-                ?? throw new JsonException("Product API returned an invalid response.");
-            var featured = await featuredResponse.Content.ReadFromJsonAsync<List<CommerceFeaturedProduct>>(JsonOptions)
-                ?? throw new JsonException("Featured product API returned an invalid response.");
+            var products = await UtilityApi.ReadJsonAsync<List<CommerceProduct>>(productsResponse.Content, JsonOptions);
+            var featured = await UtilityApi.ReadJsonAsync<List<CommerceFeaturedProduct>>(featuredResponse.Content, JsonOptions);
             HasStatus = false;
             ApplyCatalog(products, featured);
 #if WINDOWS
@@ -172,7 +168,7 @@ public partial class CommonMedications : DeferredContentView
     private static string GetCachePath(string apiBaseUrl)
     {
         var apiHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(apiBaseUrl.TrimEnd('/'))));
-        return Path.Combine(FileSystem.AppDataDirectory, $"healthclique-home-common-medications-{apiHash}.json");
+        return Path.Combine(FileSystem.AppDataDirectory, $"{AppEnvironment.AppSlug}-home-common-medications-{apiHash}.json");
     }
 
     private static async Task<HomeCatalogCache?> ReadLocalCacheAsync(string apiBaseUrl)
@@ -184,8 +180,9 @@ public partial class CommonMedications : DeferredContentView
             if (!File.Exists(path))
                 return null;
             var json = await File.ReadAllTextAsync(path);
-            return JsonSerializer.Deserialize<HomeCatalogCache>(json, JsonOptions)
-                ?? throw new JsonException("Saved home products contain invalid data.");
+            return await Task.Run(
+                () => JsonSerializer.Deserialize<HomeCatalogCache>(json, JsonOptions)
+                    ?? throw new JsonException("Saved home products contain invalid data."));
         }
         finally
         {
@@ -214,21 +211,6 @@ public partial class CommonMedications : DeferredContentView
             SetError("Home products loaded, but could not be saved for offline use.");
             RequestFailed?.Invoke(this, exception);
         }
-    }
-
-    private void ScheduleDelayedRefresh()
-    {
-#if WINDOWS
-        if (Interlocked.Exchange(ref _refreshScheduled, 1) == 0)
-            _ = RefreshAfterStartupDelayAsync(this);
-#endif
-    }
-
-    private static async Task RefreshAfterStartupDelayAsync(CommonMedications control)
-    {
-        await Task.Delay(TimeSpan.FromMinutes(5));
-        await MainThread.InvokeOnMainThreadAsync(() =>
-            control.LoadAsync(force: true, allowDeferredLoad: true));
     }
 
     private void AddToCart(CommerceProduct? product)
@@ -270,8 +252,7 @@ public partial class CommonMedications : DeferredContentView
             {
                 var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=featuredProduct");
                 using var response = await UtilityApi.SendAsync(HttpMethod.Post, uri, new { productId = product.Id });
-                var created = await response.Content.ReadFromJsonAsync<CommerceFeaturedProduct>(JsonOptions)
-                    ?? throw new JsonException("Featured product API returned an invalid response.");
+                var created = await UtilityApi.ReadJsonAsync<CommerceFeaturedProduct>(response.Content, JsonOptions);
                 _featuredIds[product.Id] = created.Id;
                 UpdateProductView(product, true);
             }

@@ -70,7 +70,7 @@ public partial class Posts : ContentView
         {
             using var response = await UtilityApi.SendAsync(HttpMethod.Get,
                 UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=post&limit=100"), (object?)null);
-            var posts = await response.Content.ReadFromJsonAsync<List<CommunityPost>>(JsonOptions)
+            var posts = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<CommunityPost>>(response.Content, JsonOptions)
                 ?? throw new JsonException("The posts endpoint returned an empty response.");
             AllPosts.Clear();
             foreach (var post in posts)

@@ -5,16 +5,17 @@
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.CommonMedications"
              x:Name="Root">
-    <VerticalStackLayout Spacing="{StaticResource TWSpacing3}"
-                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
-        <Grid ColumnDefinitions="*,Auto" Padding="16,0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+    <VerticalStackLayout Padding="0,48" Spacing="{StaticResource TWSpacing3}"
+                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto py-12 md:py-16">
+        <ui:TailwindFlexLayout Direction="Column" Wrap="Wrap" Gap="{StaticResource TWSpacing6}" Padding="16,0"
+                               ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto flex-col md:flex-row md:items-end md:justify-between gap-6">
             <VerticalStackLayout>
                 <Label Text="Our Curated Selection" FontSize="12" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                 <Label Text="Featured Products" FontSize="26" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
             </VerticalStackLayout>
-            <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+            <ui:TailwindFlexLayout Direction="Row" Wrap="Wrap" Gap="{StaticResource TWSpacing2}" VerticalOptions="Center">
             <ui:Button Text="Explore All Featured  →" Variant="Ghost"
                        Command="{Binding ExploreCommand, Source={x:Reference Root}}" />
             <ui:Button Text="Manage Deals Carousel" Variant="Outline"
@@ -23,13 +24,13 @@
             <ui:Button Text="Refresh" Variant="Outline"
                        IsVisible="{Binding IsAdmin, Source={x:Reference Root}}"
                        Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
-            </HorizontalStackLayout>
-        </Grid>
+            </ui:TailwindFlexLayout>
+        </ui:TailwindFlexLayout>
         <HorizontalStackLayout IsVisible="{Binding ShowSkeleton, Source={x:Reference Root}}" Spacing="12" Padding="16,0"
                                ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
-            <Border WidthRequest="220" HeightRequest="310" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="150" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
-            <Border WidthRequest="220" HeightRequest="310" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="150" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
-            <Border WidthRequest="220" HeightRequest="310" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="150" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="34" IsActive="True"/></VerticalStackLayout></Border>
+            <Border WidthRequest="220" HeightRequest="500" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="190" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="18" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="24" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="36" IsActive="True"/></VerticalStackLayout></Border>
+            <Border WidthRequest="220" HeightRequest="500" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="190" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="18" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="24" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="36" IsActive="True"/></VerticalStackLayout></Border>
+            <Border WidthRequest="220" HeightRequest="500" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" StrokeShape="RoundRectangle 14"><VerticalStackLayout Padding="8" Spacing="8"><ui:SkeletonPlaceholder HeightRequest="190" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="16" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="18" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="24" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="36" IsActive="True"/></VerticalStackLayout></Border>
         </HorizontalStackLayout>
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />

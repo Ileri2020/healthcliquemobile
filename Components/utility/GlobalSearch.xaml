@@ -9,7 +9,8 @@
                 StrokeThickness="1" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}"
                 Shadow="{StaticResource TWShadowSm}">
             <Grid ColumnDefinitions="*,52" ColumnSpacing="8" HeightRequest="52" MinimumWidthRequest="0">
-                <Entry Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+                <Entry x:Name="SearchEntry"
+                       Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
                        Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"
                        ReturnType="Search" HorizontalOptions="Fill" VerticalOptions="Center"
                        MinimumWidthRequest="0" FontSize="14"
@@ -44,8 +45,9 @@
                         MaximumHeightRequest="440">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <ui:ResponsiveGrid ColumnDefinitions="56,*,Auto" ColumnSpacing="10" Padding="8" CompactBreakpoint="480">
-                        <Image Source="{Binding ImageUrl}" WidthRequest="52" HeightRequest="52" Aspect="AspectFill" />
+                    <ui:ResponsiveGrid ColumnDefinitions="56,*,Auto" ColumnSpacing="10" Padding="8"
+                                       CompactBreakpoint="{StaticResource TWBreakpointSm}" UseWindowWidthForBreakpoints="True">
+                        <ui:CachedImage Source="{Binding ImageUrl}" WidthRequest="52" HeightRequest="52" Aspect="AspectFill" />
                         <VerticalStackLayout Grid.Column="1" Spacing="2">
                             <Label Text="{Binding Name}" FontAttributes="Bold" LineBreakMode="TailTruncation"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />

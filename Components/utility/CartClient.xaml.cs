@@ -12,6 +12,7 @@ public partial class CartClient : ContentView
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(CartClient), string.Empty);
     public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(CartClient), string.Empty, propertyChanged: OnUserChanged);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(CartClient), "customer", propertyChanged: OnTotalsChanged);
+    public static readonly BindableProperty IsDesktopDefaultStaffAccountProperty = BindableProperty.Create(nameof(IsDesktopDefaultStaffAccount), typeof(bool), typeof(CartClient), false, propertyChanged: OnTotalsChanged);
     public static readonly BindableProperty ItemsProperty = BindableProperty.Create(nameof(Items), typeof(ObservableCollection<CommerceCartItem>), typeof(CartClient), defaultValueCreator: _ => new ObservableCollection<CommerceCartItem>(), propertyChanged: OnItemsChanged);
     public static readonly BindableProperty SelectedAddressProperty = BindableProperty.Create(nameof(SelectedAddress), typeof(CommerceShippingAddress), typeof(CartClient), null, BindingMode.TwoWay, propertyChanged: OnAddressChanged);
     public static readonly BindableProperty IncludeDeliveryProperty = BindableProperty.Create(nameof(IncludeDelivery), typeof(bool), typeof(CartClient), true, propertyChanged: OnTotalsChanged);
@@ -48,6 +49,7 @@ public partial class CartClient : ContentView
         DecreaseCommand = new Command<CommerceCartItem>(item => ChangeQuantity(item, -1));
         RemoveItemCommand = new Command<CommerceCartItem>(item => { if (item is not null) Items.Remove(item); });
         ConfirmPaymentCommand = new Command(async () => await ConfirmPaymentAsync(), () => HasCheckout && !IsLoading);
+        OpenAccountCommand = new Command(() => AccountRequested?.Invoke(this, EventArgs.Empty));
         RefreshTotals();
         Loaded += async (_, _) => await LoadAddressesAsync();
     }
@@ -55,6 +57,9 @@ public partial class CartClient : ContentView
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string UserId { get => (string)GetValue(UserIdProperty); set => SetValue(UserIdProperty, value); }
     public string UserRole { get => (string)GetValue(UserRoleProperty); set => SetValue(UserRoleProperty, value); }
+    public bool IsDesktopDefaultStaffAccount { get => (bool)GetValue(IsDesktopDefaultStaffAccountProperty); set => SetValue(IsDesktopDefaultStaffAccountProperty, value); }
+    public bool RequiresAccount => string.IsNullOrWhiteSpace(UserId) || UserId == "nil" || IsDesktopDefaultStaffAccount;
+    public bool IsAddressSelectionVisible => !RequiresAccount;
     public ObservableCollection<CommerceCartItem> Items { get => (ObservableCollection<CommerceCartItem>)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
     public ObservableCollection<CommerceShippingAddress> Addresses { get; }
     public CommerceShippingAddress? SelectedAddress { get => (CommerceShippingAddress?)GetValue(SelectedAddressProperty); set => SetValue(SelectedAddressProperty, value); }
@@ -83,12 +88,20 @@ public partial class CartClient : ContentView
     public ICommand IncreaseCommand { get; }
     public ICommand DecreaseCommand { get; }
     public ICommand RemoveItemCommand { get; }
+    public ICommand OpenAccountCommand { get; }
     public event Action<object?, CheckoutResponse>? CheckoutReady;
     public event EventHandler? PaymentConfirmed;
+    public event EventHandler? AccountRequested;
     public event Action<object?, Exception>? RequestFailed;
 
-    private static void OnUserChanged(BindableObject bindable, object oldValue, object newValue) =>
-        _ = ((CartClient)bindable).LoadAddressesAsync();
+    private static void OnUserChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var control = (CartClient)bindable;
+        control.OnPropertyChanged(nameof(RequiresAccount));
+        control.OnPropertyChanged(nameof(IsAddressSelectionVisible));
+        control.RefreshTotals();
+        _ = control.LoadAddressesAsync();
+    }
 
     private static void OnItemsChanged(BindableObject bindable, object oldValue, object newValue)
     {
@@ -100,8 +113,13 @@ public partial class CartClient : ContentView
         control.RefreshTotals();
     }
 
-    private static void OnTotalsChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((CartClient)bindable).RefreshTotals();
+    private static void OnTotalsChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var control = (CartClient)bindable;
+        control.OnPropertyChanged(nameof(RequiresAccount));
+        control.OnPropertyChanged(nameof(IsAddressSelectionVisible));
+        control.RefreshTotals();
+    }
 
     private static void OnAddressChanged(BindableObject bindable, object oldValue, object newValue) =>
         _ = ((CartClient)bindable).LoadDeliveryFeeAsync();
@@ -148,19 +166,25 @@ public partial class CartClient : ContentView
         DiscountText = $"−₦{discount:N0}";
         DeliveryText = $"₦{delivery:N0}";
         TotalText = $"₦{total:N0}";
-        CanCheckout = HasItems && !string.IsNullOrWhiteSpace(UserId) && UserId != "nil" && SelectedAddress is not null && TermsAccepted;
+        CanCheckout = HasItems && !RequiresAccount && SelectedAddress is not null && TermsAccepted;
         (CheckoutCommand as Command)?.ChangeCanExecute();
     }
 
     private async Task LoadAddressesAsync()
     {
-        if (string.IsNullOrWhiteSpace(UserId) || UserId == "nil" || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        if (RequiresAccount || string.IsNullOrWhiteSpace(ApiBaseUrl))
+        {
+            Addresses.Clear();
+            SelectedAddress = null;
+            _deliveryFee = 0;
+            RefreshTotals();
             return;
+        }
         try
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, $"api/dbhandler?model=shippingAddress&userId={Uri.EscapeDataString(UserId)}");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var addresses = await response.Content.ReadFromJsonAsync<List<CommerceShippingAddress>>(JsonOptions);
+            var addresses = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<CommerceShippingAddress>>(response.Content, JsonOptions);
             if (addresses is null)
                 throw new JsonException("Address API returned an invalid response.");
             Addresses.Clear();
@@ -184,7 +208,7 @@ public partial class CartClient : ContentView
             var state = Uri.EscapeDataString(SelectedAddress.State);
             var uri = UtilityApi.CreateUri(ApiBaseUrl, $"api/dbhandler?model=deliveryFee&state={state}");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var fees = await response.Content.ReadFromJsonAsync<List<DeliveryFeeInfo>>(JsonOptions);
+            var fees = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<DeliveryFeeInfo>>(response.Content, JsonOptions);
             var fee = fees?.FirstOrDefault();
             if (fee is null)
                 throw new InvalidOperationException($"No delivery fee is configured for {SelectedAddress.State}.");
@@ -209,7 +233,7 @@ public partial class CartClient : ContentView
             var code = Uri.EscapeDataString(CouponCode.Trim().ToUpperInvariant());
             var uri = UtilityApi.CreateUri(ApiBaseUrl, $"api/dbhandler?model=coupon&code={code}");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var coupons = await response.Content.ReadFromJsonAsync<List<CouponInfo>>(JsonOptions);
+            var coupons = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<CouponInfo>>(response.Content, JsonOptions);
             _coupon = coupons?.FirstOrDefault(item => item.Active && (!item.ExpiresAt.HasValue || item.ExpiresAt.Value > DateTime.UtcNow));
             if (_coupon is null)
             {
@@ -267,7 +291,7 @@ public partial class CartClient : ContentView
                 discountAmount = _coupon is null ? 0 : Math.Ceiling((_coupon.Type == "percentage" ? Items.Sum(item => item.Price * markup * item.Quantity) * _coupon.Discount / 100 : _coupon.Discount) / 5) * 5
             };
             using var response = await UtilityApi.SendAsync(HttpMethod.Post, UtilityApi.CreateUri(ApiBaseUrl, "api/payment"), payload);
-            _checkout = await response.Content.ReadFromJsonAsync<CheckoutResponse>(JsonOptions)
+            _checkout = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<CheckoutResponse>(response.Content, JsonOptions)
                 ?? throw new JsonException("Checkout API returned an invalid response.");
             HasCheckout = true;
             CheckoutSummary = $"Order {_checkout.CartId} is ready for payment. Reference: {_checkout.TxRef}; amount ₦{_checkout.Amount:N0}.";
@@ -294,7 +318,7 @@ public partial class CartClient : ContentView
         {
             var payload = new { tx_ref = _checkout.TxRef, method = "monnify" };
             using var response = await UtilityApi.SendAsync(HttpMethod.Post, UtilityApi.CreateUri(ApiBaseUrl, "api/payment?action=confirm"), payload);
-            var result = await response.Content.ReadFromJsonAsync<PaymentConfirmation>(JsonOptions);
+            var result = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<PaymentConfirmation>(response.Content, JsonOptions);
             if (result?.Success != true)
                 throw new InvalidOperationException(result?.Message ?? "The server could not confirm this payment.");
             Items.Clear();

@@ -22,9 +22,8 @@
                 <Label Text="{Binding StatusMessage, Source={x:Reference ProductRoot}}"
                        IsVisible="{Binding HasStatus, Source={x:Reference ProductRoot}}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
-                <ui:ResponsiveGrid ColumnDefinitions="*,*" RowDefinitions="Auto"
-                                   CompactColumns="1" SmallColumns="1" MediumColumns="2" LargeColumns="2" ExtraLargeColumns="2"
-                                   ColumnSpacing="{StaticResource TWSpacing3}" RowSpacing="{StaticResource TWSpacing8}">
+                <ui:TailwindGrid Gap="{StaticResource TWSpacing3}" RowGap="{StaticResource TWSpacing8}"
+                                 ui:TailwindStyle.Classes="grid-cols-1 lg:grid-cols-2 gap-8">
                 <VerticalStackLayout Grid.Column="0" Spacing="{StaticResource TWSpacing3}">
                 <Grid x:Name="ProductImagePanel" ColumnDefinitions="Auto,*,Auto" RowDefinitions="*,Auto"
                       HeightRequest="{StaticResource TWSize96}"
@@ -33,8 +32,8 @@
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 18"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                        <Image Source="{Binding CurrentProductImageUrl, Source={x:Reference ProductRoot}}"
-                               Aspect="AspectFit" />
+                        <ui:CachedImage Source="{Binding CurrentProductImageUrl, Source={x:Reference ProductRoot}}"
+                                        Aspect="AspectFit" />
                     </Border>
                     <ui:Button Grid.Column="0" Grid.Row="0" Text="‹" Variant="Outline"
                                VerticalOptions="Center" IsVisible="{Binding HasMultipleImages, Source={x:Reference ProductRoot}}"
@@ -90,8 +89,8 @@
                 <Border Padding="{StaticResource TWPadding3_5}"
                         StrokeThickness="0"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}">
-                    <ui:ResponsiveGrid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource TWSpacing3}" RowSpacing="{StaticResource TWSpacing2_5}"
-                                       CompactColumns="1" SmallColumns="2" MediumColumns="2" LargeColumns="2" ExtraLargeColumns="2">
+                    <ui:TailwindGrid Gap="{StaticResource TWSpacing3}" RowGap="{StaticResource TWSpacing2_5}"
+                                     ui:TailwindStyle.Classes="grid-cols-2 lg:grid-cols-4 gap-4">
                         <VerticalStackLayout Spacing="{StaticResource TWSpacing0_5}">
                             <Label Text="Form" FontSize="{StaticResource TWTextXs}"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
@@ -112,7 +111,7 @@
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                             <Label Text="{Binding Product.RegulatoryClassification, Source={x:Reference ProductRoot}}" FontAttributes="Bold" />
                         </VerticalStackLayout>
-                    </ui:ResponsiveGrid>
+                    </ui:TailwindGrid>
                 </Border>
                 <VerticalStackLayout Spacing="{StaticResource TWSpacing2}" IsVisible="{Binding HasIngredients, Source={x:Reference ProductRoot}}">
                     <Label Text="Active ingredients" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold"
@@ -138,15 +137,16 @@
                                Command="{Binding WhatsAppCommand, Source={x:Reference ProductRoot}}" />
                 </Grid>
                 </VerticalStackLayout>
-                </ui:ResponsiveGrid>
+                </ui:TailwindGrid>
                 <utility:PriceFeedback ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                        ProductId="{Binding Product.Id, Source={x:Reference ProductRoot}}"
                                        ProductName="{Binding Product.Name, Source={x:Reference ProductRoot}}"
                                        UserId="{Binding CurrentUserId, Source={x:Reference ProductRoot}}" />
-                <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}">
+                <ui:TailwindGrid Gap="{StaticResource TWSpacing3}"
+                                 ui:TailwindStyle.Classes="grid-cols-1 md:grid-cols-2 gap-3">
                     <ui:Card Title="Authenticity guaranteed" Subtitle="Genuine products from trusted suppliers." />
                     <ui:Card Grid.Column="1" Title="Fast delivery" Subtitle="Delivery options at checkout." />
-                </ui:ResponsiveGrid>
+                </ui:TailwindGrid>
                 <utility:ProductReviews x:Name="Reviews"
                                         ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                                         ProductId="{Binding Product.Id, Source={x:Reference ProductRoot}}"

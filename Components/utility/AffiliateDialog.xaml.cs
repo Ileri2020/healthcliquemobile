@@ -9,7 +9,7 @@ public partial class AffiliateDialog : ContentView
     public static readonly BindableProperty EndpointUrlProperty = BindableProperty.Create(nameof(EndpointUrl), typeof(string), typeof(AffiliateDialog), "api/affiliate");
     public static readonly BindableProperty TriggerTextProperty = BindableProperty.Create(nameof(TriggerText), typeof(string), typeof(AffiliateDialog), "Become an Affiliate");
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(AffiliateDialog), "Join Our Affiliate Program");
-    public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description), typeof(string), typeof(AffiliateDialog), "Share Health Clique with your community and earn rewards.");
+    public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description), typeof(string), typeof(AffiliateDialog), $"Share {AppEnvironment.Name} with your community and earn rewards.");
     public static readonly BindableProperty IsOpenProperty = BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(AffiliateDialog), false,
         propertyChanged: (bindable, oldValue, newValue) =>
         {

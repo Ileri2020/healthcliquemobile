@@ -46,6 +46,8 @@ public sealed class StockCountProduct
     public bool CartonEnabled { get; set; }
     public bool PackEnabled { get; set; }
     public string? ShelfName { get; set; }
+    public int? CountOrder { get; set; }
+    public double? SalesPrice { get; set; }
     public double? SavedCountedPcs { get; set; }
     public double? SavedCountedPacks { get; set; }
     public DateTime? SavedExpiry { get; set; }
@@ -84,6 +86,10 @@ public sealed class StockCountSaveLine
     public string? ShelfId { get; set; }
     public double ExpectedPcs { get; set; }
     public double? CountedPcs { get; set; }
+    public double? CountedPacks { get; set; }
+    public int? CountOrder { get; set; }
+    public double? PacksPerCarton { get; set; }
+    public double? PiecesPerPack { get; set; }
     public string? Expiry { get; set; }
 }
 

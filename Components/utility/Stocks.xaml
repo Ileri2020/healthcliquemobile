@@ -45,6 +45,7 @@
                     <utility:ProductCard WidthRequest="{Binding Source={x:Reference Root}, Path=CardWidth}"
                                          ImageHeightRequest="{Binding Source={x:Reference Root}, Path=CardImageHeight}"
                                          HorizontalOptions="Center"
+                                         CardOrientation="{Binding Source={x:Reference Root}, Path=CardOrientation}"
                                          Product="{Binding Product}"
                                          ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                          UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"

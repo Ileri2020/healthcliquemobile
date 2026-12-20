@@ -154,7 +154,7 @@ public partial class SnapPrescription : ContentView
                     mimeType = _imageFile?.ContentType ?? "image/jpeg",
                     manualText = ManualText.Trim()
                 });
-            var parsed = await parseResponse.Content.ReadFromJsonAsync<PrescriptionParseResponse>(JsonOptions)
+            var parsed = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<PrescriptionParseResponse>(parseResponse.Content, JsonOptions)
                 ?? throw new JsonException("The prescription analysis endpoint returned an empty response.");
             if (parsed.Products.Count == 0)
                 throw new JsonException("No products were identified.");
@@ -170,7 +170,7 @@ public partial class SnapPrescription : ContentView
             }).ToArray();
             using var searchResponse = await UtilityApi.SendAsync(HttpMethod.Post,
                 UtilityApi.CreateUri(ApiBaseUrl, "api/products/search-batch"), new { products = searchRequest });
-            var search = await searchResponse.Content.ReadFromJsonAsync<PrescriptionSearchResponse>(JsonOptions)
+            var search = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<PrescriptionSearchResponse>(searchResponse.Content, JsonOptions)
                 ?? throw new JsonException("The product matching endpoint returned an empty response.");
             foreach (var group in search.Results)
                 Groups.Add(new PrescriptionMatchGroupView(group));

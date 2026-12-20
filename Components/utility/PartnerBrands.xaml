@@ -9,7 +9,9 @@
                          ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto py-5 md:py-10">
         <VerticalStackLayout Spacing="8" HorizontalOptions="Fill" Padding="16,0"
                              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
-            <Label Text="OUR GLOBAL NETWORK" FontSize="13" FontAttributes="Bold" CharacterSpacing="1.4" HorizontalTextAlignment="Center" TextColor="#3B82F6" />
+            <Label Text="OUR GLOBAL NETWORK" FontSize="13" FontAttributes="Bold" CharacterSpacing="1.4"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
             <Label Text="Elite Pharmaceutical Partners" FontSize="34" FontAttributes="Bold" HorizontalTextAlignment="Center"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
             <BoxView WidthRequest="96" HeightRequest="5" CornerRadius="3" HorizontalOptions="Center" Color="#1674E8" Margin="0,8,0,20" />
@@ -23,13 +25,33 @@
             <ui:Button Text="Add company" Command="{Binding NewCommand, Source={x:Reference Root}}" />
             <ui:Button Text="Save order" Variant="Outline" Command="{Binding SaveOrderCommand, Source={x:Reference Root}}" />
         </HorizontalStackLayout>
-        <Grid IsVisible="{Binding IsLoading, Source={x:Reference Root}}" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}"
-              ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
-            <ui:SkeletonPlaceholder HeightRequest="140" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
-            <ui:SkeletonPlaceholder Grid.Column="1" HeightRequest="140" IsActive="{Binding IsLoading, Source={x:Reference Root}}" />
-        </Grid>
-        <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
-                           IsVisible="{Binding IsLoading, Source={x:Reference Root}}" />
+        <VerticalStackLayout IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
+                             Spacing="0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+            <HorizontalStackLayout HeightRequest="140" Spacing="20" Padding="16,10">
+                <Border WidthRequest="180" HeightRequest="120" Stroke="#E5ECF5" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="18,12" Spacing="8" VerticalOptions="Center"><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="12" IsActive="True"/></VerticalStackLayout>
+                </Border>
+                <Border WidthRequest="180" HeightRequest="120" Stroke="#E5ECF5" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="18,12" Spacing="8" VerticalOptions="Center"><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="12" IsActive="True"/></VerticalStackLayout>
+                </Border>
+            </HorizontalStackLayout>
+            <HorizontalStackLayout HeightRequest="140" Spacing="20" Padding="16,10">
+                <Border WidthRequest="180" HeightRequest="120" Stroke="#E5ECF5" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="18,12" Spacing="8" VerticalOptions="Center"><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="12" IsActive="True"/></VerticalStackLayout>
+                </Border>
+                <Border WidthRequest="180" HeightRequest="120" Stroke="#E5ECF5" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="18,12" Spacing="8" VerticalOptions="Center"><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="12" IsActive="True"/></VerticalStackLayout>
+                </Border>
+            </HorizontalStackLayout>
+            <HorizontalStackLayout HeightRequest="140" Spacing="20" Padding="16,10">
+                <Border WidthRequest="180" HeightRequest="120" Stroke="#E5ECF5" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="18,12" Spacing="8" VerticalOptions="Center"><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="12" IsActive="True"/></VerticalStackLayout>
+                </Border>
+                <Border WidthRequest="180" HeightRequest="120" Stroke="#E5ECF5" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                    <VerticalStackLayout Padding="18,12" Spacing="8" VerticalOptions="Center"><ui:SkeletonPlaceholder HeightRequest="20" IsActive="True"/><ui:SkeletonPlaceholder HeightRequest="12" IsActive="True"/></VerticalStackLayout>
+                </Border>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
                IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />

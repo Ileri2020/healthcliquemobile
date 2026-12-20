@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
@@ -13,13 +14,12 @@ public partial class TextCarousel : ContentView
     public static readonly BindableProperty FontSizeProperty = BindableProperty.Create(nameof(FontSize), typeof(double), typeof(TextCarousel), 34d);
     public static readonly BindableProperty TextRotationProperty = BindableProperty.Create(nameof(TextRotation), typeof(double), typeof(TextCarousel), 0d);
 
-    private IDispatcherTimer? _timer;
+    private IDisposable? _rotationRegistration;
 
     public TextCarousel()
     {
         InitializeComponent();
-        StartTimer();
-        Unloaded += (_, _) => _timer?.Stop();
+        Unloaded += (_, _) => StopRotation();
         Loaded += (_, _) => StartTimer();
     }
 
@@ -37,10 +37,21 @@ public partial class TextCarousel : ContentView
 
     private void StartTimer()
     {
-        _timer?.Stop();
-        _timer = Dispatcher.CreateTimer();
-        _timer.Interval = TimeSpan.FromMilliseconds(Math.Max(100, Speed));
-        _timer.Tick += (_, _) => TextRotation += string.Equals(Direction, "right", StringComparison.OrdinalIgnoreCase) ? 7.2 : -7.2;
-        _timer.Start();
+        StopRotation();
+        if (!IsLoaded)
+            return;
+        _rotationRegistration = AutoplayScheduler.Register(
+            TimeSpan.FromMilliseconds(Math.Max(100, Speed)),
+            () =>
+            {
+                TextRotation += string.Equals(Direction, "right", StringComparison.OrdinalIgnoreCase) ? 7.2 : -7.2;
+                return Task.CompletedTask;
+            });
+    }
+
+    private void StopRotation()
+    {
+        _rotationRegistration?.Dispose();
+        _rotationRegistration = null;
     }
 }

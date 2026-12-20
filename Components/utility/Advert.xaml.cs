@@ -1,13 +1,15 @@
 using System.Collections.ObjectModel;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows.Input;
+using EEE.Components.UI;
 
 namespace EEE.Components.Utility;
 
 public partial class Advert : ContentView
 {
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(Advert), string.Empty);
     public static readonly BindableProperty EndpointUrlProperty = BindableProperty.Create(nameof(EndpointUrl), typeof(string), typeof(Advert), "api/advertexts");
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(Advert), false, propertyChanged: OnAdminChanged);
@@ -19,7 +21,7 @@ public partial class Advert : ContentView
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(Advert), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(Advert), string.Empty);
 
-    private IDispatcherTimer? _rotationTimer;
+    private IDisposable? _rotationRegistration;
 
     public Advert()
     {
@@ -33,7 +35,7 @@ public partial class Advert : ContentView
         SaveCommand = new Command<AdvertText>(async advert => await SaveAsync(advert), advert => CanModify && advert is not null);
         DeleteCommand = new Command<AdvertText>(async advert => await DeleteAsync(advert), advert => CanModify && advert is not null);
         Loaded += async (_, _) => await LoadAsync();
-        Unloaded += (_, _) => _rotationTimer?.Stop();
+        Unloaded += (_, _) => StopRotation();
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
@@ -99,8 +101,7 @@ public partial class Advert : ContentView
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, EndpointUrl);
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            await using var stream = await response.Content.ReadAsStreamAsync();
-            var values = await JsonSerializer.DeserializeAsync<List<AdvertText>>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            var values = await UtilityApi.ReadJsonAsync<List<AdvertText>>(response.Content, JsonOptions);
             if (values is null)
                 throw new JsonException("The advertisement endpoint returned an empty or invalid response.");
             Adverts.Clear();
@@ -131,8 +132,7 @@ public partial class Advert : ContentView
         {
             var advert = new AdvertText { Text = NewText.Trim(), Order = Adverts.Count, Active = true };
             using var response = await UtilityApi.SendAsync(HttpMethod.Post, UtilityApi.CreateUri(ApiBaseUrl, EndpointUrl), advert);
-            var created = await response.Content.ReadFromJsonAsync<AdvertText>(
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            var created = await UtilityApi.ReadJsonAsync<AdvertText>(response.Content, JsonOptions);
             if (created is null || string.IsNullOrWhiteSpace(created.Id))
                 throw new JsonException("The advertisement API did not return the created record.");
             Adverts.Add(created);
@@ -216,21 +216,24 @@ public partial class Advert : ContentView
     {
         if (IsEditing || ActiveAdverts.Count < 2)
         {
-            _rotationTimer?.Stop();
+            StopRotation();
             return;
         }
 
-        if (_rotationTimer is null)
-        {
-            _rotationTimer = Dispatcher.CreateTimer();
-            _rotationTimer.Interval = TimeSpan.FromSeconds(5);
-            _rotationTimer.Tick += (_, _) =>
+        _rotationRegistration ??= AutoplayScheduler.Register(
+            TimeSpan.FromSeconds(5),
+            () =>
             {
                 if (ActiveAdverts.Count > 1)
                     AdvertCarousel.Position = (AdvertCarousel.Position + 1) % ActiveAdverts.Count;
-            };
-        }
-        _rotationTimer.Start();
+                return Task.CompletedTask;
+            });
+    }
+
+    private void StopRotation()
+    {
+        _rotationRegistration?.Dispose();
+        _rotationRegistration = null;
     }
 
     private void SetStatus(string message)

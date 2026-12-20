@@ -1,6 +1,5 @@
 using System.Windows.Input;
 using EEE.Components.UI;
-using Microsoft.Maui.Devices;
 
 namespace EEE.Components.Utility;
 
@@ -19,7 +18,7 @@ public partial class Hero : ContentView
         "Direct supply for wholesalers",
         "Verified medical research and news"
     ];
-    private IDispatcherTimer? _messageTimer;
+    private IDisposable? _messageRotationRegistration;
     private int _messageIndex;
     private bool? _isCompactLayout;
 
@@ -55,7 +54,7 @@ public partial class Hero : ContentView
         {
             try
             {
-                await Launcher.Default.OpenAsync("tel:+2348188762448");
+                await Launcher.Default.OpenAsync($"tel:{AppEnvironment.SupportPhoneNumber}");
             }
             catch (Exception exception) when (exception is FeatureNotSupportedException or UriFormatException or InvalidOperationException)
             {
@@ -139,30 +138,26 @@ public partial class Hero : ContentView
     }
 
     private void UpdateHeroImageVisibility(double? width = null) =>
-        HeroImagePanel.IsVisible = HasHeroImage
-            && (DeviceInfo.Current.Idiom == DeviceIdiom.Desktop || (width ?? Width) >= TailwindScale.BreakpointLg);
+        HeroImagePanel.IsVisible = HasHeroImage && (width ?? Width) >= TailwindScale.BreakpointLg;
 
     private void StartMessageRotation()
     {
-        if (_messageTimer is not null)
+        if (_messageRotationRegistration is not null)
             return;
-        _messageTimer = Dispatcher.CreateTimer();
-        _messageTimer.Interval = TimeSpan.FromSeconds(3);
-        _messageTimer.Tick += async (_, _) =>
-        {
-            // Fade out
-            await RotatingLabel.FadeToAsync(0, 300);
-            _messageIndex = (_messageIndex + 1) % HeroMessages.Length;
-            RotatingMessage = HeroMessages[_messageIndex];
-            // Fade back in
-            await RotatingLabel.FadeToAsync(1, 300);
-        };
-        _messageTimer.Start();
+        _messageRotationRegistration = AutoplayScheduler.Register(TimeSpan.FromSeconds(3), RotateMessageAsync);
     }
 
     private void StopMessageRotation()
     {
-        _messageTimer?.Stop();
-        _messageTimer = null;
+        _messageRotationRegistration?.Dispose();
+        _messageRotationRegistration = null;
+    }
+
+    private async Task RotateMessageAsync()
+    {
+        await RotatingLabel.FadeToAsync(0, 300);
+        _messageIndex = (_messageIndex + 1) % HeroMessages.Length;
+        RotatingMessage = HeroMessages[_messageIndex];
+        await RotatingLabel.FadeToAsync(1, 300);
     }
 }

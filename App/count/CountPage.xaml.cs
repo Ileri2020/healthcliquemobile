@@ -8,13 +8,22 @@ namespace EEE.ClientApp.Pages;
 
 public partial class CountPage : ContentPage, IQueryAttributable
 {
+    private const double CountTableWidth = 1180;
+    private const int CountPageSize = 75;
     private string _path = string.Empty;
     private string? _from;
     private string? _to;
     private string? _countId;
     private DateTime _date = DateTime.Today;
     private CommerceChatUser? _user;
+    private bool _isRendering;
+    private bool _renderRequested;
+    private EEE.Components.UI.TailwindGrid? _countFilterGrid;
+    private VerticalStackLayout? _countSearchField;
+    private VerticalStackLayout? _countSortField;
+    private VerticalStackLayout? _countShelfField;
     private bool IsAdmin => string.Equals(_user?.Role, "admin", StringComparison.OrdinalIgnoreCase);
+    private bool CanSave => IsAdmin || string.Equals(_user?.Role, "staff", StringComparison.OrdinalIgnoreCase);
 
     public CountPage()
     {
@@ -37,6 +46,30 @@ public partial class CountPage : ContentPage, IQueryAttributable
     }
 
     private async Task RenderAsync()
+    {
+        if (_isRendering)
+        {
+            _renderRequested = true;
+            return;
+        }
+
+        _isRendering = true;
+        try
+        {
+            do
+            {
+                _renderRequested = false;
+                await RenderPageAsync();
+            }
+            while (_renderRequested && IsLoaded);
+        }
+        finally
+        {
+            _isRendering = false;
+        }
+    }
+
+    private async Task RenderPageAsync()
     {
         Workspace.Children.Clear();
         AddHeading(IsHistory ? "Stock count history" : "Stock count", "Review expected stock and record physical counts.");
@@ -69,8 +102,8 @@ public partial class CountPage : ContentPage, IQueryAttributable
 
     private async Task RenderCountFormAsync()
     {
-        if (!IsAdmin)
-            AddLabel("Only administrators can save stock counts. Staff may review the catalog and count history.");
+        if (!CanSave)
+            AddLabel("Only authorized staff and administrators can save stock counts.");
         if (_countId is not null)
         {
             await RenderHistoryAsync();
@@ -92,6 +125,12 @@ public partial class CountPage : ContentPage, IQueryAttributable
         var response = await InventoryApi.GetAsync<StockCountProductsResponse>(
             PageLayout.ApiBaseUrl, $"api/inventory/count?date={_date:yyyy-MM-dd}");
         var products = response.Products;
+        foreach (var product in products)
+        {
+            product.CountedPcs ??= product.SavedCountedPcs?.ToString(CultureInfo.InvariantCulture);
+            product.ExpiryInput ??= (product.SavedExpiry ?? product.ShortestExpiry)?.ToLocalTime()
+                .ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
         if (products.Count == 0)
         {
             AddLabel("No products are available for this count date.");
@@ -99,83 +138,315 @@ public partial class CountPage : ContentPage, IQueryAttributable
         }
 
         const string allShelves = "All shelves";
-        var shelfNames = new[] { allShelves }.Concat(response.Shelves.Select(shelf => shelf.Name)).ToList();
-        var shelfPicker = new Picker { Title = "Shelf", ItemsSource = shelfNames, SelectedItem = allShelves };
-        Workspace.Children.Add(shelfPicker);
+        const string addToShelf = "Add to shelf";
+        var shelfPicker = new Picker
+        {
+            Title = "Shelf filter",
+            ItemsSource = new[] { allShelves }.Concat(response.Shelves.Select(shelf => shelf.Name)).Append(addToShelf).ToList(),
+            SelectedItem = allShelves
+        };
         if (!string.IsNullOrWhiteSpace(response.SavedCount?.ShelfName))
             shelfPicker.SelectedItem = response.SavedCount.ShelfName;
 
-        var search = new Entry { Placeholder = "Filter products" };
-        Workspace.Children.Add(search);
-        var rows = new VerticalStackLayout { Spacing = TailwindScale.Space(2) };
-        Workspace.Children.Add(rows);
-        var productCards = new Dictionary<StockCountProduct, Border>();
+        var search = new Entry { Placeholder = "Search products" };
+        var sort = new Picker
+        {
+            Title = "Sort by",
+            ItemsSource = new[] { "Count order", "Uncounted first", "Name", "Shelf", "Expected quantity", "Expiry" },
+            SelectedIndex = 1
+        };
+        _countSearchField = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(1),
+            Children = { CreateLabel("Search product", 12, true), search }
+        };
+        _countSortField = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(1),
+            Children = { CreateLabel("Sort by", 12, true), sort }
+        };
+        _countShelfField = new VerticalStackLayout
+        {
+            Spacing = TailwindScale.Space(1),
+            Children = { CreateLabel("Shelf filter", 12, true), shelfPicker }
+        };
+        _countFilterGrid = new EEE.Components.UI.TailwindGrid
+        {
+            Gap = TailwindScale.Space(3),
+            RowGap = TailwindScale.Space(3),
+            HorizontalOptions = LayoutOptions.Fill
+        };
+        EEE.Components.UI.TailwindStyle.SetClasses(_countFilterGrid, "grid-cols-1 md:grid-cols-4 gap-3");
+        EEE.Components.UI.TailwindStyle.SetClasses(_countSearchField, "md:col-span-2");
+        _countFilterGrid.Children.Add(_countSearchField);
+        _countFilterGrid.Children.Add(_countSortField);
+        _countFilterGrid.Children.Add(_countShelfField);
+        Workspace.Children.Add(_countFilterGrid);
+
+        var actions = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
+        actions.Children.Add(CreateButton("Create shelf", async () =>
+        {
+            var name = await DisplayPromptAsync("Create shelf", "Enter a shelf name.");
+            if (string.IsNullOrWhiteSpace(name))
+                return;
+            try
+            {
+                var shelf = await InventoryApi.SendAsync<InventoryShelf>(
+                    PageLayout.ApiBaseUrl,
+                    HttpMethod.Post,
+                    "api/inventory/shelves",
+                    new { name = name.Trim() });
+                response.Shelves.Add(shelf);
+                shelfPicker.ItemsSource = new[] { allShelves }
+                    .Concat(response.Shelves.Select(item => item.Name))
+                    .Append(addToShelf)
+                    .ToList();
+                shelfPicker.SelectedItem = shelf.Name;
+            }
+
+            catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+            {
+                await DisplayAlertAsync("Unable to create shelf", exception.Message, "OK");
+            }
+        }, outline: true));
+        if (CanSave)
+            actions.Children.Add(CreateButton("Merge products", async () => await MergeProductsAsync(products), outline: true));
+        actions.Children.Add(CreateButton("View counts", async () => await PageLayout.NavigateToAsync("/count/all"), outline: true));
+        actions.Children.Add(CreateButton("Back to stock", async () => await PageLayout.NavigateToAsync("/stock"), outline: true));
+        Workspace.Children.Add(actions);
+
+        var rows = new VerticalStackLayout { Spacing = 0, WidthRequest = CountTableWidth };
+        rows.Children.Add(CreateCountTableHeader());
+        var table = new EEE.Components.UI.Table
+        {
+            BodyContent = rows,
+            WidthRequest = CountTableWidth,
+            HorizontalOptions = LayoutOptions.Start
+        };
+        Workspace.Children.Add(new ScrollView
+        {
+            Orientation = ScrollOrientation.Horizontal,
+            Content = table,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Always,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Never
+        });
+        var currentPage = 1;
+        var pagination = new HorizontalStackLayout
+        {
+            Spacing = TailwindScale.Space(2),
+            HorizontalOptions = LayoutOptions.Center
+        };
+        var pageStatus = CreateLabel(string.Empty, 13);
+        var previousPage = CreateButton("Previous", () => Task.CompletedTask, outline: true);
+        var nextPage = CreateButton("Next", () => Task.CompletedTask, outline: true);
+        pagination.Children.Add(previousPage);
+        pagination.Children.Add(pageStatus);
+        pagination.Children.Add(nextPage);
+        Workspace.Children.Add(pagination);
 
         void RenderRows()
         {
-            if (productCards.Count == 0)
+            var query = search.Text?.Trim() ?? string.Empty;
+            IEnumerable<StockCountProduct> filtered = products;
+            var selectedShelf = shelfPicker.SelectedItem?.ToString();
+            if (selectedShelf == addToShelf)
+                filtered = filtered.Where(product => string.IsNullOrWhiteSpace(product.ShelfName));
+            else if (!string.IsNullOrWhiteSpace(selectedShelf) && selectedShelf != allShelves)
+                filtered = filtered.Where(product => string.Equals(product.ShelfName, selectedShelf, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(query))
+                filtered = filtered.Where(product => product.ProductName.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+            filtered = sort.SelectedItem?.ToString() switch
             {
-                foreach (var product in products)
+                "Count order" => filtered.OrderBy(product => product.CountOrder ?? int.MaxValue)
+                    .ThenBy(product => product.ProductName, StringComparer.OrdinalIgnoreCase),
+                "Name" => filtered.OrderBy(product => product.ProductName, StringComparer.OrdinalIgnoreCase),
+                "Shelf" => filtered.OrderBy(product => product.ShelfName ?? "ZZZ", StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(product => product.ProductName, StringComparer.OrdinalIgnoreCase),
+                "Expected quantity" => filtered.OrderByDescending(product => product.AvailablePieces),
+                "Expiry" => filtered.OrderBy(product => product.ExpiryInput ?? product.ShortestExpiry?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "9999-12-31")
+                    .ThenBy(product => product.ProductName, StringComparer.OrdinalIgnoreCase),
+                _ => filtered.OrderBy(product => string.IsNullOrWhiteSpace(product.CountedPcs) ? 0 : 1)
+                    .ThenBy(product => product.ProductName, StringComparer.OrdinalIgnoreCase)
+            };
+            var matchingProducts = filtered.ToList();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(matchingProducts.Count / (double)CountPageSize));
+            currentPage = Math.Clamp(currentPage, 1, totalPages);
+            var visibleProducts = matchingProducts
+                .Skip((currentPage - 1) * CountPageSize)
+                .Take(CountPageSize)
+                .ToList();
+
+            rows.Children.Clear();
+            rows.Children.Add(CreateCountTableHeader());
+            for (var index = 0; index < visibleProducts.Count; index++)
+            {
+                var product = visibleProducts[index];
+                var counted = new Entry
                 {
-                    var counted = new Entry
+                    Placeholder = "Counted pieces",
+                    Keyboard = Keyboard.Numeric,
+                    Text = product.CountedPcs ?? product.SavedCountedPcs?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                    IsEnabled = CanSave
+                };
+                product.CountedPcs = counted.Text;
+                var existingExpiry = (product.SavedExpiry ?? product.ShortestExpiry)?.ToLocalTime().Date;
+                product.ExpiryInput ??= existingExpiry?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                var expiry = new DatePicker
+                {
+                    Date = DateTime.TryParse(product.ExpiryInput, CultureInfo.InvariantCulture, DateTimeStyles.None, out var expiryDate)
+                        ? expiryDate.Date
+                        : _date,
+                    IsEnabled = CanSave
+                };
+                var difference = CreateLabel("Not counted", 13);
+                var shelf = new Picker
+                {
+                    Title = "Select shelf",
+                    ItemsSource = response.Shelves.Select(item => item.Name).ToList(),
+                    SelectedItem = product.ShelfName,
+                    IsEnabled = CanSave
+                };
+                shelf.SelectedIndexChanged += async (_, _) =>
+                {
+                    var targetShelfName = shelf.SelectedItem?.ToString();
+                    if (string.IsNullOrWhiteSpace(targetShelfName))
+                        return;
+                    product.ShelfName = targetShelfName;
+                    if (shelfPicker.SelectedItem?.ToString() == addToShelf)
                     {
-                        Placeholder = "Counted pieces",
-                        Keyboard = Keyboard.Numeric,
-                        Text = product.SavedCountedPcs?.ToString(CultureInfo.InvariantCulture) ?? string.Empty
-                    };
-                    var existingExpiry = (product.SavedExpiry ?? product.ShortestExpiry)?.ToLocalTime().Date;
-                    var expiry = new DatePicker { Date = existingExpiry ?? _date };
-                    var panel = new VerticalStackLayout
-                    {
-                        Padding = TailwindScale.Space(2.5),
-                        Spacing = TailwindScale.Space(1.25),
-                        Children =
+                        var targetShelf = response.Shelves.FirstOrDefault(item => item.Name == targetShelfName);
+                        if (targetShelf is null)
+                            return;
+                        try
                         {
-                            new Label { Text = product.ProductName, FontAttributes = FontAttributes.Bold },
-                            new Label { Text = $"Expected: {product.AvailablePieces:N0} pcs · Shelf: {product.ShelfName ?? "Unassigned"}" },
-                            counted,
-                            new Label { Text = "Expiry date" },
-                            expiry
-                        },
-                        BackgroundColor = TailwindScale.ThemeColor("ThemeMutedLight", "ThemeMutedDark", Colors.LightGray)
-                    };
-                    var card = new Border
+                            await InventoryApi.SendAsync(PageLayout.ApiBaseUrl, HttpMethod.Post, "api/inventory/products/shelf",
+                                new { productName = product.ProductName, shelfId = targetShelf.Id });
+                        }
+                        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+                        {
+                            await DisplayAlertAsync("Unable to assign shelf", exception.Message, "OK");
+                            return;
+                        }
+                    }
+                    if (shelfPicker.SelectedItem?.ToString() != allShelves)
                     {
-                        Padding = TailwindScale.Space(0.5),
-                        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
-                        Content = panel
-                    };
-                    rows.Children.Add(card);
-                    productCards.Add(product, card);
-                    product.CountedPcs = counted.Text;
-                    counted.TextChanged += (_, args) => product.CountedPcs = args.NewTextValue;
-                    product.ExpiryInput = existingExpiry?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                    expiry.DateSelected += (_, args) => product.ExpiryInput =
-                        args.NewDate.GetValueOrDefault().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                }
+                        currentPage = 1;
+                        RenderRows();
+                    }
+                };
+                var row = CreateCountTableRow();
+                AddCountTableCell(row, CreateLabel($"{(currentPage - 1) * CountPageSize + index + 1}. {product.ProductName}", 14, true), 0);
+                AddCountTableCell(row, shelf, 1);
+                AddCountTableCell(row, CreateLabel($"{product.AvailablePieces:N0} pcs"), 2);
+                AddCountTableCell(row, expiry, 3);
+                AddCountTableCell(row, counted, 4);
+                AddCountTableCell(row, difference, 5);
+                rows.Children.Add(row);
+                counted.TextChanged += (_, args) =>
+                {
+                    product.CountedPcs = args.NewTextValue;
+                    RefreshCountDifference(product, difference);
+                };
+                expiry.DateSelected += (_, args) =>
+                    product.ExpiryInput = args.NewDate.GetValueOrDefault().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                RefreshCountDifference(product, difference);
             }
 
-            var selectedShelfName = shelfPicker.SelectedItem?.ToString();
-            foreach (var (product, card) in productCards)
-            {
-                card.IsVisible =
-                    (selectedShelfName == allShelves || string.Equals(product.ShelfName, selectedShelfName, StringComparison.OrdinalIgnoreCase))
-                    && (string.IsNullOrWhiteSpace(search.Text)
-                        || product.ProductName.Contains(search.Text.Trim(), StringComparison.OrdinalIgnoreCase));
-            }
+            pageStatus.Text = $"Page {currentPage} of {totalPages} · {matchingProducts.Count} products";
+            previousPage.IsEnabled = currentPage > 1;
+            nextPage.IsEnabled = currentPage < totalPages;
         }
 
-        search.TextChanged += (_, _) => RenderRows();
-        shelfPicker.SelectedIndexChanged += (_, _) => RenderRows();
+        previousPage.Clicked += (_, _) =>
+        {
+            currentPage = Math.Max(1, currentPage - 1);
+            RenderRows();
+        };
+        nextPage.Clicked += (_, _) =>
+        {
+            currentPage++;
+            RenderRows();
+        };
+        search.TextChanged += (_, _) => { currentPage = 1; RenderRows(); };
+        shelfPicker.SelectedIndexChanged += (_, _) => { currentPage = 1; RenderRows(); };
+        sort.SelectedIndexChanged += (_, _) => { currentPage = 1; RenderRows(); };
         RenderRows();
-        if (IsAdmin)
+        if (CanSave)
             Workspace.Children.Add(CreateButton(response.SavedCount is null ? "Save stock count" : "Save count changes",
-                async () => await SaveCountAsync(products.Where(product =>
-                    shelfPicker.SelectedItem?.ToString() == allShelves
-                    || string.Equals(product.ShelfName, shelfPicker.SelectedItem?.ToString(), StringComparison.OrdinalIgnoreCase)).ToList(),
-                    response,
-                    shelfPicker.SelectedItem?.ToString() == allShelves ? null : shelfPicker.SelectedItem?.ToString())));
+                async () =>
+                {
+                    var selectedShelf = shelfPicker.SelectedItem?.ToString();
+                    var saveProducts = selectedShelf == allShelves || selectedShelf == addToShelf
+                        ? products
+                        : products.Where(product => string.Equals(product.ShelfName, selectedShelf, StringComparison.OrdinalIgnoreCase)).ToList();
+                    await SaveCountAsync(saveProducts, response,
+                        selectedShelf == allShelves || selectedShelf == addToShelf ? null : selectedShelf);
+                }));
         Workspace.Children.Add(CreateButton("Count history", async () => await PageLayout.NavigateToAsync("/count/all"), outline: true));
+    }
+
+    private static Grid CreateCountTableHeader()
+    {
+        var header = CreateCountTableRow();
+        var headings = new[] { "Product", "Shelf", "Expected stock", "Expiry", "Count", "Difference" };
+        for (var index = 0; index < headings.Length; index++)
+        {
+            var label = CreateLabel(headings[index], 12, true);
+            label.HorizontalTextAlignment = TextAlignment.Center;
+            AddCountTableCell(header, label, index, true);
+        }
+        return header;
+    }
+
+    private static Grid CreateCountTableRow() =>
+        new()
+        {
+            WidthRequest = CountTableWidth,
+            RowDefinitions = [new RowDefinition(GridLength.Auto)],
+            ColumnDefinitions = [new ColumnDefinition(320), new ColumnDefinition(180), new ColumnDefinition(180),
+                new ColumnDefinition(180), new ColumnDefinition(160), new ColumnDefinition(160)],
+            ColumnSpacing = 0
+        };
+
+    private static Label CreateLabel(string text, double size = 14, bool bold = false) => new()
+    {
+        Text = text,
+        FontSize = size,
+        FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
+        TextColor = TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black)
+    };
+
+    private static void AddCountTableCell(Grid row, View content, int column, bool isHeader = false)
+    {
+        row.Add(new Border
+        {
+            Stroke = TailwindScale.ThemeColor("ThemeBorderLight", "ThemeBorderDark", Colors.LightGray),
+            StrokeThickness = 0.5,
+            Padding = isHeader ? new Thickness(8, 8) : new Thickness(6, 5),
+            BackgroundColor = isHeader
+                ? TailwindScale.ThemeColor("ThemeSecondaryLight", "ThemeSecondaryDark", Colors.LightGray)
+                : TailwindScale.ThemeColor("ThemeMutedLight", "ThemeMutedDark", Colors.LightGray),
+            Content = content,
+            VerticalOptions = LayoutOptions.Fill
+        }, column);
+    }
+
+    private static void RefreshCountDifference(StockCountProduct product, Label difference)
+    {
+        if (!double.TryParse(product.CountedPcs, NumberStyles.Number, CultureInfo.InvariantCulture, out var counted)
+            || !double.IsFinite(counted))
+        {
+            difference.Text = "Not counted";
+            difference.TextColor = TailwindScale.ThemeColor("ThemeMutedForegroundLight", "ThemeMutedForegroundDark", Colors.Gray);
+            return;
+        }
+
+        var delta = counted - product.AvailablePieces;
+        difference.Text = $"{delta:+0.##;-0.##;0} pcs";
+        difference.TextColor = delta < 0
+            ? TailwindScale.ThemeColor("ThemeDestructiveLight", "ThemeDestructiveDark", Colors.Red)
+            : TailwindScale.ThemeColor("ThemeForegroundLight", "ThemeForegroundDark", Colors.Black);
     }
 
     private async Task SaveCountAsync(
@@ -204,13 +475,17 @@ public partial class CountPage : ContentPage, IQueryAttributable
             if (counted is null && !expiryChanged)
                 continue;
 
+            var shelfName = selectedShelf ?? product.ShelfName;
             lines.Add(new StockCountSaveLine
             {
                 ProductName = product.ProductName,
-                ShelfName = selectedShelf ?? product.ShelfName,
-                ShelfId = response.Shelves.FirstOrDefault(shelf => shelf.Name == selectedShelf)?.Id,
+                ShelfName = shelfName,
+                ShelfId = response.Shelves.FirstOrDefault(shelf => shelf.Name == shelfName)?.Id,
                 ExpectedPcs = product.AvailablePieces,
                 CountedPcs = counted,
+                CountOrder = product.CountOrder,
+                PacksPerCarton = product.PacksPerCarton,
+                PiecesPerPack = product.PiecesPerPack,
                 Expiry = hasExpiry ? new DateTime(expiryDate.Year, expiryDate.Month, expiryDate.Day, 0, 0, 0, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture) : null
             });
         }
@@ -254,12 +529,9 @@ public partial class CountPage : ContentPage, IQueryAttributable
             && string.IsNullOrWhiteSpace(_from) && string.IsNullOrWhiteSpace(_to))
         {
             var summaries = await InventoryApi.GetAsync<List<StockCountHistorySummary>>(PageLayout.ApiBaseUrl, query);
-            var fullSessions = await Task.WhenAll(summaries.Select(async item =>
-                await InventoryApi.GetAsync<StockCountSession>(
-                    PageLayout.ApiBaseUrl, $"api/inventory/count/range?id={Uri.EscapeDataString(item.Id)}")));
-            foreach (var session in fullSessions.OrderByDescending(item => item.Date))
-                AddSessionSummary(session);
-            if (fullSessions.Length == 0)
+            foreach (var summary in summaries.OrderByDescending(item => item.Date))
+                AddSessionSummary(summary);
+            if (summaries.Count == 0)
                 AddLabel("No saved stock counts found.");
             return;
         }
@@ -288,6 +560,16 @@ public partial class CountPage : ContentPage, IQueryAttributable
 
     private void AddSessionSummary(StockCountSession session)
     {
+        AddSessionSummary(session.Id, session.Date, session.ShelfName, session.Normalized, session.Lines.Count);
+    }
+
+    private void AddSessionSummary(StockCountHistorySummary summary)
+    {
+        AddSessionSummary(summary.Id, summary.Date, summary.ShelfName, summary.Normalized, summary.Count?.Lines ?? 0);
+    }
+
+    private void AddSessionSummary(string id, DateTime date, string? shelfName, bool normalized, int productCount)
+    {
         var card = new Border
         {
             Padding = TailwindScale.Space(3),
@@ -297,15 +579,58 @@ public partial class CountPage : ContentPage, IQueryAttributable
                 Spacing = TailwindScale.Space(1.25),
                 Children =
                 {
-                    new Label { Text = session.Date.ToLocalTime().ToString("MMM d, yyyy"), FontAttributes = FontAttributes.Bold },
-                    new Label { Text = $"Shelf: {session.ShelfName ?? "All shelves"} · {session.Lines.Count} product(s)" },
-                    new Label { Text = session.Normalized ? "Baseline normalized" : "Pending review" }
+                    new Label { Text = date.ToLocalTime().ToString("MMM d, yyyy"), FontAttributes = FontAttributes.Bold },
+                    new Label { Text = $"Shelf: {shelfName ?? "All shelves"} · {productCount} product(s)" },
+                    new Label { Text = normalized ? "Baseline normalized" : "Pending review" }
                 }
             }
         };
         Workspace.Children.Add(card);
         Workspace.Children.Add(CreateButton("View count", async () =>
-            await PageLayout.NavigateToAsync($"/count/{session.Date:yyyy-MM-dd}?id={Uri.EscapeDataString(session.Id)}")));
+            await PageLayout.NavigateToAsync($"/count/{date:yyyy-MM-dd}?id={Uri.EscapeDataString(id)}")));
+    }
+
+    private async Task MergeProductsAsync(IReadOnlyCollection<StockCountProduct> products)
+    {
+        var names = products.Select(product => product.ProductName)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (names.Length < 2)
+        {
+            await DisplayAlertAsync("Merge products", "At least two products are required.", "OK");
+            return;
+        }
+
+        var cancel = "Cancel";
+        var source = await DisplayActionSheetAsync("Choose duplicate product", cancel, null, names);
+        if (string.IsNullOrWhiteSpace(source) || source == cancel)
+            return;
+        var target = await DisplayActionSheetAsync("Choose product to keep", cancel, null,
+            names.Where(name => !name.Equals(source, StringComparison.OrdinalIgnoreCase)).ToArray());
+        if (string.IsNullOrWhiteSpace(target) || target == cancel)
+            return;
+
+        var confirmed = await DisplayAlertAsync(
+            "Merge products",
+            $"Merge {source} into {target}? This updates saved stock, sales, and count records.",
+            "Merge",
+            "Cancel");
+        if (!confirmed)
+            return;
+
+        try
+        {
+            await InventoryApi.SendAsync(PageLayout.ApiBaseUrl, HttpMethod.Post, "api/inventory/products/merge",
+                new { sourceProductNames = new[] { source }, targetProductName = target });
+            await DisplayAlertAsync("Products merged", $"{source} was merged into {target}.", "OK");
+            await RenderAsync();
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+        {
+            await DisplayAlertAsync("Unable to merge products", exception.Message, "OK");
+        }
     }
 
     private async Task RenderSessionAsync(StockCountSession session)

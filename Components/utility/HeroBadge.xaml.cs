@@ -4,8 +4,8 @@ namespace EEE.Components.Utility;
 
 public partial class HeroBadge : ContentView
 {
-    public static readonly BindableProperty BrandNameProperty = BindableProperty.Create(nameof(BrandName), typeof(string), typeof(HeroBadge), "Health Clique", propertyChanged: OnBadgeTextChanged);
-    public static readonly BindableProperty FullNameProperty = BindableProperty.Create(nameof(FullName), typeof(string), typeof(HeroBadge), "Health Clique Care", propertyChanged: OnBadgeTextChanged);
+    public static readonly BindableProperty BrandNameProperty = BindableProperty.Create(nameof(BrandName), typeof(string), typeof(HeroBadge), AppEnvironment.Name, propertyChanged: OnBadgeTextChanged);
+    public static readonly BindableProperty FullNameProperty = BindableProperty.Create(nameof(FullName), typeof(string), typeof(HeroBadge), AppEnvironment.CompanyName, propertyChanged: OnBadgeTextChanged);
     public static readonly BindableProperty BadgeTextProperty = BindableProperty.Create(nameof(BadgeText), typeof(string), typeof(HeroBadge), string.Empty);
     public static readonly BindableProperty DestinationProperty = BindableProperty.Create(nameof(Destination), typeof(string), typeof(HeroBadge), "/products");
 

@@ -4,7 +4,7 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.Features">
     <VerticalStackLayout Padding="{StaticResource TWSpacing4}" Spacing="{StaticResource TWSpacing3}"
-                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
+                         ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-12 md:py-16">
         <Label Text="Why Choose Us" FontSize="{StaticResource TWText2Xl}" FontAttributes="Bold"
                HorizontalTextAlignment="Center"
                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />

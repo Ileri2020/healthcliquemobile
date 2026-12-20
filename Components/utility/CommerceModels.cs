@@ -69,13 +69,17 @@ public sealed class CommerceShippingAddress
     public string City { get; set; } = string.Empty;
     public string State { get; set; } = string.Empty;
     public string Country { get; set; } = string.Empty;
-    public string DisplayText => string.Join(", ", new[] { Address, City, State }.Where(value => !string.IsNullOrWhiteSpace(value)));
+    public string Zip { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string DisplayText => string.Join(", ", new[] { Address, City, State, Country }.Where(value => !string.IsNullOrWhiteSpace(value)));
+    public bool HasPhone => !string.IsNullOrWhiteSpace(Phone);
 }
 
 public sealed class CommerceCart
 {
     public string Id { get; set; } = string.Empty;
     public string UserId { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
     public string? Name { get; set; }
     public double Total { get; set; }
     public double? DeliveryFee { get; set; }
@@ -103,7 +107,11 @@ public sealed class CommerceChatUser
     public string Email { get; set; } = string.Empty;
     public string Contact { get; set; } = string.Empty;
     public string Role { get; set; } = "customer";
+    public string VerificationStatus { get; set; } = "unverified";
     public string AvatarUrl { get; set; } = string.Empty;
+    public string FacilityName { get; set; } = string.Empty;
+    public string FacilityAddress { get; set; } = string.Empty;
+    public string FacilityRegNumber { get; set; } = string.Empty;
     public double WalletBalance { get; set; }
     public string WalletCurrency { get; set; } = "₦";
     public bool AcceptedTerms { get; set; }
@@ -120,6 +128,23 @@ public sealed class CommerceAffiliate
     public string AffiliateId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public double Earnings { get; set; }
+}
+
+public sealed class CommerceAffiliateReferral
+{
+    public string Id { get; set; } = string.Empty;
+    public string OrderId { get; set; } = string.Empty;
+    public double AffiliateCommission { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string DisplayText => $"#{OrderId} · {AffiliateCommission:N2} · {Status}";
+}
+
+public sealed class CommerceAffiliatePayout
+{
+    public string Id { get; set; } = string.Empty;
+    public double Amount { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string DisplayText => $"₦{Amount:N2} · {Status}";
 }
 
 public static class CommerceSessionState

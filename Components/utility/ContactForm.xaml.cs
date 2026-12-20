@@ -12,7 +12,7 @@ public partial class ContactForm : ContentView
     public static readonly BindableProperty EndpointUrlProperty =
         BindableProperty.Create(nameof(EndpointUrl), typeof(string), typeof(ContactForm), string.Empty);
     public static readonly BindableProperty EmailToProperty =
-        BindableProperty.Create(nameof(EmailTo), typeof(string), typeof(ContactForm), "adepojuololade2020@gmail.com");
+        BindableProperty.Create(nameof(EmailTo), typeof(string), typeof(ContactForm), AppEnvironment.SupportEmail);
     public static readonly BindableProperty UsernameProperty =
         BindableProperty.Create(nameof(Username), typeof(string), typeof(ContactForm), string.Empty, BindingMode.TwoWay);
     public static readonly BindableProperty EmailProperty =

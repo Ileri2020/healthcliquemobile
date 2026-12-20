@@ -4,9 +4,10 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              x:Class="EEE.Components.Utility.CartDetailsDialog"
              x:Name="Root">
-    <Grid>
+    <Grid x:Name="RootGrid">
         <ui:Button Text="{Binding TriggerText, Source={x:Reference Root}}"
                    Variant="Outline"
+                   IsVisible="{Binding ShowTrigger, Source={x:Reference Root}}"
                    Command="{Binding OpenCommand, Source={x:Reference Root}}" />
         <Grid x:Name="OverlayGrid"
               IsVisible="False"

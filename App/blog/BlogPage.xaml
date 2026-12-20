@@ -23,7 +23,8 @@
                            TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                 </VerticalStackLayout>
 
-                <ui:ResponsiveGrid x:Name="BlogColumns" ColumnDefinitions="*,3*" ColumnSpacing="32" CompactBreakpoint="900">
+                <ui:ResponsiveGrid x:Name="BlogColumns" ColumnDefinitions="*,3*" ColumnSpacing="{StaticResource TWSpacing12}"
+                                   CompactBreakpoint="{StaticResource TWBreakpointLg}" UseWindowWidthForBreakpoints="True">
                     <Border x:Name="CategoryPanel" Grid.Column="0" Padding="16" Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 24" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeSurfaceDark}}"
                             VerticalOptions="Start">

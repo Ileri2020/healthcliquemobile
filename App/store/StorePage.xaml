@@ -9,48 +9,54 @@
              Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RootLayout x:Name="PageLayout" CurrentPath="/store">
-        <Grid>
+        <Grid ui:TailwindStyle.Classes="w-full p-2 md:p-4">
             <utility:Stocks x:Name="StoreProducts"
                             MaximumWidthRequest="1280"
                             HorizontalOptions="Center"
+                            CardLayoutPreference="{Binding StoreCardLayout, Source={x:Reference StoreRoot}}"
                             ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"
                             UserRole="visitor"
                             IsAdmin="False">
                 <utility:Stocks.HeaderContent>
-                    <VerticalStackLayout Padding="{StaticResource TWPadding3_5}" Spacing="{StaticResource TWSpacing3_5}" HorizontalOptions="FillAndExpand" MaximumWidthRequest="1280">
+                    <VerticalStackLayout Padding="{StaticResource TWPadding2}" Spacing="{StaticResource TWSpacing3_5}" HorizontalOptions="FillAndExpand" MaximumWidthRequest="1280">
                         <Border Padding="10" StrokeThickness="0" StrokeShape="RoundRectangle 20" BackgroundColor="#F0F8E5">
-                        <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource TWSpacing3}" CompactBreakpoint="640">
+                        <ui:TailwindGrid Gap="{StaticResource TWSpacing3}"
+                                         ui:TailwindStyle.Classes="grid-cols-1 md:grid-cols-2 gap-3">
                             <Border Padding="{StaticResource TWPadding3_5}"
                                     Stroke="#D8EAB9" StrokeThickness="1"
                                     StrokeShape="RoundRectangle 12"
                                     BackgroundColor="#F8FCEB">
-                                <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TWSpacing2_5}" CompactBreakpoint="480">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TWSpacing2_5}">
                                     <VerticalStackLayout Spacing="{StaticResource TWSpacing0_5}">
-                                        <Label Text="Need help?" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
+                                        <Label Text="Need help?" FontSize="{StaticResource TWTextSm}" FontAttributes="Bold"
+                                               ui:ResponsiveTypography.MediumFontSize="{StaticResource TWTextBase}"
                                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                                        <Label Text="Our pharmacists are ready to consult."
+                                        <Label Text="Our pharmacists are ready to consult." FontSize="{StaticResource TWTextXs}"
+                                               ui:ResponsiveTypography.MediumFontSize="{StaticResource TWTextSm}"
                                                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                                     </VerticalStackLayout>
                                     <ui:Button Grid.Column="1" Text="TALK NOW"
                                                Command="{Binding ContactCommand, Source={x:Reference StoreRoot}}" />
-                                </ui:ResponsiveGrid>
+                                </Grid>
                             </Border>
                             <Border Grid.Column="1" Padding="{StaticResource TWPadding3_5}"
                                     Stroke="#F1D78C" StrokeThickness="1"
                                     StrokeShape="RoundRectangle 12"
                                     BackgroundColor="#FBF8E7">
-                                <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TWSpacing2_5}" CompactBreakpoint="480">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TWSpacing2_5}">
                                     <VerticalStackLayout Spacing="{StaticResource TWSpacing0_5}">
-                                        <Label Text="Scarce medicine?" FontSize="{StaticResource TWTextBase}" FontAttributes="Bold"
+                                        <Label Text="Scarce medicine?" FontSize="{StaticResource TWTextSm}" FontAttributes="Bold"
+                                               ui:ResponsiveTypography.MediumFontSize="{StaticResource TWTextBase}"
                                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                                        <Label Text="Order special formulations or hard-to-find drugs."
+                                        <Label Text="Order special formulations or hard-to-find drugs." FontSize="{StaticResource TWTextXs}"
+                                               ui:ResponsiveTypography.MediumFontSize="{StaticResource TWTextSm}"
                                                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                                     </VerticalStackLayout>
                                     <ui:Button Grid.Column="1" Text="ORDER SPECIAL" Variant="Outline"
                                                Command="{Binding OpenSpecialOrderCommand, Source={x:Reference StoreRoot}}" />
-                                </ui:ResponsiveGrid>
+                                </Grid>
                             </Border>
-                        </ui:ResponsiveGrid>
+                        </ui:TailwindGrid>
                         </Border>
 
                         <Grid MaximumWidthRequest="{StaticResource TWMaxWidthProse}" HorizontalOptions="Center">
@@ -66,6 +72,13 @@
             <utility:SpecialOrderForm x:Name="SpecialOrderForm"
                                       ShowTrigger="False"
                                       ZIndex="110" />
+            <ui:Button Text="{Binding LayoutToggleText, Source={x:Reference StoreRoot}}"
+                       IsVisible="{Binding IsLayoutToggleVisible, Source={x:Reference StoreRoot}}"
+                       HorizontalOptions="End" VerticalOptions="End"
+                       Margin="{StaticResource TWPadding4}"
+                       ZIndex="50"
+                       SemanticProperties.Description="{Binding LayoutToggleText, Source={x:Reference StoreRoot}}"
+                       Command="{Binding ToggleCardLayoutCommand, Source={x:Reference StoreRoot}}" />
         </Grid>
     </app:RootLayout>
 </ContentPage>

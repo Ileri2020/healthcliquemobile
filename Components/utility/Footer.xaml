@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
+             xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.Footer"
              x:Name="Root">
     <VerticalStackLayout Padding="20" Spacing="16" HorizontalOptions="Fill"
@@ -9,12 +10,11 @@
                           BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}">
         <Label Text="{Binding SiteName, Source={x:Reference Root}}" FontSize="24" FontAttributes="Bold"
                TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-        <Label Text="Healthcare essentials, delivered with care."
+        <Label Text="{Binding Tagline, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-        <ui:ResponsiveGrid ColumnDefinitions="*,*,*,*" ColumnSpacing="12"
-                           CompactColumns="2" SmallColumns="2" MediumColumns="4" LargeColumns="4" ExtraLargeColumns="4"
-                           CompactBreakpoint="640" SmallBreakpoint="768" LargeBreakpoint="1024" ExtraLargeBreakpoint="1280">
-            <VerticalStackLayout Spacing="4">
+
+        <Grid x:Name="FooterColumns" ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+            <VerticalStackLayout x:Name="PagesColumn" Spacing="4">
                 <Label Text="Pages" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Home" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
@@ -33,7 +33,7 @@
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/account" />
             </VerticalStackLayout>
 
-            <VerticalStackLayout Grid.Column="1" Spacing="4">
+            <VerticalStackLayout x:Name="CategoriesColumn" Grid.Column="1" Spacing="4">
                 <Label Text="Categories" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="All categories" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
@@ -50,7 +50,7 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
 
-            <VerticalStackLayout Grid.Column="2" Spacing="4">
+            <VerticalStackLayout x:Name="SupportColumn" Grid.Column="2" Spacing="4">
                 <Label Text="Support" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Help centre" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
@@ -63,7 +63,7 @@
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/terms" />
             </VerticalStackLayout>
 
-            <VerticalStackLayout Grid.Column="3" Spacing="4">
+            <VerticalStackLayout x:Name="AdvertColumn" Grid.Column="3" Spacing="4">
                 <Label Text="Advert" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Advertise with us" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
@@ -80,17 +80,18 @@
                             Command="{Binding AffiliateCommand, Source={x:Reference Root}}" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
-        </ui:ResponsiveGrid>
+        </Grid>
         <HorizontalStackLayout Spacing="8">
             <Button Text="Instagram" Style="{StaticResource ThemeButtonOutline}" HeightRequest="36" Padding="12,4"
-                    Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="https://www.instagram.com/healthclique_specialties?utm_source=qr" />
+                    Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="{x:Static utility:AppEnvironment.InstagramUrl}" />
             <Button Text="Email us" Style="{StaticResource ThemeButtonOutline}" HeightRequest="36" Padding="12,4"
-                    Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="mailto:healthcliquespecialties@gmail.com" />
+                    Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="{x:Static utility:AppEnvironment.SupportEmailUri}" />
         </HorizontalStackLayout>
         <Label Text="{Binding StatusMessage, Source={x:Reference Root}}" IsVisible="{Binding HasStatus, Source={x:Reference Root}}"
                TextColor="{AppThemeBinding Light={StaticResource ThemeDestructiveLight}, Dark={StaticResource ThemeDestructiveDark}}" />
         <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" />
-        <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="10" CompactBreakpoint="520">
+        <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="10"
+                           CompactBreakpoint="{StaticResource TWBreakpointSm}" UseWindowWidthForBreakpoints="True">
             <Label Text="{Binding CopyrightText, Source={x:Reference Root}}" FontSize="12" VerticalOptions="Center"
                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             <HorizontalStackLayout Grid.Column="1" Spacing="8">

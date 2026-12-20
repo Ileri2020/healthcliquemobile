@@ -5,10 +5,10 @@
              x:Class="EEE.Components.Utility.ProfileImage"
              x:Name="Root">
     <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
-        <Image Source="{Binding ImageUrl, Source={x:Reference Root}}"
-               HeightRequest="{Binding ImageSize, Source={x:Reference Root}}"
-               WidthRequest="{Binding ImageSize, Source={x:Reference Root}}"
-               Aspect="AspectFill" HorizontalOptions="Center" />
+        <ui:CachedImage Source="{Binding ImageUrl, Source={x:Reference Root}}"
+                        HeightRequest="{Binding ImageSize, Source={x:Reference Root}}"
+                        WidthRequest="{Binding ImageSize, Source={x:Reference Root}}"
+                        Aspect="AspectFill" HorizontalOptions="Center" />
         <ui:Button Text="Choose profile image" Variant="Outline"
                    Command="{Binding PickCommand, Source={x:Reference Root}}" />
         <Label Text="{Binding SelectedFileName, Source={x:Reference Root}}" HorizontalTextAlignment="Center"

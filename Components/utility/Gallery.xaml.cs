@@ -49,7 +49,7 @@ public partial class Gallery : ContentView
         {
             var uri = UtilityApi.CreateUri(ApiBaseUrl, "api/dbhandler?model=product&card=true&include=category,stock&minimal=true&limit=50&requireImages=true");
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
-            var products = await response.Content.ReadFromJsonAsync<List<DiscoveryProduct>>(JsonOptions)
+            var products = await EEE.Components.Utility.UtilityApi.ReadJsonAsync<List<DiscoveryProduct>>(response.Content, JsonOptions)
                 ?? throw new JsonException("Product catalogue API returned an invalid response.");
             Products.Clear();
             foreach (var product in products.Where(product => !string.IsNullOrWhiteSpace(product.ImageUrl)).OrderBy(_ => Random.Shared.Next()).Take(10))
