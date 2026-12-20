@@ -11,8 +11,8 @@ public sealed record AdminFormField(
 
 public static class AdminFormCatalog
 {
-    public static IReadOnlyList<AdminFormDefinition> All { get; } =
-    [
+    public static IReadOnlyList<AdminFormDefinition> All { get; } = new AdminFormDefinition[]
+    {
         new("User", "user",
         [
             new("name", "Name", Required: true),
@@ -124,5 +124,5 @@ public static class AdminFormCatalog
             new("contentUrl", "Content URL"),
             new("authorId", "Author ID", Required: true)
         ])
-    ];
+    };
 }

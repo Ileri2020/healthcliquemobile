@@ -19,7 +19,7 @@
 		<SingleProject>true</SingleProject>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<MauiEnableXamlCBindingWithSourceCompilation>false</MauiEnableXamlCBindingWithSourceCompilation>
+		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
 		<NoWarn>$(NoWarn);XC0022;XC0618;NU1903</NoWarn>
 		<DefaultItemExcludes>$(DefaultItemExcludes);Platforms\dist\**;Platforms\installer\**</DefaultItemExcludes>
 

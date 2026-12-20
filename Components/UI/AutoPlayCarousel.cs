@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.Runtime.InteropServices;
 using System.Threading;
 using EEE.Components.Utility;
 
@@ -21,6 +22,7 @@ public sealed class AutoPlayCarousel : ContentView
     private double _maxOffset;
     private DateTime _lastTick;
     private bool _isScrolling;
+    private bool _autoplayScrollFailed;
     private bool _trackRebuildQueued;
     private int _itemCount;
 
@@ -140,7 +142,8 @@ public sealed class AutoPlayCarousel : ContentView
         _offset = Math.Clamp(_offset, 0, _maxOffset);
         if (AutoPlayReverse && Math.Abs(_offset) < 0.1)
             _offset = _maxOffset;
-        _ = _scroll.ScrollToAsync(_offset, 0, false);
+        if (CanScroll)
+            _ = ScrollToOffsetAsync(_offset);
     }
 
     private void OnCarouselLoaded(object? sender, EventArgs args)
@@ -314,7 +317,7 @@ public sealed class AutoPlayCarousel : ContentView
 
     private async Task TickAsync()
     {
-        if (_maxOffset <= 0 || !IsLoaded || !AutoPlay || _isScrolling) return;
+        if (_maxOffset <= 0 || !CanScroll || !AutoPlay || _isScrolling) return;
         if (AutoPlayReverse && _offset == 0) _offset = _maxOffset;
         var now = DateTime.UtcNow;
         var elapsed = Math.Min((now - _lastTick).TotalSeconds, 0.25);
@@ -324,7 +327,24 @@ public sealed class AutoPlayCarousel : ContentView
         if (!AutoPlayReverse && _offset >= _maxOffset) _offset = 0;
         if (AutoPlayReverse && _offset <= 0) _offset = _maxOffset;
         _isScrolling = true;
-        try { await _scroll.ScrollToAsync(_offset, 0, false); }
+        try { await ScrollToOffsetAsync(_offset); }
+        finally { _isScrolling = false; }
+    }
+
+    private bool CanScroll =>
+        IsLoaded && _scroll.IsLoaded && _scroll.Handler is not null && !_autoplayScrollFailed;
+
+    private async Task ScrollToOffsetAsync(double offset)
+    {
+        try
+        {
+            await _scroll.ScrollToAsync(offset, 0, false);
+        }
+        catch (COMException exception) when (exception.HResult == unchecked((int)0x80070490))
+        {
+            _autoplayScrollFailed = true;
+            System.Diagnostics.Trace.TraceWarning($"Carousel scrolling was unavailable: {exception}");
+        }
         catch (InvalidOperationException exception)
         {
             System.Diagnostics.Trace.TraceWarning($"Carousel scroll was interrupted: {exception}");
@@ -333,6 +353,5 @@ public sealed class AutoPlayCarousel : ContentView
         {
             System.Diagnostics.Trace.TraceWarning($"Carousel scroll was canceled: {exception}");
         }
-        finally { _isScrolling = false; }
     }
 }

@@ -4,7 +4,8 @@
              xmlns:ui="clr-namespace:EEE.Components.UI"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.UserEdit"
-             x:Name="Root">
+             x:Name="Root"
+             x:DataType="utility:UserEdit">
     <VerticalStackLayout Spacing="8">
         <ui:Button Text="Edit Profile" Command="{Binding OpenCommand, Source={x:Reference Root}}" />
         <ui:Drawer IsOpen="{Binding IsOpen, Source={x:Reference Root}, Mode=TwoWay}"

@@ -63,7 +63,7 @@ jobs:
           }
 
       - name: Upload Windows MSIX installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: healthclique-windows-msix-release
           path: Platforms/installer/**/*.msix

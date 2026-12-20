@@ -28,7 +28,7 @@ public partial class Signup : ContentView
     public Signup()
     {
         InitializeComponent();
-        ProfessionalTypes = ["pharmacist", "doctor", "nurse"];
+        ProfessionalTypes = new[] { "pharmacist", "doctor", "nurse" };
         SelectRoleCommand = new Command<string>(value => Role = value ?? "customer");
         SubmitCommand = new Command(async () => await SubmitAsync(), () => !IsSubmitting);
         LoginCommand = new Command(() => LoginRequested?.Invoke(this, EventArgs.Empty));

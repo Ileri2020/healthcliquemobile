@@ -116,7 +116,7 @@ jobs:
 
       - name: Upload signed iPhone IPA
         if: steps.signing.outputs.available == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: healthclique-ios-iphone
           path: Platforms/dist/ios/HealthClique.ipa

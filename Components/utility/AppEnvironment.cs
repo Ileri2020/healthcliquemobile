@@ -52,14 +52,14 @@ public static class AppEnvironment
     public static string AppKebab => string.Join("-", NameLower.Split(' ', StringSplitOptions.RemoveEmptyEntries));
     public static string StorageDirectoryName => AppSlug;
 
-    public static IReadOnlyList<SocialLink> SocialLinks { get; } =
-    [
+    public static IReadOnlyList<SocialLink> SocialLinks { get; } = new SocialLink[]
+    {
         new() { Name = "LinkedIn", Uri = LinkedInUrl, IconData = SocialIconPaths.LinkedIn },
         new() { Name = "Facebook", Uri = FacebookUrl, IconData = SocialIconPaths.Facebook },
         new() { Name = "WhatsApp", Uri = WhatsAppLinkUrl, IconData = SocialIconPaths.WhatsApp },
         new() { Name = "Instagram", Uri = InstagramUrl, IconData = SocialIconPaths.Instagram },
         new() { Name = "Email", Uri = SupportEmailUri, IconData = SocialIconPaths.Email }
-    ];
+    };
 
     public const bool EnableDesktopDefaultStaffAccount = true;
     public const string DesktopStaffId = "000000000000000000000001";

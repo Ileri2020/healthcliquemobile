@@ -576,9 +576,9 @@ public static class TailwindStyle
         private static bool TryNumber(string text, out double value) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
         private static IEnumerable<Microsoft.Maui.Controls.Label> DescendantLabels(VisualElement root)
         {
-            IEnumerable<View> children = root switch
+            View[] children = root switch
             {
-                Layout layout => layout.Children.OfType<View>(),
+                Layout layout => layout.Children.OfType<View>().ToArray(),
                 Border { Content: View content } => [content],
                 ContentView { Content: View content } => [content],
                 ScrollView { Content: View content } => [content],

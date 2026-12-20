@@ -37,7 +37,7 @@ public partial class UserEdit : ContentView
     public UserEdit()
     {
         InitializeComponent();
-        ProfessionalTypes = ["pharmacist", "doctor", "nurse"];
+        ProfessionalTypes = new[] { "pharmacist", "doctor", "nurse" };
         OpenCommand = new Command(() =>
         {
             CopyFromProfile();

@@ -4,10 +4,10 @@ namespace EEE.Components.Utility;
 
 public static class AppSettings
 {
-    public static IReadOnlyList<string> ThemeOptions { get; } = ["System", "Light", "Dark"];
+    public static IReadOnlyList<string> ThemeOptions { get; } = new[] { "System", "Light", "Dark" };
     public static IReadOnlyList<string> FontFamilyOptions { get; } =
-        [AppEnvironment.RegularFontFamily, AppEnvironment.SemiboldFontFamily];
-    public static IReadOnlyList<string> StoreCardLayoutOptions { get; } = ["Horizontal", "Vertical"];
+        new[] { AppEnvironment.RegularFontFamily, AppEnvironment.SemiboldFontFamily };
+    public static IReadOnlyList<string> StoreCardLayoutOptions { get; } = new[] { "Horizontal", "Vertical" };
 
     public static string ThemePreference => GetSetting("theme", "System");
     public static string DefaultFontFamily
