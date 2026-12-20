@@ -14,12 +14,7 @@ namespace EEE.ClientApp;
 public partial class RootLayout : ContentView
 {
     public static readonly BindableProperty PageContentProperty =
-        BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout),
-            propertyChanged: (bindable, oldValue, newValue) =>
-            {
-                if (bindable is RootLayout layout)
-                    layout.AttachPageChromeToScroll();
-            });
+        BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout));
     public static readonly BindableProperty IsFullBleedContentProperty =
         BindableProperty.Create(nameof(IsFullBleedContent), typeof(bool), typeof(RootLayout), false,
             propertyChanged: (bindable, oldValue, newValue) =>
@@ -27,6 +22,8 @@ public partial class RootLayout : ContentView
                 if (bindable is RootLayout layout)
                     layout.UpdatePageContentWidth();
             });
+    public static readonly BindableProperty AttachFooterToPageProperty =
+        BindableProperty.Create(nameof(AttachFooterToPage), typeof(bool), typeof(RootLayout), true);
     public static readonly BindableProperty ApiBaseUrlProperty =
         BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(RootLayout), AppEnvironment.ApiBaseUrl);
     public static readonly BindableProperty CurrentPathProperty =
@@ -304,6 +301,7 @@ public partial class RootLayout : ContentView
 
     public View? PageContent { get => (View?)GetValue(PageContentProperty); set => SetValue(PageContentProperty, value); }
     public bool IsFullBleedContent { get => (bool)GetValue(IsFullBleedContentProperty); set => SetValue(IsFullBleedContentProperty, value); }
+    public bool AttachFooterToPage { get => (bool)GetValue(AttachFooterToPageProperty); set => SetValue(AttachFooterToPageProperty, value); }
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
     public bool IsMobileSearchLayout
@@ -405,6 +403,7 @@ public partial class RootLayout : ContentView
     {
         ProductCard.EditRequested -= OnProductEditRequested;
         ProductCard.EditRequested += OnProductEditRequested;
+        AttachPageChromeToScroll();
         if (Application.Current is { } app)
         {
             app.RequestedThemeChanged -= OnRequestedThemeChanged;
@@ -632,6 +631,12 @@ public partial class RootLayout : ContentView
         if (_pageChromeAttached || _pageFooter is null)
             return;
 
+        if (!AttachFooterToPage)
+        {
+            _pageChromeAttached = true;
+            return;
+        }
+
         var scrollView = FindScrollView(PageContent);
         if (scrollView is not null)
         {
@@ -728,6 +733,8 @@ public partial class RootLayout : ContentView
         {
             DesktopNavItems.Clear();
             SideNavigationItems.Clear();
+            AddDesktopNavigation("/home", "Home", "⌂");
+            AddSideNavigation("/home", "Home", "🏠");
 
             if (hasInventoryAccess)
             {
@@ -766,7 +773,6 @@ public partial class RootLayout : ContentView
 #endif
             }
 
-            AddSideNavigation("/home", "Home", "🏠");
             AddSideNavigation("/store", "Store", "🏪");
             AddSideNavigation("/products", "Products", "💊");
             AddSideNavigation("/blog", "Clinical insights", "🩺");
@@ -809,7 +815,6 @@ public partial class RootLayout : ContentView
 
     private void AddDesktopGeneralNavigation(bool includeSecondary = false)
     {
-        AddDesktopNavigation("/home", "Home", "⌂");
         AddDesktopNavigation("/store", "Store", "▤");
         AddDesktopNavigation("/about", "About", "ⓘ");
         AddDesktopNavigation("/contact", "Contact", "✆");
@@ -839,8 +844,8 @@ public partial class RootLayout : ContentView
         AddDesktopNavigation("/sales", "Sales", "$");
         AddDesktopNavigation("/count", "Count", "☷");
         AddDesktopNavigation("/stock/products", "Inventory products", "◇");
-        AddDesktopNavigation("/expenses", "Expenses", "◉");
         AddDesktopNavigation("/vitals", "Vitals", "♡");
+        AddDesktopNavigation("/expenses", "Expenses", "◉");
         AddDesktopNavigation("/staff", "Register customer", "♙");
         AddDesktopNavigation("/sales/all", "All sales", "▤");
         AddDesktopNavigation("/inventory/analytics", "Inventory analytics", "▥");

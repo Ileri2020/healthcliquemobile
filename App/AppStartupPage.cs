@@ -6,15 +6,15 @@ namespace EEE.ClientApp.Pages;
 
 public sealed class AppStartupPage : ContentPage
 {
-    private readonly AppShell _appShell;
+    private readonly Func<AppShell> _createShell;
     private readonly ActivityIndicator _activityIndicator;
     private readonly Label _statusLabel;
     private readonly Button _retryButton;
     private bool _isStarting;
 
-    public AppStartupPage(AppShell appShell)
+    public AppStartupPage(Func<AppShell> createShell)
     {
-        _appShell = appShell;
+        _createShell = createShell;
         LogStartupStage("Startup page created");
         var application = Application.Current
             ?? throw new InvalidOperationException("The application must be initialized before startup UI is created.");
@@ -108,7 +108,6 @@ public sealed class AppStartupPage : ContentPage
         {
             LogStartupStage("Resolving app shell");
             await Task.Yield();
-            await Task.Delay(75);
 
             var window = Application.Current?.Windows
                 .FirstOrDefault(candidate => ReferenceEquals(candidate.Page, this))
@@ -119,8 +118,9 @@ public sealed class AppStartupPage : ContentPage
                 && !CommerceSessionState.HasCheckedSession)
                 CommerceSessionState.CurrentUser = DesktopSessionDefaults.CreateStaffUser();
 #endif
+            var shell = _createShell();
             LogStartupStage("App shell created; attaching to window");
-            window.Page = _appShell;
+            window.Page = shell;
             LogStartupStage("App shell attached");
         }
         catch (Exception exception)

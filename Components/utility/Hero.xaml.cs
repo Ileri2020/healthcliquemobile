@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows.Input;
 using EEE.Components.UI;
 
@@ -156,25 +155,9 @@ public partial class Hero : ContentView
 
     private async Task RotateMessageAsync()
     {
-        if (!IsLoaded)
-            return;
-
-        try
-        {
-            await RotatingLabel.FadeToAsync(0, 300);
-            if (!IsLoaded)
-                return;
-            _messageIndex = (_messageIndex + 1) % HeroMessages.Length;
-            RotatingMessage = HeroMessages[_messageIndex];
-            await RotatingLabel.FadeToAsync(1, 300);
-        }
-        catch (ObjectDisposedException exception)
-        {
-            System.Diagnostics.Trace.TraceWarning($"Hero message rotation stopped during teardown: {exception}");
-        }
-        catch (COMException exception) when (exception.HResult == unchecked((int)0x80070490))
-        {
-            System.Diagnostics.Trace.TraceWarning($"Hero message animation was unavailable: {exception}");
-        }
+        await RotatingLabel.FadeToAsync(0, 300);
+        _messageIndex = (_messageIndex + 1) % HeroMessages.Length;
+        RotatingMessage = HeroMessages[_messageIndex];
+        await RotatingLabel.FadeToAsync(1, 300);
     }
 }

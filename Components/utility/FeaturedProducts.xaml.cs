@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Windows.Input;
+using Microsoft.Maui.ApplicationModel;
 
 namespace EEE.Components.Utility;
 
@@ -53,7 +54,7 @@ public partial class FeaturedProducts : DeferredContentView
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public bool ShouldShow => ShowSkeleton || HasProducts || HasStatus || IsAdmin;
     public bool ShowEmptyState => !ShowSkeleton && !HasProducts && !HasStatus;
-    public ObservableCollection<DiscoveryProduct> Products { get; }
+    public ObservableCollection<DiscoveryProduct> Products { get; private set; }
     public ICommand RefreshCommand { get; }
     public ICommand NavigateCommand { get; }
     public ICommand ManageSectionsCommand { get; }
@@ -91,17 +92,21 @@ public partial class FeaturedProducts : DeferredContentView
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null, useLocalData: false);
             var featured = await UtilityApi.ReadJsonAsync<List<DiscoveryFeaturedProduct>>(response.Content, JsonOptions);
 
-            Products.Clear();
-            foreach (var item in featured)
-            {
-                var product = item.Product;
-                if (product is not null
-                    && product.Price > 0
+            var products = featured
+                .Select(item => item.Product)
+                .OfType<DiscoveryProduct>()
+                .Where(product => product.Price > 0
                     && !string.IsNullOrWhiteSpace(product.Id)
                     && !string.IsNullOrWhiteSpace(product.ImageUrl))
+                .ToList();
+
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                Products.Clear();
+                foreach (var product in products)
                     Products.Add(product);
-            }
-            HasProducts = Products.Count > 0;
+                HasProducts = Products.Count > 0;
+            });
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {

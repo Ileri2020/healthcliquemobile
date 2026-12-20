@@ -79,7 +79,7 @@ public partial class AdminBulkManager : ContentView
             var uri = CreateEndpointUri();
             using var response = await UtilityApi.SendAsync(HttpMethod.Get, uri, (object?)null);
             var json = await response.Content.ReadAsStringAsync();
-            var csv = ToCsv(json);
+            var csv = await Task.Run(() => ToCsv(json));
             var fileName = $"{Model}-export-{DateTime.Now:yyyyMMddHHmmss}.csv";
             var path = Path.Combine(FileSystem.CacheDirectory, fileName);
             await File.WriteAllTextAsync(path, csv, new UTF8Encoding(false));
@@ -130,7 +130,7 @@ public partial class AdminBulkManager : ContentView
             await using var stream = await file.OpenReadAsync();
             using var reader = new StreamReader(stream);
             var csv = await reader.ReadToEndAsync();
-            var rows = ParseCsv(csv);
+            var rows = await Task.Run(() => ParseCsv(csv));
             if (rows.Count < 2)
                 throw new InvalidOperationException("The selected CSV must contain a header and at least one data row.");
             var headers = rows[0];

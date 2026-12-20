@@ -4,7 +4,8 @@ public static class AutoplayScheduler
 {
     private static readonly object Gate = new();
     private static readonly List<Registration> Registrations = [];
-    private static Task? _loopTask;
+    private static IDispatcherTimer? _timer;
+    private static bool _tickRunning;
 
     public static IDisposable Register(TimeSpan interval, Func<Task> callback)
     {
@@ -16,57 +17,73 @@ public static class AutoplayScheduler
         lock (Gate)
         {
             Registrations.Add(registration);
-            if (_loopTask is not { IsCompleted: false })
-                _loopTask = Task.Run(RunAsync);
+            if (_timer is null)
+            {
+                var dispatcher = Application.Current?.Dispatcher
+                    ?? throw new InvalidOperationException("The app dispatcher is unavailable for autoplay.");
+                _timer = dispatcher.CreateTimer();
+                _timer.Interval = TimeSpan.FromMilliseconds(100);
+                _timer.Tick += OnTimerTick;
+                _timer.Start();
+            }
         }
         return registration;
     }
 
-    private static async Task RunAsync()
+    private static async void OnTimerTick(object? sender, EventArgs args)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
-        while (await timer.WaitForNextTickAsync().ConfigureAwait(false))
+        if (_tickRunning)
+            return;
+
+        _tickRunning = true;
+        try
         {
-            List<Registration> due = [];
+            Registration[] due;
             var now = DateTime.UtcNow;
             lock (Gate)
             {
-                foreach (var registration in Registrations)
+                due = Registrations
+                    .Where(registration =>
+                        !registration.IsDisposed
+                        && !registration.IsRunning
+                        && now >= registration.NextTick)
+                    .ToArray();
+                foreach (var registration in due)
                 {
-                    if (registration.IsDisposed || registration.IsRunning || now < registration.NextTick)
-                        continue;
-
                     registration.IsRunning = true;
                     registration.NextTick = now + registration.Interval;
-                    due.Add(registration);
                 }
             }
 
             foreach (var registration in due)
             {
-                _ = RunRegistrationAsync(registration).ContinueWith(
-                    task => System.Diagnostics.Trace.TraceError($"Carousel autoplay failed: {task.Exception}"),
-                    CancellationToken.None,
-                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
-                    TaskScheduler.Default);
+                try
+                {
+                    await registration.Callback();
+                }
+                catch (Exception exception)
+                {
+                    System.Diagnostics.Trace.TraceError($"Autoplay callback failed: {exception}");
+                }
+                finally
+                {
+                    lock (Gate)
+                        registration.IsRunning = false;
+                }
             }
-        }
-    }
-
-    private static async Task RunRegistrationAsync(Registration registration)
-    {
-        try
-        {
-            await MainThread.InvokeOnMainThreadAsync(registration.Callback).ConfigureAwait(false);
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or OperationCanceledException)
-        {
-            System.Diagnostics.Trace.TraceWarning($"Carousel autoplay update was interrupted: {exception}");
         }
         finally
         {
             lock (Gate)
-                registration.IsRunning = false;
+            {
+                _tickRunning = false;
+                if (Registrations.Count == 0 && _timer is not null)
+                {
+                    _timer.Tick -= OnTimerTick;
+                    _timer.Stop();
+                    _timer = null;
+                }
+            }
         }
     }
 
@@ -87,6 +104,12 @@ public static class AutoplayScheduler
 
                 IsDisposed = true;
                 Registrations.Remove(this);
+                if (Registrations.Count == 0 && _timer is not null && !_tickRunning)
+                {
+                    _timer.Tick -= OnTimerTick;
+                    _timer.Stop();
+                    _timer = null;
+                }
             }
         }
     }

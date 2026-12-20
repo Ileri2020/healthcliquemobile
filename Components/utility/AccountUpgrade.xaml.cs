@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Net.Http;
 using System.Windows.Input;
 using EEE.Components.UI;
 
@@ -7,8 +6,6 @@ namespace EEE.Components.Utility;
 
 public partial class AccountUpgrade : ContentView
 {
-    private static readonly HttpClient HttpClient = new();
-
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(AccountUpgrade), string.Empty);
     public static readonly BindableProperty UserIdProperty = BindableProperty.Create(nameof(UserId), typeof(string), typeof(AccountUpgrade), string.Empty);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(AccountUpgrade), string.Empty, propertyChanged: OnRoleChanged);

@@ -162,7 +162,12 @@ public partial class SalesPage : ContentPage, IQueryAttributable
         };
         customerField.MaximumWidthRequest = 440;
 
-        var lineContainer = new VerticalStackLayout { Spacing = 0, WidthRequest = SalesTableWidth };
+        var lineContainer = new VerticalStackLayout
+        {
+            Spacing = 0,
+            Padding = new Thickness(0, TailwindScale.Space(2)),
+            WidthRequest = SalesTableWidth
+        };
         lineContainer.Children.Add(CreateSalesTableHeader());
         var table = new EEE.Components.UI.Table
         {

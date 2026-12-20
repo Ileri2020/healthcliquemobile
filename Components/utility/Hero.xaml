@@ -100,7 +100,8 @@
 
         <Grid x:Name="HeroImagePanel" Grid.Row="0" Grid.Column="1" MaximumWidthRequest="576"
               ui:TailwindStyle.Classes="w-full max-w-xl mx-auto">
-            <Border x:Name="HeroImageBorder" HeightRequest="500" Rotation="2" BackgroundColor="#F1F7F2"
+            <Border x:Name="HeroImageBorder" HeightRequest="500" Rotation="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource ThemeFeatureTileLight}, Dark={StaticResource ThemeFeatureTileDark}}"
                     Stroke="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}"
                     StrokeThickness="8" StrokeShape="RoundRectangle 24" Padding="0" Shadow="{StaticResource TWShadowLg}">
                 <ui:CachedImage Source="{Binding HeroImageUrl, Source={x:Reference Root}}" Aspect="AspectFill" Scale="1.1"

@@ -2,20 +2,21 @@ using System.IO;
 using System.Text;
 using EEE.ClientApp.Pages;
 using EEE.Components.Utility;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EEE;
 
 public partial class App : Application
 {
-	public App(AppShell appShell)
+	public App(IServiceProvider services)
 	{
 		InitializeComponent();
 		AppSettings.Apply(this);
-		_appShell = appShell;
+		_services = services;
 		AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
 	}
 
-	private readonly AppShell _appShell;
+	private readonly IServiceProvider _services;
 
 	private static void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
 	{
@@ -36,6 +37,6 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppStartupPage(_appShell));
+		return new Window(new AppStartupPage(() => _services.GetRequiredService<AppShell>()));
 	}
 }

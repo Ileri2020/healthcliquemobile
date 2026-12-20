@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Net.Http.Json;
 using System.Windows.Input;
 using EEE.Components.UI;
 
@@ -7,8 +6,6 @@ namespace EEE.Components.Utility;
 
 public partial class ContactForm : ContentView
 {
-    private static readonly HttpClient HttpClient = new();
-
     public static readonly BindableProperty EndpointUrlProperty =
         BindableProperty.Create(nameof(EndpointUrl), typeof(string), typeof(ContactForm), string.Empty);
     public static readonly BindableProperty EmailToProperty =
@@ -97,13 +94,7 @@ public partial class ContactForm : ContentView
         IsSubmitting = true;
         try
         {
-            using var response = await HttpClient.PostAsJsonAsync(endpoint, submission);
-            if (!response.IsSuccessStatusCode)
-            {
-                var responseText = await response.Content.ReadAsStringAsync();
-                var detail = string.IsNullOrWhiteSpace(responseText) ? response.ReasonPhrase : responseText;
-                throw new HttpRequestException($"Contact message request failed ({(int)response.StatusCode}): {detail}");
-            }
+            using var response = await UtilityApi.SendAsync(HttpMethod.Post, endpoint, submission);
 
             Username = string.Empty;
             Email = string.Empty;

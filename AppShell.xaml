@@ -10,6 +10,7 @@
     Shell.FlyoutBehavior="Disabled"
     Title="{x:Static utility:AppEnvironment.Name}">
 
+    <ShellContent x:Name="SmokeShellContent" Route="smoke" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="HomeShellContent" Route="home" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="StoreShellContent" Route="store" Shell.FlyoutItemIsVisible="False" />
     <ShellContent x:Name="ProductShellContent" Route="product" Shell.FlyoutItemIsVisible="False" />

@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Windows.Input;
+using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
 
 namespace EEE.Components.Utility;
@@ -44,7 +45,7 @@ public partial class CommonMedications : DeferredContentView
     public bool HasProducts { get => (bool)GetValue(HasProductsProperty); private set => SetValue(HasProductsProperty, value); }
     public bool ShowSkeleton { get => (bool)GetValue(ShowSkeletonProperty); private set => SetValue(ShowSkeletonProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
-    public ObservableCollection<FeaturedProductView> Products { get; }
+    public ObservableCollection<FeaturedProductView> Products { get; private set; }
     public ObservableCollection<FeaturedProductView> ManageProducts { get; }
     public ICommand RefreshCommand { get; }
     public ICommand ExploreCommand { get; }
@@ -99,7 +100,7 @@ public partial class CommonMedications : DeferredContentView
 
                 if (cached is not null)
                 {
-                    ApplyCatalog(cached.Products ?? [], cached.Featured ?? []);
+                    await ApplyCatalogAsync(cached.Products ?? [], cached.Featured ?? []);
                     if (Products.Count > 0)
                         ShowSkeleton = false;
                 }
@@ -116,7 +117,7 @@ public partial class CommonMedications : DeferredContentView
             var products = await UtilityApi.ReadJsonAsync<List<CommerceProduct>>(productsResponse.Content, JsonOptions);
             var featured = await UtilityApi.ReadJsonAsync<List<CommerceFeaturedProduct>>(featuredResponse.Content, JsonOptions);
             HasStatus = false;
-            ApplyCatalog(products, featured);
+            await ApplyCatalogAsync(products, featured);
 #if WINDOWS
             await SaveLocalCacheAsync(CreateCacheSnapshot(), ApiBaseUrl);
 #endif
@@ -134,25 +135,37 @@ public partial class CommonMedications : DeferredContentView
         }
     }
 
-    private void ApplyCatalog(IEnumerable<CommerceProduct> products, IEnumerable<CommerceFeaturedProduct> featured)
+    private async Task ApplyCatalogAsync(IEnumerable<CommerceProduct> products, IEnumerable<CommerceFeaturedProduct> featured)
     {
-        _featuredIds.Clear();
+        var featuredIds = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in featured)
         {
             if (!string.IsNullOrWhiteSpace(item.ProductId) && !string.IsNullOrWhiteSpace(item.Id))
-                _featuredIds[item.ProductId] = item.Id;
+                featuredIds[item.ProductId] = item.Id;
         }
 
-        Products.Clear();
-        ManageProducts.Clear();
-        foreach (var product in products.Where(product => product.Price > 0 && product.Images is { Length: > 0 }))
+        var managedProducts = products
+            .Where(product => product.Price > 0 && product.Images is { Length: > 0 })
+            .Select(product => new FeaturedProductView(product, featuredIds.ContainsKey(product.Id), ApiBaseUrl))
+            .ToList();
+        var carouselProducts = managedProducts.Take(15).ToList();
+
+        await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            var view = new FeaturedProductView(product, _featuredIds.ContainsKey(product.Id), ApiBaseUrl);
-            ManageProducts.Add(view);
-            if (Products.Count < 15)
-                Products.Add(view);
-        }
-        HasProducts = Products.Count > 0;
+            _featuredIds.Clear();
+            foreach (var (productId, featuredId) in featuredIds)
+                _featuredIds[productId] = featuredId;
+
+            Products.Clear();
+            foreach (var product in carouselProducts)
+                Products.Add(product);
+
+            ManageProducts.Clear();
+            foreach (var product in managedProducts)
+                ManageProducts.Add(product);
+
+            HasProducts = Products.Count > 0;
+        });
     }
 
     private HomeCatalogCache CreateCacheSnapshot() => new()

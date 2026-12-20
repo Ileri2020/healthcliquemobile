@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Specialized;
-using System.Runtime.InteropServices;
 using System.Threading;
 using EEE.Components.Utility;
 
@@ -11,18 +10,17 @@ public sealed class AutoPlayCarousel : ContentView
 {
     private static readonly List<WeakReference<AutoPlayCarousel>> RegisteredCarousels = [];
     private static object? _activeGroup;
-    private static IDisposable? _autoplayRegistration;
     private static int _electionQueued;
 
     private readonly ScrollView _scroll;
     private readonly HorizontalStackLayout _track;
+    private IDispatcherTimer? _timer;
     private ScrollView? _ancestorScrollView;
     private INotifyCollectionChanged? _notifyingSource;
     private double _offset;
     private double _maxOffset;
     private DateTime _lastTick;
     private bool _isScrolling;
-    private bool _autoplayScrollFailed;
     private bool _trackRebuildQueued;
     private int _itemCount;
 
@@ -75,6 +73,12 @@ public sealed class AutoPlayCarousel : ContentView
     public int TwoXlColumns { get => (int)GetValue(TwoXlColumnsProperty); set => SetValue(TwoXlColumnsProperty, value); }
     public double ResponsiveItemWidth { get => (double)GetValue(ResponsiveItemWidthProperty); private set => SetValue(ResponsiveItemWidthProperty, value); }
     public int Position => _itemCount > 0 ? (int)(_offset / Math.Max(1, ResponsiveItemWidth)) % _itemCount : 0;
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        UpdateResponsiveItemWidth(width);
+    }
 
     private static void OnItemsChanged(BindableObject bindable, object oldValue, object newValue)
     {
@@ -129,9 +133,10 @@ public sealed class AutoPlayCarousel : ContentView
         _track.Spacing = ItemsLayout is LinearItemsLayout linear ? linear.ItemSpacing : TailwindScale.Space(2.5);
     }
 
-    private void UpdateResponsiveItemWidth()
+    private void UpdateResponsiveItemWidth() => UpdateResponsiveItemWidth(Width);
+
+    private void UpdateResponsiveItemWidth(double width)
     {
-        var width = Width;
         if (width <= 0) return;
         var columns = width >= TailwindScale.Breakpoint2Xl ? TwoXlColumns : width >= TailwindScale.BreakpointXl ? ExtraLargeColumns : width >= TailwindScale.BreakpointLg ? LargeColumns : width >= TailwindScale.BreakpointMd ? MediumColumns : width >= TailwindScale.BreakpointSm ? SmallColumns : 2;
         columns = Math.Max(1, columns);
@@ -158,6 +163,7 @@ public sealed class AutoPlayCarousel : ContentView
     private void OnCarouselUnloaded(object? sender, EventArgs args)
     {
         DetachFromAncestorScrollView();
+        StopAutoPlay();
         RegisteredCarousels.RemoveAll(reference =>
             !reference.TryGetTarget(out var carousel) || ReferenceEquals(carousel, this));
         ElectActiveCarousel();
@@ -199,6 +205,9 @@ public sealed class AutoPlayCarousel : ContentView
 
     private static void QueueActiveCarouselElection(AutoPlayCarousel source)
     {
+        if (!source.IsLoaded)
+            return;
+
         if (Interlocked.Exchange(ref _electionQueued, 1) != 0)
             return;
 
@@ -228,30 +237,26 @@ public sealed class AutoPlayCarousel : ContentView
             }
         }
 
-        Volatile.Write(ref _activeGroup, closestGroup);
-        if (closestGroup is not null)
+        if (!ReferenceEquals(_activeGroup, closestGroup))
         {
-            _autoplayRegistration ??= AutoplayScheduler.Register(TimeSpan.FromMilliseconds(250), TickActiveGroupAsync);
-            return;
+            foreach (var reference in RegisteredCarousels)
+            {
+                if (reference.TryGetTarget(out var carousel))
+                    carousel.StopAutoPlay();
+            }
+            _activeGroup = closestGroup;
         }
-        _autoplayRegistration?.Dispose();
-        _autoplayRegistration = null;
-    }
 
-    private static async Task TickActiveGroupAsync()
-    {
-        var group = _activeGroup;
-        if (group is null)
-            return;
-
-        foreach (var reference in RegisteredCarousels.ToArray())
+        foreach (var reference in RegisteredCarousels)
         {
-            if (!reference.TryGetTarget(out var carousel)
-                || !ReferenceEquals(GetAutoPlayGroup(carousel), group)
-                || !carousel.TryGetViewportDistance(out _))
+            if (!reference.TryGetTarget(out var carousel))
                 continue;
-
-            await carousel.TickAsync();
+            if (closestGroup is not null
+                && ReferenceEquals(GetAutoPlayGroup(carousel), closestGroup)
+                && carousel.TryGetViewportDistance(out _))
+                carousel.StartAutoPlay();
+            else
+                carousel.StopAutoPlay();
         }
     }
 
@@ -273,7 +278,7 @@ public sealed class AutoPlayCarousel : ContentView
     private bool TryGetViewportDistance(out double distance)
     {
         distance = double.MaxValue;
-        if (!IsLoaded || !IsVisible || !AutoPlay || _itemCount < 2 || _maxOffset <= 0 || Height <= 0)
+        if (!IsLoaded || !_scroll.IsLoaded || _scroll.Width <= 0 || !IsVisible || !AutoPlay || _itemCount < 2 || _maxOffset <= 0 || Height <= 0)
             return false;
 
         Element? ancestor = this;
@@ -315,10 +320,36 @@ public sealed class AutoPlayCarousel : ContentView
         return true;
     }
 
-    private async Task TickAsync()
+    private bool CanScroll => IsLoaded && _scroll.IsLoaded && _scroll.Handler is not null;
+
+    private async Task ScrollToOffsetAsync(double offset)
     {
-        if (_maxOffset <= 0 || !CanScroll || !AutoPlay || _isScrolling) return;
+        try
+        {
+            await _scroll.ScrollToAsync(offset, 0, false);
+        }
+        catch (InvalidOperationException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    private void StartAutoPlay()
+    {
+        if (_timer is not null || !TryGetViewportDistance(out _)) return;
         if (AutoPlayReverse && _offset == 0) _offset = _maxOffset;
+        _lastTick = DateTime.UtcNow;
+        _timer = Dispatcher.CreateTimer();
+        _timer.Interval = TimeSpan.FromMilliseconds(250);
+        _timer.Tick += OnTick;
+        _timer.Start();
+    }
+
+    private async void OnTick(object? sender, EventArgs args)
+    {
+        if (_maxOffset <= 0 || !IsLoaded || !AutoPlay || _isScrolling) return;
         var now = DateTime.UtcNow;
         var elapsed = Math.Min((now - _lastTick).TotalSeconds, 0.25);
         _lastTick = now;
@@ -331,27 +362,5 @@ public sealed class AutoPlayCarousel : ContentView
         finally { _isScrolling = false; }
     }
 
-    private bool CanScroll =>
-        IsLoaded && _scroll.IsLoaded && _scroll.Handler is not null && !_autoplayScrollFailed;
-
-    private async Task ScrollToOffsetAsync(double offset)
-    {
-        try
-        {
-            await _scroll.ScrollToAsync(offset, 0, false);
-        }
-        catch (COMException exception) when (exception.HResult == unchecked((int)0x80070490))
-        {
-            _autoplayScrollFailed = true;
-            System.Diagnostics.Trace.TraceWarning($"Carousel scrolling was unavailable: {exception}");
-        }
-        catch (InvalidOperationException exception)
-        {
-            System.Diagnostics.Trace.TraceWarning($"Carousel scroll was interrupted: {exception}");
-        }
-        catch (TaskCanceledException exception)
-        {
-            System.Diagnostics.Trace.TraceWarning($"Carousel scroll was canceled: {exception}");
-        }
-    }
+    private void StopAutoPlay() { _timer?.Stop(); _timer = null; }
 }

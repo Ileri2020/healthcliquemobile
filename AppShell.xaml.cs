@@ -1,4 +1,7 @@
+using EEE.ClientApp;
 using EEE.ClientApp.Pages;
+using EEE.Components.UI;
+using EEE.Components.Utility;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EEE;
@@ -8,6 +11,7 @@ public partial class AppShell : Shell
 	public AppShell(IServiceProvider services)
 	{
 		InitializeComponent();
+		SmokeShellContent.ContentTemplate = new DataTemplate(CreateStartupSmokePage);
 		SetPage<HomePage>(HomeShellContent, services);
 		SetPage<StorePage>(StoreShellContent, services);
 		SetPage<ProductDetailsPage>(ProductShellContent, services);
@@ -42,4 +46,30 @@ public partial class AppShell : Shell
 	private static void SetPage<TPage>(ShellContent shellContent, IServiceProvider services)
 		where TPage : Page =>
 		shellContent.ContentTemplate = new DataTemplate(() => services.GetRequiredService<TPage>());
+
+	private static Page CreateStartupSmokePage()
+	{
+		var content = new VerticalStackLayout
+		{
+			Padding = 24,
+			Spacing = 24,
+			Children =
+			{
+				new CarouselDataProbe(),
+				new Footer { CurrentPath = "/home" }
+			}
+		};
+		var scrollView = new ScrollView { Content = content };
+
+		return new ContentPage
+		{
+			Content = new RootLayout
+			{
+				CurrentPath = "/home",
+				IsFullBleedContent = true,
+				AttachFooterToPage = false,
+				PageContent = scrollView
+			}
+		};
+	}
 }

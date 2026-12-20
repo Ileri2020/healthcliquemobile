@@ -1,10 +1,7 @@
-using System.Net.Http.Json;
-
 namespace EEE.Components.Utility;
 
 public class VisitTracker : ContentView
 {
-    private static readonly HttpClient HttpClient = new();
     private static readonly HashSet<string> TrackedPaths = new(StringComparer.Ordinal);
     private static string BrowserIdKey => $"{AppEnvironment.AppKebab}-browser-id";
 
@@ -60,8 +57,10 @@ public class VisitTracker : ContentView
                 Preferences.Set(BrowserIdKey, browserId);
             }
 
-            using var response = await HttpClient.PostAsJsonAsync(endpoint, new { path = Path, browserId });
-            response.EnsureSuccessStatusCode();
+            using var response = await UtilityApi.SendAsync(
+                HttpMethod.Post,
+                endpoint,
+                new { path = Path, browserId });
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {

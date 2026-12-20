@@ -190,7 +190,12 @@ public partial class StockPage : ContentPage, IQueryAttributable
         form.Children.Add(_stockSupplierFields);
         form.Children.Add(stockDate);
 
-        var lineContainer = new VerticalStackLayout { Spacing = 0, WidthRequest = StockTableWidth };
+        var lineContainer = new VerticalStackLayout
+        {
+            Spacing = 0,
+            Padding = new Thickness(0, TailwindScale.Space(2)),
+            WidthRequest = StockTableWidth
+        };
         lineContainer.Children.Add(CreateStockTableHeader());
         var table = new EEE.Components.UI.Table
         {
