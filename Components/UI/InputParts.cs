@@ -11,7 +11,7 @@ public class RadioGroup : VerticalStackLayout
     public static readonly BindableProperty SelectedValueProperty=BindableProperty.Create(nameof(SelectedValue),typeof(object),typeof(RadioGroup),defaultBindingMode:BindingMode.TwoWay);
     public object? SelectedValue {get=>GetValue(SelectedValueProperty);set=>SetValue(SelectedValueProperty,value);}
 }
-public class RadioGroupItem : RadioButton { public object? Value {get;set;} }
+public class RadioGroupItem : RadioButton { }
 public class Switch : ContentView
 {
     public static readonly BindableProperty IsToggledProperty=BindableProperty.Create(nameof(IsToggled),typeof(bool),typeof(Switch),false,BindingMode.TwoWay);

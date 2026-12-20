@@ -4,6 +4,14 @@ public enum CardVariant { Default, Elevated, Outline, Ghost }
 
 public partial class Card : ContentView
 {
+    private static readonly Shadow NoShadow = new()
+    {
+        Brush = new SolidColorBrush(Colors.Transparent),
+        Opacity = 0,
+        Radius = 0,
+        Offset = Point.Zero
+    };
+
     public static readonly BindableProperty ClassesProperty = BindableProperty.Create(nameof(Classes), typeof(string), typeof(Card), string.Empty, propertyChanged: OnClassesChanged);
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Card), string.Empty, propertyChanged: OnHeaderChanged);
     public static readonly BindableProperty SubtitleProperty = BindableProperty.Create(nameof(Subtitle), typeof(string), typeof(Card), string.Empty, propertyChanged: OnHeaderChanged);
@@ -16,7 +24,7 @@ public partial class Card : ContentView
     public static readonly BindableProperty VariantProperty = BindableProperty.Create(nameof(Variant), typeof(CardVariant), typeof(Card), CardVariant.Default, propertyChanged: OnVariantChanged);
     public static readonly BindableProperty CornerRadiusProperty = BindableProperty.Create(nameof(CornerRadius), typeof(double), typeof(Card), 12d, propertyChanged: OnVariantChanged);
     public static readonly BindableProperty StrokeThicknessProperty = BindableProperty.Create(nameof(StrokeThickness), typeof(double), typeof(Card), 1d, propertyChanged: OnVariantChanged);
-    public static readonly BindableProperty ShadowProperty = BindableProperty.Create(nameof(Shadow), typeof(Shadow), typeof(Card), null, propertyChanged: OnVariantChanged);
+    public new static readonly BindableProperty ShadowProperty = BindableProperty.Create(nameof(Shadow), typeof(Shadow), typeof(Card), null, propertyChanged: OnVariantChanged);
     public static readonly BindableProperty BorderStyleProperty = BindableProperty.Create(nameof(BorderStyle), typeof(Style), typeof(Card), propertyChanged: OnVariantChanged);
 
     public Card()
@@ -38,7 +46,7 @@ public partial class Card : ContentView
     public CardVariant Variant { get => (CardVariant)GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
     public double CornerRadius { get => (double)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
     public double StrokeThickness { get => (double)GetValue(StrokeThicknessProperty); set => SetValue(StrokeThicknessProperty, value); }
-    public Shadow? Shadow { get => (Shadow?)GetValue(ShadowProperty); set => SetValue(ShadowProperty, value); }
+    public new Shadow? Shadow { get => (Shadow?)GetValue(ShadowProperty); set => SetValue(ShadowProperty, value); }
     /// <summary>Optional native Border style for app-specific visual overrides.</summary>
     public Style? BorderStyle { get => (Style?)GetValue(BorderStyleProperty); set => SetValue(BorderStyleProperty, value); }
 
@@ -62,22 +70,22 @@ public partial class Card : ContentView
         {
             CornerRadius = new CornerRadius(CornerRadius)
         };
-        CardBorder.Shadow = Shadow;
+        CardBorder.Shadow = Shadow ?? NoShadow;
         if (Variant != CardVariant.Ghost)
             RestoreThemeSurface();
         if (Variant == CardVariant.Elevated)
-            CardBorder.Shadow = (Shadow?)Application.Current?.Resources["TWShadowMd"];
+            CardBorder.Shadow = Application.Current?.Resources["TWShadowMd"] as Shadow ?? NoShadow;
         else if (Variant == CardVariant.Ghost)
         {
             CardBorder.Stroke = Colors.Transparent;
             CardBorder.BackgroundColor = Colors.Transparent;
-            CardBorder.Shadow = null;
+            CardBorder.Shadow = NoShadow;
         }
         else if (Variant == CardVariant.Outline)
         {
             RestoreThemeSurface();
             CardBorder.StrokeThickness = Math.Max(1, StrokeThickness);
-            CardBorder.Shadow = null;
+            CardBorder.Shadow = NoShadow;
         }
         else
         {

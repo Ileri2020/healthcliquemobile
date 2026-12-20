@@ -9,6 +9,13 @@ namespace EEE.Components.Utility;
 public partial class GlobalSearch : ContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly Shadow NoShadow = new()
+    {
+        Brush = new SolidColorBrush(Colors.Transparent),
+        Opacity = 0,
+        Radius = 0,
+        Offset = Point.Zero
+    };
     private CancellationTokenSource? _searchCancellation;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(GlobalSearch), string.Empty, propertyChanged: OnApiBaseUrlChanged);
     public static readonly BindableProperty UseOnlineDataProperty = BindableProperty.Create(nameof(UseOnlineData), typeof(bool), typeof(GlobalSearch), false, propertyChanged: OnDataSourceChanged);
@@ -82,7 +89,7 @@ public partial class GlobalSearch : ContentView
         var visible = (bool)newValue;
         control.SearchFrame.StrokeThickness = visible ? 1 : 0;
         control.SearchFrame.Padding = visible ? new Thickness(8, 4, 6, 4) : new Thickness(0);
-        control.SearchFrame.Shadow = visible ? new Shadow { Brush = Colors.Black, Opacity = 0.08f, Radius = 8, Offset = new Point(0, 2) } : null;
+        control.SearchFrame.Shadow = visible ? new Shadow { Brush = Colors.Black, Opacity = 0.08f, Radius = 8, Offset = new Point(0, 2) } : NoShadow;
     }
 
     private static void OnApiBaseUrlChanged(BindableObject bindable, object oldValue, object newValue) =>
