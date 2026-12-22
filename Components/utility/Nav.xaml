@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="EEE.Components.Utility.Nav"
              x:Name="Root">
-    <Grid RowDefinitions="Auto,Auto" RowSpacing="2">
+    <Grid HeightRequest="38">
         <HorizontalStackLayout Spacing="4" VerticalOptions="Center"
                                BindableLayout.ItemsSource="{Binding PrimaryItems, Source={x:Reference Root}}">
             <BindableLayout.ItemTemplate>
@@ -53,8 +53,9 @@
                        SemanticProperties.Description="More navigation links" />
             </Border>
         </HorizontalStackLayout>
-        <Border Grid.Row="1" IsVisible="{Binding IsOverflowOpen, Source={x:Reference Root}}"
-                HorizontalOptions="End" ZIndex="10" Padding="6"
+        <Border IsVisible="{Binding IsOverflowOpen, Source={x:Reference Root}}"
+                HorizontalOptions="End" VerticalOptions="Start"
+                TranslationY="40" ZIndex="1000" Padding="6"
                 Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                 StrokeThickness="1" StrokeShape="RoundRectangle 12"
                 BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">

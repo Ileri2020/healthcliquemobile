@@ -1,13 +1,15 @@
 using System.Diagnostics;
 using System.Threading;
+using EEE.Components.Utility;
 using Microsoft.Maui.Storage;
 
 namespace EEE.ClientApp;
 
-// Set HEALTHCLIQUE_UI_PERF=1 before launch to record diagnostics.
+// Set the app's _UI_PERF environment variable to 1 before launch to record diagnostics.
 public static class UiPerformance
 {
-    public static readonly bool Enabled = Environment.GetEnvironmentVariable("HEALTHCLIQUE_UI_PERF") == "1";
+    public static readonly bool Enabled = Environment.GetEnvironmentVariable(
+        $"{AppEnvironment.AppSlug.ToUpperInvariant()}_UI_PERF") == "1";
     private static long _layouts, _styles, _grids, _layoutTicks;
     private static readonly SemaphoreSlim LogLock = new(1, 1);
 
@@ -36,7 +38,7 @@ public static class UiPerformance
             try
             {
                 var directory = OperatingSystem.IsWindows()
-                    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HealthClique")
+                    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppEnvironment.StorageDirectoryName)
                     : FileSystem.AppDataDirectory;
                 Directory.CreateDirectory(directory);
                 var path = Path.Combine(directory, "ui-performance.log");

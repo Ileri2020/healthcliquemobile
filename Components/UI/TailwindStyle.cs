@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using EEE.Components.Utility;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace EEE.Components.UI;
@@ -38,6 +39,7 @@ public static class TailwindStyle
         private double _appliedParentHeight = double.NaN;
         private double _appliedWindowWidth = double.NaN;
         private double _appliedWindowHeight = double.NaN;
+        private double _appliedViewWidth = double.NaN;
         private readonly double _width;
         private readonly double _height;
         private readonly double _minWidth;
@@ -122,8 +124,8 @@ public static class TailwindStyle
             _flexDirection = view is FlexLayout orientedFlex ? orientedFlex.Direction : null;
             _textAlignment = view is Microsoft.Maui.Controls.Label textLabel ? textLabel.HorizontalTextAlignment : null;
             _fontSize = view is Microsoft.Maui.Controls.Label fontLabel ? fontLabel.FontSize : null;
-            _fontAttributes = view is Microsoft.Maui.Controls.Label attributeLabel ? attributeLabel.FontAttributes : null;
-            _fontFamily = view is Microsoft.Maui.Controls.Label familyLabel ? familyLabel.FontFamily : null;
+            _fontAttributes = FontAttributesOf(view);
+            _fontFamily = FontFamilyOf(view);
             _lineBreakMode = view is Microsoft.Maui.Controls.Label breakLabel ? breakLabel.LineBreakMode : null;
             _maxLines = view is Microsoft.Maui.Controls.Label linesLabel ? linesLabel.MaxLines : null;
             _lineHeight = view is Microsoft.Maui.Controls.Label heightLabel ? heightLabel.LineHeight : null;
@@ -172,7 +174,8 @@ public static class TailwindStyle
                 var sameStyle = _appliedClasses == _classes && _appliedTokens == tokenKey;
                 var windowHeight = WindowHeight();
                 if (sameStyle && _appliedParentWidth == parentWidth && _appliedParentHeight == availableHeight
-                    && _appliedWindowWidth == width && _appliedWindowHeight == windowHeight)
+                    && _appliedWindowWidth == width && _appliedWindowHeight == windowHeight
+                    && _appliedViewWidth == _view.Width)
                     return;
 
                 EEE.ClientApp.UiPerformance.Style();
@@ -180,12 +183,13 @@ public static class TailwindStyle
                 // A size notification alone must not reset the entire visual element.
                 if (!sameStyle)
                     Restore();
-                else if (!tokens.Any(item => IsRelativeSizeToken(item.Token)))
+                else if (!tokens.Any(item => IsRelativeSizeToken(item.Token) || item.Token.StartsWith("aspect-", StringComparison.Ordinal)))
                 {
                     _appliedParentWidth = parentWidth;
                     _appliedParentHeight = availableHeight;
                     _appliedWindowWidth = width;
                     _appliedWindowHeight = windowHeight;
+                    _appliedViewWidth = _view.Width;
                     return;
                 }
 
@@ -211,6 +215,7 @@ public static class TailwindStyle
                 _appliedParentHeight = availableHeight;
                 _appliedWindowWidth = width;
                 _appliedWindowHeight = windowHeight;
+                _appliedViewWidth = _view.Width;
             }
             finally { _applying = false; }
         }
@@ -303,14 +308,15 @@ public static class TailwindStyle
             if (_view is Microsoft.Maui.Controls.Button fontButton)
             {
                 if (_buttonFontSize is double fontSize) fontButton.FontSize = fontSize;
-                if (_buttonFontAttributes is FontAttributes attributes) fontButton.FontAttributes = attributes;
+                if (_buttonFontAttributes is FontAttributes buttonFontAttributes) fontButton.FontAttributes = buttonFontAttributes;
             }
+            if (_fontAttributes is FontAttributes restoredFontAttributes)
+                SetFontAttributes(_view, restoredFontAttributes);
+            SetFontFamily(_view, _fontFamily);
             if (_view is Microsoft.Maui.Controls.Label restoredLabel)
             {
                 if (_textAlignment is TextAlignment alignment) restoredLabel.HorizontalTextAlignment = alignment;
                 if (_fontSize is double size) restoredLabel.FontSize = size;
-                if (_fontAttributes is FontAttributes attributes) restoredLabel.FontAttributes = attributes;
-                restoredLabel.FontFamily = _fontFamily;
                 if (_lineBreakMode is LineBreakMode breakMode) restoredLabel.LineBreakMode = breakMode;
                 if (_maxLines is int maxLines) restoredLabel.MaxLines = maxLines;
                 if (_lineHeight is double lineHeight) restoredLabel.LineHeight = lineHeight;
@@ -345,8 +351,81 @@ public static class TailwindStyle
                 yield return (item.Token, item.MinWidth);
         }
 
+        private static FontAttributes? FontAttributesOf(Microsoft.Maui.Controls.View view) => view switch
+        {
+            Microsoft.Maui.Controls.Label label => label.FontAttributes,
+            Entry entry => entry.FontAttributes,
+            Editor editor => editor.FontAttributes,
+            Picker picker => picker.FontAttributes,
+            SearchBar searchBar => searchBar.FontAttributes,
+            DatePicker datePicker => datePicker.FontAttributes,
+            TimePicker timePicker => timePicker.FontAttributes,
+            _ => null
+        };
+
+        private static string? FontFamilyOf(Microsoft.Maui.Controls.View view) => view switch
+        {
+            Microsoft.Maui.Controls.Label label => label.FontFamily,
+            Entry entry => entry.FontFamily,
+            Editor editor => editor.FontFamily,
+            Picker picker => picker.FontFamily,
+            SearchBar searchBar => searchBar.FontFamily,
+            DatePicker datePicker => datePicker.FontFamily,
+            TimePicker timePicker => timePicker.FontFamily,
+            _ => null
+        };
+
+        private static void SetFontAttributes(Microsoft.Maui.Controls.View view, FontAttributes attributes)
+        {
+            switch (view)
+            {
+                case Microsoft.Maui.Controls.Label label: label.FontAttributes = attributes; break;
+                case Entry entry: entry.FontAttributes = attributes; break;
+                case Editor editor: editor.FontAttributes = attributes; break;
+                case Picker picker: picker.FontAttributes = attributes; break;
+                case SearchBar searchBar: searchBar.FontAttributes = attributes; break;
+                case DatePicker datePicker: datePicker.FontAttributes = attributes; break;
+                case TimePicker timePicker: timePicker.FontAttributes = attributes; break;
+            }
+        }
+
+        private static void SetFontFamily(Microsoft.Maui.Controls.View view, string? family)
+        {
+            switch (view)
+            {
+                case Microsoft.Maui.Controls.Label label: label.FontFamily = family; break;
+                case Entry entry: entry.FontFamily = family; break;
+                case Editor editor: editor.FontFamily = family; break;
+                case Picker picker: picker.FontFamily = family; break;
+                case SearchBar searchBar: searchBar.FontFamily = family; break;
+                case DatePicker datePicker: datePicker.FontFamily = family; break;
+                case TimePicker timePicker: timePicker.FontFamily = family; break;
+            }
+        }
+
+        private static void SetTextFontWeight(Microsoft.Maui.Controls.View view, FontAttributes attributes, string family)
+        {
+            SetFontAttributes(view, attributes);
+            SetFontFamily(view, family);
+        }
+
         private void ApplyToken(string token, double parentWidth, double parentHeight, double minWidth)
         {
+            if (token.StartsWith("aspect-", StringComparison.Ordinal))
+            {
+                if (token == "aspect-auto")
+                {
+                    _view.HeightRequest = _height;
+                    return;
+                }
+                if (TryAspectRatio(token, out var aspectRatio))
+                {
+                    var aspectWidth = _view.Width > 0 ? _view.Width : parentWidth;
+                    if (aspectWidth > 0)
+                        _view.HeightRequest = aspectWidth / aspectRatio;
+                }
+                return;
+            }
             if (token == "hidden") { _view.IsVisible = false; return; }
             if (token is "visible" or "block" or "flex" or "grid") { _view.IsVisible = true; return; }
             if (token == "flex-col")
@@ -509,12 +588,16 @@ public static class TailwindStyle
                 if (TryTextSize(token[5..], out var fontSize)) textButton.FontSize = fontSize;
                 else if (TryCssLength(token[5..], parentWidth, parentHeight, out var arbitraryFontSize)) textButton.FontSize = arbitraryFontSize;
             }
-            if ((token == "font-bold" || token == "font-black") && _view is Microsoft.Maui.Controls.Label bold) bold.FontAttributes = FontAttributes.Bold;
+            if (token is "font-bold" or "font-black")
+                SetTextFontWeight(_view, FontAttributes.Bold, AppEnvironment.RegularFontFamily);
             if ((token == "font-bold" || token == "font-black") && _view is Microsoft.Maui.Controls.Button boldButton) boldButton.FontAttributes = FontAttributes.Bold;
-            if (token == "font-normal" && _view is Microsoft.Maui.Controls.Label normal) normal.FontAttributes = FontAttributes.None;
+            if (token == "font-normal")
+                SetTextFontWeight(_view, FontAttributes.None, AppEnvironment.RegularFontFamily);
             if (token == "font-normal" && _view is Microsoft.Maui.Controls.Button normalButton) normalButton.FontAttributes = FontAttributes.None;
-            if (token == "font-semibold" && _view is Microsoft.Maui.Controls.Label semibold) semibold.FontFamily = "OpenSansSemibold";
-            if (token == "font-medium" && _view is Microsoft.Maui.Controls.Label medium) medium.FontFamily = "OpenSansSemibold";
+            if (token == "font-semibold")
+                SetTextFontWeight(_view, FontAttributes.None, AppEnvironment.SemiboldFontFamily);
+            if (token == "font-medium")
+                SetTextFontWeight(_view, FontAttributes.None, AppEnvironment.RegularFontFamily);
             if (token == "font-serif" && _view is Microsoft.Maui.Controls.Label serif) serif.FontFamily = "Georgia";
             if (token == "truncate" && _view is Microsoft.Maui.Controls.Label truncated)
             {
@@ -540,7 +623,13 @@ public static class TailwindStyle
             }
             if (token.StartsWith("rounded-", StringComparison.Ordinal) && _view is Microsoft.Maui.Controls.Button roundedButton)
             {
-                var radius = token[8..] switch { "none" => 0, "sm" => 4, "md" => 6, "lg" => 8, "xl" => 12, "2xl" => 16, "3xl" => 24, "full" => 999, _ => -1 };
+                var radius = token[8..] switch
+                {
+                    "none" => 0,
+                    "sm" => 4,
+                    "md" or "lg" or "xl" or "2xl" or "3xl" or "full" => 6,
+                    _ => -1
+                };
                 if (radius >= 0) roundedButton.CornerRadius = radius;
             }
         }
@@ -637,6 +726,21 @@ public static class TailwindStyle
         {
             value = 0; var parts = token.Split('/');
             return parts.Length == 2 && TryNumber(parts[0], out var numerator) && TryNumber(parts[1], out var denominator) && denominator != 0 && (value = numerator / denominator) > 0;
+        }
+        private static bool TryAspectRatio(string token, out double ratio)
+        {
+            ratio = token switch
+            {
+                "aspect-square" => 1,
+                "aspect-video" => 16d / 9,
+                _ => 0
+            };
+            if (ratio > 0)
+                return true;
+
+            var value = token["aspect-".Length..];
+            return value.StartsWith('[') && value.EndsWith(']')
+                && TryFraction(value[1..^1], out ratio);
         }
         private static bool TryTextSize(string token, out double value)
         {

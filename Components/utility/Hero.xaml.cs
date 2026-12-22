@@ -21,6 +21,8 @@ public partial class Hero : ContentView
     private IDisposable? _messageRotationRegistration;
     private int _messageIndex;
     private bool? _isCompactLayout;
+    private bool _heroImageCanLoad;
+    private bool _heroImageActivationQueued;
 
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(Hero), string.Empty);
     public static readonly BindableProperty UserRoleProperty = BindableProperty.Create(nameof(UserRole), typeof(string), typeof(Hero), "visitor");
@@ -64,7 +66,18 @@ public partial class Hero : ContentView
         Loaded += (_, _) =>
         {
             StartMessageRotation();
-            Dispatcher.Dispatch(() => { if (IsLoaded && Width > 0) ApplyResponsiveLayout(Width); });
+            if (_heroImageCanLoad || _heroImageActivationQueued)
+                return;
+            _heroImageActivationQueued = true;
+            Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () =>
+            {
+                _heroImageActivationQueued = false;
+                if (!IsLoaded)
+                    return;
+                _heroImageCanLoad = true;
+                if (Width > 0)
+                    ApplyResponsiveLayout(Width);
+            });
         };
         Unloaded += (_, _) => StopMessageRotation();
     }
@@ -145,7 +158,7 @@ public partial class Hero : ContentView
 
         var imageSize = isCompact
             ? Math.Clamp(width * 0.72, 240, 360)
-            : Math.Clamp((width - 32 - TailwindScale.Space(12)) / 2, 360, 576);
+            : Math.Clamp((width - 32 - TailwindScale.Space(12)) / 2, 360, 512);
         if (Math.Abs(HeroImagePanel.HeightRequest - imageSize) > 1)
             HeroImagePanel.HeightRequest = imageSize;
         if (Math.Abs(HeroImageBorder.HeightRequest - imageSize) > 1)
@@ -161,7 +174,7 @@ public partial class Hero : ContentView
 
     private void UpdateHeroImageVisibility(double? width = null)
     {
-        var visible = HasHeroImage && (width ?? Width) >= TailwindScale.BreakpointLg;
+        var visible = _heroImageCanLoad && HasHeroImage && (width ?? Width) >= TailwindScale.BreakpointLg;
         if (HeroImagePanel.IsVisible != visible) HeroImagePanel.IsVisible = visible;
     }
 

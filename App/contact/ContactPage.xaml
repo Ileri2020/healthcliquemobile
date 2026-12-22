@@ -16,7 +16,7 @@
                     <Label x:Name="PageHeading"
                            Text="Let's talk"
                            FontSize="{StaticResource TWText3Xl}"
-                           FontAttributes="Bold"
+                           FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                            ui:TailwindStyle.Classes="text-center md:text-left"
                            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                     <Label Text="{x:Static utility:AppEnvironment.CompanyDescription}"

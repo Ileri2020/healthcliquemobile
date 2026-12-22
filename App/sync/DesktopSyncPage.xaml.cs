@@ -128,10 +128,12 @@ public partial class DesktopSyncPage : RoutedView
             return;
         }
 
+        var syncStates = new Dictionary<string, DesktopSyncModelState?>(StringComparer.Ordinal);
         foreach (var model in _models)
         {
             model.LocalCount = await DesktopSyncDatabase.GetModelCountAsync(model.Name);
             var state = await DesktopSyncDatabase.GetModelStateAsync(model.Name);
+            syncStates[model.Name] = state;
             if (state is not null)
             {
                 model.RemoteCount = state.RemoteCount;
@@ -141,8 +143,48 @@ public partial class DesktopSyncPage : RoutedView
             Workspace.Children.Add(CreateModelCard(model));
         }
 
+        var syncAll = new Button
+        {
+            Text = "Sync all previously synced objects",
+            IsEnabled = syncStates.Values.Any(state => state is not null),
+        };
+        syncAll.Clicked += async (_, _) => await SyncPreviouslySyncedModelsAsync(syncAll);
+        Workspace.Children.Insert(Math.Min(1, Workspace.Children.Count), syncAll);
+
         await RenderConflictsAsync();
 #endif
+    }
+
+    private async Task SyncPreviouslySyncedModelsAsync(Button button)
+    {
+        button.IsEnabled = false;
+        var modelsToSync = new List<DesktopSyncModel>();
+        try
+        {
+            foreach (var model in _models)
+            {
+                if (await DesktopSyncDatabase.GetModelStateAsync(model.Name) is not null)
+                    modelsToSync.Add(model);
+            }
+
+            foreach (var model in modelsToSync)
+            {
+                button.Text = $"Syncing {model.Label}...";
+                await SyncModelAsync(model, button);
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or InvalidOperationException
+            or JsonException
+            or TaskCanceledException)
+        {
+            await DisplayAlertAsync("Sync all failed", exception.Message, "OK");
+        }
+        finally
+        {
+            button.Text = "Sync all previously synced objects";
+            button.IsEnabled = modelsToSync.Count > 0;
+        }
     }
 
     private View CreateModelCard(DesktopSyncModel model)

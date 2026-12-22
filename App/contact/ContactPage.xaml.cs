@@ -73,7 +73,7 @@ public partial class ContactPage : RoutedView
                 FontSize = 12,
                 Padding = new Thickness(14, 8),
                 Margin = new Thickness(4),
-                CornerRadius = 20,
+                CornerRadius = 6,
                 Style = (Style)Application.Current!.Resources[index == _selectedTopic ? "ThemeButtonPrimary" : "ThemeButtonOutline"]
             };
             button.Clicked += (_, _) => SelectTopic(topicIndex);
@@ -117,7 +117,14 @@ public partial class ContactPage : RoutedView
             }
         });
         var actions = new FlexLayout { Wrap = FlexWrap.Wrap, JustifyContent = FlexJustify.End };
-        actions.Children.Add(new SnapPrescription { ApiBaseUrl = PageLayout.ApiBaseUrl });
+        var snapPrescriptionButton = new Button
+        {
+            Text = "Snap Prescription",
+            Style = (Style)Application.Current!.Resources["ThemeButtonAccent"],
+            Margin = new Thickness(4)
+        };
+        snapPrescriptionButton.Clicked += (_, _) => SnapPrescription.RequestOpen();
+        actions.Children.Add(snapPrescriptionButton);
         var pharmacistButton = new Button
         {
             Text = "Ask a Pharmacist",

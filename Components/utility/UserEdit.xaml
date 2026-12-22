@@ -13,7 +13,7 @@
             <ui:Drawer.BodyContent>
                 <ScrollView HeightRequest="650">
                     <VerticalStackLayout Spacing="12">
-                        <Label Text="Personal Information" FontAttributes="Bold"
+                        <Label Text="Personal Information" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         <ui:Label Text="Full Name" />
                         <ui:Input Placeholder="Full name" Text="{Binding Name, Mode=TwoWay}" />
@@ -23,7 +23,7 @@
                         <ui:Input Placeholder="Phone number" Text="{Binding Contact, Mode=TwoWay}" />
                         <ui:Input Placeholder="Avatar image URL" Text="{Binding AvatarUrl, Mode=TwoWay}" />
                         <VerticalStackLayout Spacing="8" IsVisible="{Binding IsProfessional}">
-                            <Label Text="Professional Verification" FontAttributes="Bold"
+                            <Label Text="Professional Verification" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                             <ui:Select Title="Professional type"
                                        ItemsSource="{Binding ProfessionalTypes}"
@@ -32,13 +32,13 @@
                             <ui:Input Placeholder="Practice license image URL" Text="{Binding LicenseImage, Mode=TwoWay}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Spacing="8" IsVisible="{Binding IsWholesaler}">
-                            <Label Text="Facility Verification" FontAttributes="Bold"
+                            <Label Text="Facility Verification" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                             <ui:Input Placeholder="Facility name" Text="{Binding FacilityName, Mode=TwoWay}" />
                             <ui:Input Placeholder="Facility address" Text="{Binding FacilityAddress, Mode=TwoWay}" />
                             <ui:Input Placeholder="Facility registration number" Text="{Binding FacilityRegNumber, Mode=TwoWay}" />
                         </VerticalStackLayout>
-                        <Label Text="Shipping Address" FontAttributes="Bold"
+                        <Label Text="Shipping Address" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         <ui:Input Placeholder="Street address" Text="{Binding Address, Mode=TwoWay}" />
                         <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="8">

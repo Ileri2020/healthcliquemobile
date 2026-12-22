@@ -22,18 +22,9 @@
             <CollectionView.Header>
                 <VerticalStackLayout Padding="0,14" Spacing="12">
                     <ContentView Content="{Binding HeaderContent, Source={x:Reference Root}}" HorizontalOptions="FillAndExpand" />
-                    <ui:ResponsiveGrid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Text="Products" FontSize="26" FontAttributes="Bold" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
-                            <ui:Button Text="Filters" Variant="Outline"
-                                       Command="{Binding OpenFiltersCommand, Source={x:Reference Root}}" />
-                            <ui:Button Text="Refresh" Variant="Outline"
-                                       Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
-                            <ui:Button Text="Add product" IsVisible="{Binding IsAdmin, Source={x:Reference Root}}"
-                                       Command="{Binding AddProductCommand, Source={x:Reference Root}}" />
-                        </HorizontalStackLayout>
-                    </ui:ResponsiveGrid>
+                    <ui:Button Text="Add product" HorizontalOptions="End"
+                               IsVisible="{Binding IsAdmin, Source={x:Reference Root}}"
+                               Command="{Binding AddProductCommand, Source={x:Reference Root}}" />
                     <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
                                        IsVisible="{Binding IsLoading, Source={x:Reference Root}}" />
                     <Label Text="{Binding StatusMessage, Source={x:Reference Root}}"
@@ -44,7 +35,6 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <utility:ProductCard WidthRequest="{Binding Source={x:Reference Root}, Path=CardWidth}"
-                                         ImageHeightRequest="{Binding Source={x:Reference Root}, Path=CardImageHeight}"
                                          HorizontalOptions="Center"
                                          CardOrientation="{Binding Source={x:Reference Root}, Path=CardOrientation}"
                                          Product="{Binding Product}"
@@ -58,6 +48,7 @@
                        IsVisible="{Binding HasLoaded, Source={x:Reference Root}}"
                        HorizontalTextAlignment="Center"
                        Padding="24"
+                       FontFamily="{x:Static utility:AppEnvironment.RegularFontFamily}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             </CollectionView.EmptyView>
             <CollectionView.Footer>
@@ -73,29 +64,5 @@
                 </VerticalStackLayout>
             </CollectionView.Footer>
         </CollectionView>
-        <ui:Dialog Title="Filter products"
-                   IsOpen="{Binding IsFilterDialogOpen, Source={x:Reference Root}, Mode=TwoWay}">
-            <ui:Dialog.BodyContent>
-                <VerticalStackLayout Spacing="10">
-                    <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <ui:Input Placeholder="Category" Text="{Binding CategoryFilter, Source={x:Reference Root}, Mode=TwoWay}" />
-                        <ui:Input Grid.Column="1" Placeholder="Concern" Text="{Binding ConcernFilter, Source={x:Reference Root}, Mode=TwoWay}" />
-                    </ui:ResponsiveGrid>
-                    <ui:ResponsiveGrid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <ui:Input Placeholder="Brand" Text="{Binding BrandFilter, Source={x:Reference Root}, Mode=TwoWay}" />
-                        <HorizontalStackLayout Grid.Column="1" Spacing="4">
-                            <ui:CheckBox Text="Featured" IsChecked="{Binding IsFeatured, Source={x:Reference Root}, Mode=TwoWay}" />
-                            <ui:CheckBox Text="Discounted" IsChecked="{Binding IsDiscounted, Source={x:Reference Root}, Mode=TwoWay}" />
-                        </HorizontalStackLayout>
-                    </ui:ResponsiveGrid>
-                </VerticalStackLayout>
-            </ui:Dialog.BodyContent>
-            <ui:Dialog.FooterContent>
-                <HorizontalStackLayout HorizontalOptions="End" Spacing="8">
-                    <ui:Button Text="Clear" Variant="Ghost" Command="{Binding ClearFiltersCommand, Source={x:Reference Root}}" />
-                    <ui:Button Text="Apply filters" Command="{Binding ApplyFiltersCommand, Source={x:Reference Root}}" />
-                </HorizontalStackLayout>
-            </ui:Dialog.FooterContent>
-        </ui:Dialog>
     </Grid>
 </ContentView>

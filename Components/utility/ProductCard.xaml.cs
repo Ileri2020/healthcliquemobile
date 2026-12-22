@@ -9,6 +9,8 @@ namespace EEE.Components.Utility;
 public partial class ProductCard : ContentView
 {
     public static event Action<ProductCard>? EditRequested;
+    public static event Action<object?, DiscoveryProduct>? QuickViewRequested;
+    public static event Action<object?, DiscoveryProduct>? ProductOpenRequested;
     private static readonly object WishlistCacheLock = new();
     private static readonly Dictionary<string, (DateTime CachedAt, Task<HashSet<string>> Request)> WishlistCache = new(StringComparer.Ordinal);
     private bool _isLoadingWishlist;
@@ -20,7 +22,6 @@ public partial class ProductCard : ContentView
     public static readonly BindableProperty IsAdminProperty = BindableProperty.Create(nameof(IsAdmin), typeof(bool), typeof(ProductCard), false, propertyChanged: OnAdminChanged);
     public static readonly BindableProperty IsInWishlistProperty = BindableProperty.Create(nameof(IsInWishlist), typeof(bool), typeof(ProductCard), false, BindingMode.TwoWay, propertyChanged: OnDisplayChanged);
     public static readonly BindableProperty DiscountProperty = BindableProperty.Create(nameof(Discount), typeof(double), typeof(ProductCard), 0d, propertyChanged: OnDisplayChanged);
-    public static readonly BindableProperty ImageHeightRequestProperty = BindableProperty.Create(nameof(ImageHeightRequest), typeof(double), typeof(ProductCard), 190d);
     public static readonly BindableProperty CardOrientationProperty = BindableProperty.Create(
         nameof(CardOrientation), typeof(string), typeof(ProductCard), "Vertical", propertyChanged: OnOrientationChanged);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(ProductCard), false);
@@ -31,25 +32,18 @@ public partial class ProductCard : ContentView
     {
         InitializeComponent();
         UpdateOrientationClasses();
-        AddToCartCommand = new Command(() =>
-        {
-            if (Product is not null)
-            {
-                CommerceCartState.Shared?.Add(Product);
-                AddToCartRequested?.Invoke(this, Product);
-            }
-        });
+        AddToCartCommand = new Command(async () => await AddToCartAsync(), () => IsInStock);
         WishlistCommand = new Command(async () => await ToggleWishlistAsync(), () => Product is not null);
-        DetailsCommand = new Command(async () =>
+        DetailsCommand = new Command(() =>
         {
             if (Product is null)
                 return;
-            IsDetailsOpen = true;
-            ProductSelected?.Invoke(this, Product);
-            if (AppShell.Current is not null && !string.IsNullOrWhiteSpace(Product.Id))
-            {
-                await AppShell.Current.NavigateAsync($"product?id={Uri.EscapeDataString(Product.Id)}");
-            }
+            QuickViewRequested?.Invoke(this, Product);
+        });
+        OpenProductCommand = new Command(() =>
+        {
+            if (Product is not null)
+                ProductOpenRequested?.Invoke(this, Product);
         });
         DeleteCommand = new Command(async () => await DeleteAsync(), () => IsAdmin && Product is not null);
         EditCommand = new Command(RequestEdit, () => IsAdmin && Product is not null);
@@ -62,7 +56,6 @@ public partial class ProductCard : ContentView
     public bool IsAdmin { get => (bool)GetValue(IsAdminProperty); set => SetValue(IsAdminProperty, value); }
     public bool IsInWishlist { get => (bool)GetValue(IsInWishlistProperty); set => SetValue(IsInWishlistProperty, value); }
     public double Discount { get => (double)GetValue(DiscountProperty); set => SetValue(DiscountProperty, value); }
-    public double ImageHeightRequest { get => (double)GetValue(ImageHeightRequestProperty); set => SetValue(ImageHeightRequestProperty, value); }
     public string CardOrientation { get => (string)GetValue(CardOrientationProperty); set => SetValue(CardOrientationProperty, value); }
     public bool IsHorizontalLayout => string.Equals(CardOrientation, "Horizontal", StringComparison.OrdinalIgnoreCase);
     public bool IsVerticalLayout => !IsHorizontalLayout;
@@ -70,6 +63,13 @@ public partial class ProductCard : ContentView
     public bool IsDetailsOpen { get => (bool)GetValue(IsDetailsOpenProperty); set => SetValue(IsDetailsOpenProperty, value); }
     public string StatusMessage { get => (string)GetValue(StatusMessageProperty); private set => SetValue(StatusMessageProperty, value); }
     public string CategoryName => Product?.Category?.Name ?? "Pharmacy";
+    public bool IsInStock => Product?.InStock == true;
+    public bool IsOutOfStock => Product is not null && !Product.InStock;
+    public bool IsPrescription => IsClassification("Prescription Medicine", "prescription");
+    public bool IsControlled => IsClassification("Controlled Medicine", "controlled");
+    public string AddToCartText => IsControlled ? "Speak to Rep" : "Add to Cart";
+    public string AddToCartIcon => IsControlled ? "message_circle.svg" : "shopping_cart.svg";
+    public bool HasNoProductImage => string.IsNullOrWhiteSpace(ProductImageUrl);
     public string ProductImageUrl
     {
         get
@@ -103,13 +103,29 @@ public partial class ProductCard : ContentView
             return ImageSource.FromFile(imageUrl);
         }
     }
-    public string PriceText => $"₦{Math.Ceiling((Product?.PriceForRole(UserRole) ?? 0) * (1 - Math.Clamp(Discount, 0, 100) / 100) / 5) * 5:N0}";
+    public string PriceText
+    {
+        get
+        {
+            if (Product is null)
+                return string.Empty;
+            var bulkPrice = string.Equals(UserRole, "wholesaler", StringComparison.OrdinalIgnoreCase)
+                ? Product.BulkPrices.FirstOrDefault()
+                : null;
+            var price = bulkPrice is null
+                ? Product.PriceForRole(UserRole)
+                : bulkPrice.Price * (UserRole.Equals("wholesaler", StringComparison.OrdinalIgnoreCase) ? 1.1 : 1);
+            var priceText = $"₦{Math.Ceiling(price * (1 - Math.Clamp(Discount, 0, 100) / 100) / 5) * 5:N0}";
+            return bulkPrice is null ? priceText : $"{priceText}/{bulkPrice.Name}";
+        }
+    }
     public string WishlistButtonText => IsInWishlist ? "♥" : "♡";
-    public string RatingText => "★★★★★  5.0";
+    public string RatingText => "5.0";
     public string DetailsTitle => Product?.Name ?? "Product details";
     public ICommand AddToCartCommand { get; }
     public ICommand WishlistCommand { get; }
     public ICommand DetailsCommand { get; }
+    public ICommand OpenProductCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand EditCommand { get; }
     public event Action<object?, DiscoveryProduct>? AddToCartRequested;
@@ -118,20 +134,12 @@ public partial class ProductCard : ContentView
     public event Action<object?, DiscoveryProduct?>? ProductDeleted;
     public event Action<object?, Exception>? RequestFailed;
 
-    protected override void OnSizeAllocated(double width, double height)
-    {
-        base.OnSizeAllocated(width, height);
-        if (width <= 0) return;
-        UpdateImageHeight(width);
-    }
-
     private static void OnOrientationChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var control = (ProductCard)bindable;
         control.OnPropertyChanged(nameof(IsHorizontalLayout));
         control.OnPropertyChanged(nameof(IsVerticalLayout));
         control.UpdateOrientationClasses();
-        control.UpdateImageHeight(control.Width);
     }
 
     private void UpdateOrientationClasses()
@@ -142,27 +150,26 @@ public partial class ProductCard : ContentView
         TailwindStyle.SetClasses(this, classes);
     }
 
-    private void UpdateImageHeight(double width)
-    {
-        if (width <= 0)
-            return;
-        ImageHeightRequest = IsHorizontalLayout
-            ? Math.Clamp(width * 0.4, 112, 160)
-            : Math.Clamp(width * 0.78, 112, 190);
-    }
-
     private static void OnProductChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var control = (ProductCard)bindable;
         control.OnPropertyChanged(nameof(CategoryName));
+        control.OnPropertyChanged(nameof(IsInStock));
+        control.OnPropertyChanged(nameof(IsOutOfStock));
+        control.OnPropertyChanged(nameof(IsPrescription));
+        control.OnPropertyChanged(nameof(IsControlled));
+        control.OnPropertyChanged(nameof(AddToCartText));
+        control.OnPropertyChanged(nameof(AddToCartIcon));
         control.OnPropertyChanged(nameof(ProductImageUrl));
         control.OnPropertyChanged(nameof(ProductImageSource));
+        control.OnPropertyChanged(nameof(HasNoProductImage));
         control.OnPropertyChanged(nameof(PriceText));
         control.OnPropertyChanged(nameof(RatingText));
         control.OnPropertyChanged(nameof(DetailsTitle));
         (control.DeleteCommand as Command)?.ChangeCanExecute();
         (control.EditCommand as Command)?.ChangeCanExecute();
         (control.WishlistCommand as Command)?.ChangeCanExecute();
+        (control.AddToCartCommand as Command)?.ChangeCanExecute();
         _ = control.LoadWishlistStatusAsync();
     }
 
@@ -171,6 +178,7 @@ public partial class ProductCard : ContentView
         var control = (ProductCard)bindable;
         control.OnPropertyChanged(nameof(ProductImageUrl));
         control.OnPropertyChanged(nameof(ProductImageSource));
+        control.OnPropertyChanged(nameof(HasNoProductImage));
         _ = control.LoadWishlistStatusAsync();
     }
 
@@ -192,6 +200,7 @@ public partial class ProductCard : ContentView
         OnPropertyChanged(nameof(CategoryName));
         OnPropertyChanged(nameof(ProductImageUrl));
         OnPropertyChanged(nameof(ProductImageSource));
+        OnPropertyChanged(nameof(HasNoProductImage));
         OnPropertyChanged(nameof(PriceText));
         OnPropertyChanged(nameof(DetailsTitle));
     }
@@ -201,6 +210,35 @@ public partial class ProductCard : ContentView
         var control = (ProductCard)bindable;
         control.OnPropertyChanged(nameof(PriceText));
         control.OnPropertyChanged(nameof(WishlistButtonText));
+        control.OnPropertyChanged(nameof(AddToCartText));
+    }
+
+    private bool IsClassification(string fullName, string shortName) =>
+        string.Equals(Product?.RegulatoryClassification, fullName, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(Product?.RegulatoryClassification, shortName, StringComparison.OrdinalIgnoreCase);
+
+    private async Task AddToCartAsync()
+    {
+        if (Product is null || !IsInStock)
+            return;
+
+        if (IsControlled)
+        {
+            var message = Uri.EscapeDataString(
+                $"Hello, I'd like to consult on the controlled medicine: {Product.Name}. Please guide me on how to proceed.");
+            try
+            {
+                await Launcher.Default.OpenAsync($"{AppEnvironment.WhatsAppUrl}?text={message}");
+            }
+            catch (Exception exception) when (exception is FeatureNotSupportedException or UriFormatException or InvalidOperationException)
+            {
+                SetError(exception);
+            }
+            return;
+        }
+
+        CommerceCartState.Shared?.Add(Product);
+        AddToCartRequested?.Invoke(this, Product);
     }
 
     private async Task DeleteAsync()

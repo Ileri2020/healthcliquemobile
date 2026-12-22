@@ -63,10 +63,8 @@ public partial class Navbar : ContentView
         if (HeaderStack is null || HeaderGrid is null)
             return;
 
-        var compact = IsCompact;
-        var outerPadding = TailwindScale.Space(compact ? 0.5 : 0.75);
-        var headerPadding = TailwindScale.Space(compact ? 1 : 1.25);
-        HeaderStack.Padding = new Thickness(0, outerPadding, 0, outerPadding);
+        var headerPadding = TailwindScale.Space(4);
+        HeaderStack.Padding = new Thickness(0);
         HeaderGrid.Padding = new Thickness(
             TailwindScale.Space(4),
             headerPadding,

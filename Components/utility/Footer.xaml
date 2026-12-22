@@ -15,7 +15,7 @@
 
         <Grid x:Name="FooterColumns" ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
             <VerticalStackLayout x:Name="PagesColumn" Spacing="4">
-                <Label Text="Pages" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
+                <Label Text="Pages" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Home" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/home" />
@@ -34,7 +34,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout x:Name="CategoriesColumn" Grid.Column="1" Spacing="4">
-                <Label Text="Categories" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
+                <Label Text="Categories" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="All categories" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/store" />
@@ -51,7 +51,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout x:Name="SupportColumn" Grid.Column="2" Spacing="4">
-                <Label Text="Support" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
+                <Label Text="Support" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Help centre" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/help" />
@@ -64,7 +64,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout x:Name="AdvertColumn" Grid.Column="3" Spacing="4">
-                <Label Text="Advert" FontAttributes="Bold" FontSize="17" Margin="0,0,0,6"
+                <Label Text="Advert" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" FontSize="17" Margin="0,0,0,6"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                 <Button Text="Advertise with us" Style="{StaticResource ThemeButtonGhost}" HorizontalOptions="Start" HeightRequest="36" Padding="8,4"
                         Command="{Binding NavigateCommand, Source={x:Reference Root}}" CommandParameter="/contact" />

@@ -137,7 +137,7 @@
                     <ui:Card CardPadding="{StaticResource TWPadding4}">
                         <ui:Card.BodyContent>
                             <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
-                                <Label Text="Profile information" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold"
+                                <Label Text="Profile information" FontSize="{StaticResource TWTextLg}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <ui:TailwindGrid Gap="{StaticResource TWSpacing4}" RowGap="{StaticResource TWSpacing3}"
                                                  ui:TailwindStyle.Classes="grid-cols-1 md:grid-cols-2 gap-4">
@@ -173,7 +173,7 @@
                     <ui:Card IsVisible="{Binding IsWholesaler, Source={x:Reference AccountRoot}}" CardPadding="{StaticResource TWPadding4}">
                         <ui:Card.BodyContent>
                             <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
-                                <Label Text="Facility details" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold"
+                                <Label Text="Facility details" FontSize="{StaticResource TWTextLg}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                                 <Label Text="{Binding CurrentUser.FacilityName, Source={x:Reference AccountRoot}, StringFormat='Facility: {0}'}"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
@@ -189,7 +189,7 @@
                     <ui:Card CardPadding="{StaticResource TWPadding4}">
                         <ui:Card.BodyContent>
                             <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
-                                <Label Text="Shipping address" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold"
+                                <Label Text="Shipping address" FontSize="{StaticResource TWTextLg}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                 <Label Text="{Binding PrimaryAddressText, Source={x:Reference AccountRoot}}"
                                        IsVisible="{Binding HasShippingAddress, Source={x:Reference AccountRoot}}"
@@ -241,7 +241,7 @@
                             Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
                             StrokeShape="RoundRectangle 12">
                         <VerticalStackLayout Spacing="{StaticResource TWSpacing1_5}">
-                            <Label Text="Affiliate program" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold" />
+                            <Label Text="Affiliate program" FontSize="{StaticResource TWTextLg}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" />
                             <Label Text="{Binding AffiliateId, Source={x:Reference AccountRoot}}" />
                             <Label Text="{Binding AffiliateLink, Source={x:Reference AccountRoot}}"
                                    LineBreakMode="WordWrap"
@@ -255,7 +255,7 @@
                                        Command="{Binding CopyAffiliateIdCommand, Source={x:Reference AccountRoot}}" />
                             <Label Text="{Binding AffiliatePerformanceSummary, Source={x:Reference AccountRoot}}"
                                    FontAttributes="Bold" />
-                            <Label Text="Referral history" FontAttributes="Bold" />
+                            <Label Text="Referral history" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" />
                             <Label Text="No referrals yet."
                                    IsVisible="{Binding HasNoAffiliateReferrals, Source={x:Reference AccountRoot}}"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
@@ -268,7 +268,7 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
-                            <Label Text="Payout history" FontAttributes="Bold" />
+                            <Label Text="Payout history" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" />
                             <Label Text="No payout requests yet."
                                    IsVisible="{Binding HasNoAffiliatePayouts, Source={x:Reference AccountRoot}}"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
@@ -306,7 +306,7 @@
                     </VerticalStackLayout>
 
                     <VerticalStackLayout IsVisible="{Binding IsAdmin, Source={x:Reference AccountRoot}}" Spacing="{StaticResource TWSpacing3}">
-                        <Label Text="Administration" FontSize="{StaticResource TWTextXl}" FontAttributes="Bold"
+                        <Label Text="Administration" FontSize="{StaticResource TWTextXl}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                                TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                         <utility:AdminUserManager x:Name="UserManager"
                                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference PageLayout}}"

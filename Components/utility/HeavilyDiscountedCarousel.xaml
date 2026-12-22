@@ -18,7 +18,7 @@
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             </VerticalStackLayout>
             <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center">
-                <ui:Button Text="View All Deals" Variant="Ghost"
+                <ui:Button Text="View All Deals" Variant="Ghost" FontAttributes="Bold"
                            Command="{Binding NavigateCommand, Source={x:Reference Root}}"
                            CommandParameter="/store?discounted=true" />
                 <ui:Button Text="List for Rapid Sale"

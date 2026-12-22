@@ -110,6 +110,15 @@ public static class DesktopSyncDatabase
         return await db.FindAsync<DesktopSyncModelState>(modelName);
     }
 
+    public static async Task<DateTime?> GetLatestModelSyncAtUtcAsync()
+    {
+        var db = await GetConnectionAsync();
+        var state = await db.Table<DesktopSyncModelState>()
+            .OrderByDescending(item => item.SyncedAtUtc)
+            .FirstOrDefaultAsync();
+        return state?.SyncedAtUtc;
+    }
+
     public static async Task MarkModelSyncedAsync(string modelName, int remoteCount, int conflictCount)
     {
         var db = await GetConnectionAsync();

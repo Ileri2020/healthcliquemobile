@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:utility="clr-namespace:EEE.Components.Utility">
 
     <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
         <Setter Property="Shell.NavBarIsVisible" Value="False" />
@@ -29,10 +30,9 @@
     <Style TargetType="Button">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
-        <Setter Property="FontFamily" Value="{DynamicResource AppDefaultFontFamily}"/>
         <Setter Property="FontSize" Value="{DynamicResource AppDefaultFontSize}"/>
         <Setter Property="BorderWidth" Value="0"/>
-        <Setter Property="CornerRadius" Value="{StaticResource TWRoundedLg}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource TWRoundedSm}"/>
         <Setter Property="Padding" Value="{StaticResource TWButtonPadding}"/>
         <Setter Property="MinimumHeightRequest" Value="44"/>
         <Setter Property="MinimumWidthRequest" Value="44"/>

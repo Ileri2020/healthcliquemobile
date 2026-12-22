@@ -30,27 +30,19 @@
                             <Picker Title="Choose a font"
                                     ItemsSource="{Binding FontFamilyOptions, Source={x:Reference SettingsRoot}}"
                                     SelectedItem="{Binding SelectedFontFamily, Source={x:Reference SettingsRoot}, Mode=TwoWay}" />
+                            <Label Text="Store card layout" FontAttributes="Bold" />
+                            <Picker Title="Choose a product card layout"
+                                    ItemsSource="{Binding StoreCardLayoutOptions, Source={x:Reference SettingsRoot}}"
+                                    SelectedItem="{Binding StoreCardLayout, Source={x:Reference SettingsRoot}, Mode=TwoWay}" />
+                            <Label Text="On narrow screens, Vertical uses a two-column grid; Horizontal uses a one-column list."
+                                   FontSize="{StaticResource TWTextXs}"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                             <Grid ColumnDefinitions="*,Auto">
                                 <Label Text="Default text size" FontAttributes="Bold" />
                                 <Label Grid.Column="1" Text="{Binding DefaultTextSizeText, Source={x:Reference SettingsRoot}}" />
                             </Grid>
                             <Slider Minimum="12" Maximum="24" Value="{Binding DefaultTextSize, Source={x:Reference SettingsRoot}, Mode=TwoWay}" />
                             <Label Text="Text size choices with an explicit size, such as small or large, are unchanged."
-                                   FontSize="{StaticResource TWTextXs}"
-                                   TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
-                        </VerticalStackLayout>
-                    </ui:Card.BodyContent>
-                </ui:Card>
-
-                <ui:Card CardPadding="{StaticResource TWPadding4}">
-                    <ui:Card.BodyContent>
-                        <VerticalStackLayout Spacing="{StaticResource TWSpacing2}">
-                            <Label Text="Store" FontSize="{StaticResource TWTextLg}" FontAttributes="Bold" />
-                            <Label Text="Default product card layout" />
-                            <Picker Title="Choose a layout"
-                                    ItemsSource="{Binding StoreCardLayoutOptions, Source={x:Reference SettingsRoot}}"
-                                    SelectedItem="{Binding StoreCardLayout, Source={x:Reference SettingsRoot}, Mode=TwoWay}" />
-                            <Label Text="On phones, the Store page also has a quick layout toggle."
                                    FontSize="{StaticResource TWTextXs}"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         </VerticalStackLayout>

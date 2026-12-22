@@ -1,3 +1,5 @@
+using EEE.Components.Utility;
+
 namespace EEE.Components.UI;
 
 public class CardHeader : VerticalStackLayout
@@ -10,22 +12,22 @@ public class CardTitle : ContentView
     public static readonly BindableProperty TextProperty =
         BindableProperty.Create(nameof(Text), typeof(string), typeof(CardTitle), string.Empty, propertyChanged: OnTextChanged);
 
-    private readonly Microsoft.Maui.Controls.Label _label;
+    protected readonly Microsoft.Maui.Controls.Label Label;
 
     public CardTitle()
     {
-        _label = new Microsoft.Maui.Controls.Label
+        Label = new Microsoft.Maui.Controls.Label
         {
             FontSize = 20,
-            FontAttributes = FontAttributes.Bold
+            FontFamily = AppEnvironment.SemiboldFontFamily
         };
-        Content = _label;
+        Content = Label;
     }
 
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
 
     private static void OnTextChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((CardTitle)bindable)._label.Text = (string?)newValue;
+        ((CardTitle)bindable).Label.Text = (string?)newValue;
 }
 
 public class CardDescription : ContentView

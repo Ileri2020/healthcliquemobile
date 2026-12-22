@@ -54,6 +54,10 @@
     <Color x:Key="ThemeSuccessSurfaceDark">#17372B</Color>
     <Color x:Key="ThemeWarningLight">#B45309</Color>
     <Color x:Key="ThemeWarningDark">#FBBF24</Color>
+    <Color x:Key="ThemeWarningSurfaceLight">#FFF7E5</Color>
+    <Color x:Key="ThemeWarningSurfaceDark">#352A16</Color>
+    <Color x:Key="ThemeWarningBorderLight">#F1D78C</Color>
+    <Color x:Key="ThemeWarningBorderDark">#6B5124</Color>
     <Color x:Key="ThemeVisionLight">#6366F1</Color>
     <Color x:Key="ThemeVisionDark">#A5B4FC</Color>
     <Color x:Key="ThemePrimaryTintLight">#26000000</Color>
@@ -64,16 +68,21 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}" />
         <Setter Property="BorderColor" Value="{StaticResource ThemeTransparent}" />
         <Setter Property="BorderWidth" Value="0" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="16,10" />
         <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+    <Style x:Key="ThemeButtonAccent" TargetType="Button" BasedOn="{StaticResource ThemeButtonPrimary}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeAccentForegroundLight}, Dark={StaticResource ThemeAccentForegroundDark}}" />
+        <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style x:Key="ThemeButtonSecondary" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ThemeSecondaryLight}, Dark={StaticResource ThemeSecondaryDark}}" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeSecondaryForegroundLight}, Dark={StaticResource ThemeSecondaryForegroundDark}}" />
         <Setter Property="BorderColor" Value="{StaticResource ThemeTransparent}" />
         <Setter Property="BorderWidth" Value="0" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="16,10" />
         <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>
@@ -82,7 +91,7 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}" />
         <Setter Property="BorderWidth" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="16,10" />
         <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>
@@ -91,7 +100,7 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
         <Setter Property="BorderColor" Value="{StaticResource ThemeTransparent}" />
         <Setter Property="BorderWidth" Value="0" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="16,10" />
         <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>
@@ -100,7 +109,7 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeDestructiveForegroundLight}, Dark={StaticResource ThemeDestructiveForegroundDark}}" />
         <Setter Property="BorderColor" Value="{StaticResource ThemeTransparent}" />
         <Setter Property="BorderWidth" Value="0" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="16,10" />
         <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>

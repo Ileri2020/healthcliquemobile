@@ -48,7 +48,7 @@
                     <Grid WidthRequest="{Binding ResponsiveItemWidth, Source={x:Reference ProductsCarousel}}">
                         <utility:ProductCard Product="{Binding CardProduct}"
                                              ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
-                                             UserRole="customer" ImageHeightRequest="190"
+                                             UserRole="customer"
                                              IsAdmin="{Binding Source={x:Reference Root}, Path=IsAdmin}" />
                         <ui:Button Text="{Binding FeaturedButtonText}"
                                    Variant="Outline"

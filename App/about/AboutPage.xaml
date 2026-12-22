@@ -115,7 +115,7 @@
                             <Label x:Name="Stat0Label" Text="0"
                                    FontSize="{StaticResource TWText4Xl}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                            <Label Text="Prescriptions Filled" FontSize="{StaticResource TWTextXs}" HorizontalTextAlignment="Center"
+                            <Label Text="Prescriptions Filled" FontSize="{StaticResource TWTextXs}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" HorizontalTextAlignment="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         </VerticalStackLayout>
                     </Border>
@@ -128,7 +128,7 @@
                             <Label x:Name="Stat1Label" Text="0"
                                    FontSize="{StaticResource TWText4Xl}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                            <Label Text="Partner Clinics" FontSize="{StaticResource TWTextXs}" HorizontalTextAlignment="Center"
+                            <Label Text="Partner Clinics" FontSize="{StaticResource TWTextXs}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" HorizontalTextAlignment="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         </VerticalStackLayout>
                     </Border>
@@ -141,7 +141,7 @@
                             <Label x:Name="Stat2Label" Text="0"
                                    FontSize="{StaticResource TWText4Xl}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                            <Label Text="Expert Pharmacists" FontSize="{StaticResource TWTextXs}" HorizontalTextAlignment="Center"
+                            <Label Text="Expert Pharmacists" FontSize="{StaticResource TWTextXs}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" HorizontalTextAlignment="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         </VerticalStackLayout>
                     </Border>
@@ -154,7 +154,7 @@
                             <Label x:Name="Stat3Label" Text="0"
                                    FontSize="{StaticResource TWText4Xl}" FontAttributes="Bold" HorizontalTextAlignment="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
-                            <Label Text="Delivery Success Rate (%)" FontSize="{StaticResource TWTextXs}" HorizontalTextAlignment="Center"
+                            <Label Text="Delivery Success Rate (%)" FontSize="{StaticResource TWTextXs}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" HorizontalTextAlignment="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
                         </VerticalStackLayout>
                     </Border>

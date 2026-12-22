@@ -8,13 +8,13 @@
     <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource TWSpacing2}">
             <ui:Input Placeholder="Category (or All)" Text="{Binding Category, Source={x:Reference Root}, Mode=TwoWay}" />
-            <ui:Button Grid.Column="1" Text="{Binding SortText, Source={x:Reference Root}}" Variant="Outline"
+            <ui:Button Grid.Column="1" Text="{Binding SortText, Source={x:Reference Root}}" Variant="Outline" FontAttributes="Bold"
                        Command="{Binding ToggleSortCommand, Source={x:Reference Root}}" />
         </Grid>
         <ui:TailwindFlexLayout Direction="Row" Wrap="Wrap" Gap="{StaticResource TWSpacing1_5}">
-            <ui:Button Text="Video" Variant="{Binding VideoVariant, Source={x:Reference Root}}" Command="{Binding ToggleTypeCommand, Source={x:Reference Root}}" CommandParameter="video" />
-            <ui:Button Text="Audio" Variant="{Binding AudioVariant, Source={x:Reference Root}}" Command="{Binding ToggleTypeCommand, Source={x:Reference Root}}" CommandParameter="audio" />
-            <ui:Button Text="Image" Variant="{Binding ImageVariant, Source={x:Reference Root}}" Command="{Binding ToggleTypeCommand, Source={x:Reference Root}}" CommandParameter="image" />
+            <ui:Button Text="Video" Variant="{Binding VideoVariant, Source={x:Reference Root}}" FontAttributes="Bold" Command="{Binding ToggleTypeCommand, Source={x:Reference Root}}" CommandParameter="video" />
+            <ui:Button Text="Audio" Variant="{Binding AudioVariant, Source={x:Reference Root}}" FontAttributes="Bold" Command="{Binding ToggleTypeCommand, Source={x:Reference Root}}" CommandParameter="audio" />
+            <ui:Button Text="Image" Variant="{Binding ImageVariant, Source={x:Reference Root}}" FontAttributes="Bold" Command="{Binding ToggleTypeCommand, Source={x:Reference Root}}" CommandParameter="image" />
             <ui:Button Text="Refresh" Variant="Ghost" Command="{Binding RefreshCommand, Source={x:Reference Root}}" />
         </ui:TailwindFlexLayout>
         <VerticalStackLayout Spacing="{StaticResource TWSpacing3}"

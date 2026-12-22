@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Windows.Input;
+using Microsoft.Maui.ApplicationModel;
 
 namespace EEE.Components.Utility;
 
@@ -23,6 +24,9 @@ public partial class SnapPrescription : ContentView
     public static readonly BindableProperty IsLoadingProperty = BindableProperty.Create(nameof(IsLoading), typeof(bool), typeof(SnapPrescription), false);
     public static readonly BindableProperty HasStatusProperty = BindableProperty.Create(nameof(HasStatus), typeof(bool), typeof(SnapPrescription), false);
     public static readonly BindableProperty StatusMessageProperty = BindableProperty.Create(nameof(StatusMessage), typeof(string), typeof(SnapPrescription), string.Empty);
+    public static event EventHandler? OpenRequested;
+
+    public static void RequestOpen() => OpenRequested?.Invoke(null, EventArgs.Empty);
 
     public SnapPrescription()
     {
@@ -39,6 +43,16 @@ public partial class SnapPrescription : ContentView
         });
         AddSelectedCommand = new Command(async () => await AddSelectedAsync(), () => !_isAddingToCart);
         InitializeComponent();
+    }
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (height <= 0)
+            return;
+        var targetHeight = Math.Clamp(height - 200, 320, 560);
+        if (Math.Abs(PrescriptionScroll.HeightRequest - targetHeight) > 1)
+            PrescriptionScroll.HeightRequest = targetHeight;
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
@@ -86,6 +100,12 @@ public partial class SnapPrescription : ContentView
     {
         try
         {
+            var cameraPermission = await Permissions.CheckStatusAsync<Permissions.Camera>();
+            if (cameraPermission != PermissionStatus.Granted)
+                cameraPermission = await Permissions.RequestAsync<Permissions.Camera>();
+            if (cameraPermission != PermissionStatus.Granted)
+                throw new PermissionException("Camera permission is required to capture a prescription.");
+
             _imageFile = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions
             {
                 Title = "Capture prescription"

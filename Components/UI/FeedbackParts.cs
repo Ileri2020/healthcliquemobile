@@ -1,3 +1,5 @@
+using EEE.Components.Utility;
+
 namespace EEE.Components.UI;
 
 public enum AlertVariant { Default, Destructive }
@@ -7,7 +9,13 @@ public class Alert : ContentView
     public Alert() => Padding = 16;
     public AlertVariant Variant { get => (AlertVariant)GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
 }
-public class AlertTitle : CardTitle { }
+public class AlertTitle : CardTitle
+{
+    public AlertTitle()
+    {
+        Label.FontFamily = AppEnvironment.RegularFontFamily;
+    }
+}
 public class AlertDescription : CardDescription { }
 public class Progress : ContentView
 {
@@ -22,8 +30,8 @@ public class Toast : ContentView
 {
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string), typeof(Toast), string.Empty, propertyChanged: OnChanged);
     public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description), typeof(string), typeof(Toast), string.Empty, propertyChanged: OnChanged);
-    private readonly Label _title = new() { FontAttributes = FontAttributes.Bold };
-    private readonly Label _description = new() { LineBreakMode = LineBreakMode.WordWrap };
+    private readonly Microsoft.Maui.Controls.Label _title = new() { FontFamily = AppEnvironment.SemiboldFontFamily };
+    private readonly Microsoft.Maui.Controls.Label _description = new() { LineBreakMode = LineBreakMode.WordWrap };
     public Toast()
     {
         MaximumWidthRequest = 360;

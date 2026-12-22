@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
+             xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.GlobalSearch"
              x:Name="Root">
     <VerticalStackLayout Spacing="6">
@@ -16,7 +17,7 @@
                        MinimumWidthRequest="0" FontSize="14"
                        PlaceholderColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
-                <Button Grid.Column="1" Text="⌕" FontSize="25" CornerRadius="11" Padding="0"
+                <Button Grid.Column="1" Text="⌕" FontSize="25" CornerRadius="6" Padding="0"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
                         TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}"
                         Command="{Binding SearchCommand, Source={x:Reference Root}}"
@@ -49,7 +50,7 @@
                                        CompactBreakpoint="{StaticResource TWBreakpointSm}" UseWindowWidthForBreakpoints="True">
                         <ui:CachedImage Source="{Binding ImageUrl}" WidthRequest="52" HeightRequest="52" Aspect="AspectFill" />
                         <VerticalStackLayout Grid.Column="1" Spacing="2">
-                            <Label Text="{Binding Name}" FontAttributes="Bold" LineBreakMode="TailTruncation"
+                            <Label Text="{Binding Name}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" LineBreakMode="TailTruncation"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                             <Label Text="{Binding Category.Name}" FontSize="12"
                                    TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />

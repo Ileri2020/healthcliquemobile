@@ -9,6 +9,8 @@ public static class AppEnvironment
     public const string PreferredSocialHandle = "@healthclique_specialties";
     public const string Tagline = "Healthcare essentials, delivered with care.";
     public const string Country = "Nigeria";
+    public static string NamePrimary => Name[..Name.IndexOf(' ')];
+    public static string NameSecondary => Name[(Name.IndexOf(' ') + 1)..];
 
     public const string Domain = "healthcliquecare.com";
     public const string DisplayDomain = "www." + Domain;
@@ -44,7 +46,6 @@ public static class AppEnvironment
     public const string DefaultFontFamily = RegularFontFamily;
     public const double DefaultTextSize = 14.3;
     public const bool RememberLastLoginByDefault = true;
-    public const string DefaultStoreCardLayout = "Horizontal";
 
     public static string NameUpper => Name.ToUpperInvariant();
     public static string NameLower => Name.ToLowerInvariant();

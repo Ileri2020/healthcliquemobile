@@ -82,6 +82,7 @@ public partial class CommonMedications : DeferredContentView
         if ((!IsLoadEnabled && !allowDeferredLoad) || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
             return;
         IsLoading = true;
+        ShowSkeleton = true;
         HasStatus = false;
         ScheduleDelayedRefresh();
         try

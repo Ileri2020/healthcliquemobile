@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:utility="clr-namespace:EEE.Components.Utility">
     <!-- Tailwind spacing scale in device-independent pixels (1 unit = 4 dp). -->
     <x:Double x:Key="TWSpacing0">0</x:Double>
     <x:Double x:Key="TWSpacingPx">1</x:Double>
@@ -216,8 +217,8 @@
     <Style x:Key="TWLabelMuted" TargetType="Label">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
     </Style>
-    <Style x:Key="TWFontNormal" TargetType="Label"><Setter Property="FontFamily" Value="OpenSansRegular" /></Style>
-    <Style x:Key="TWFontSemibold" TargetType="Label"><Setter Property="FontFamily" Value="OpenSansSemibold" /></Style>
+    <Style x:Key="TWFontNormal" TargetType="Label"><Setter Property="FontFamily" Value="{x:Static utility:AppEnvironment.RegularFontFamily}" /></Style>
+    <Style x:Key="TWFontSemibold" TargetType="Label"><Setter Property="FontFamily" Value="{x:Static utility:AppEnvironment.SemiboldFontFamily}" /></Style>
     <Style x:Key="TWFontBold" TargetType="Label"><Setter Property="FontAttributes" Value="Bold" /></Style>
     <Style x:Key="TWCardBorder" TargetType="Border">
         <Setter Property="StrokeThickness" Value="1" />

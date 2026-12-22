@@ -55,6 +55,19 @@ public partial class PriceFeedback : ContentView
     public event Action<object?, Exception>? RequestFailed;
     public event EventHandler? FeedbackSubmitted;
 
+    public void Reset()
+    {
+        Feedback = string.Empty;
+        Comment = string.Empty;
+        IsOpen = false;
+        HasStatus = false;
+        HasSuccess = false;
+        StatusMessage = string.Empty;
+        OnPropertyChanged(nameof(HasError));
+        OnPropertyChanged(nameof(CanSubmit));
+        OnPropertyChanged(nameof(SubmitText));
+    }
+
     private static void OnProductNameChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((PriceFeedback)bindable).OnPropertyChanged(nameof(DialogTitle));
 

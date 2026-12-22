@@ -8,14 +8,15 @@ namespace EEE.ClientApp.Pages;
 
 public partial class StorePage : RoutedView, IQueryAttributable
 {
+    private bool _isCompactLayout;
+
     public StorePage()
     {
         InitializeComponent();
         BindingContext = this;
-        StoreCardLayout = AppSettings.StoreCardLayout;
-        ToggleCardLayoutCommand = new Command(ToggleCardLayout);
         ContactCommand = new Command(async () => await PageLayout.NavigateToAsync("/contact"));
         OpenSpecialOrderCommand = new Command(() => SpecialOrderForm.IsOpen = true);
+        ToggleStoreCardLayoutCommand = new Command(ToggleStoreCardLayout);
 
         StoreSearch.ProductSelected += async (_, product) => await OpenProductAsync(product.Id);
         StoreSearch.SearchFailed += async (_, exception) =>
@@ -33,17 +34,33 @@ public partial class StorePage : RoutedView, IQueryAttributable
 
     public ICommand ContactCommand { get; }
     public ICommand OpenSpecialOrderCommand { get; }
-    public ICommand ToggleCardLayoutCommand { get; }
-    public string StoreCardLayout { get; private set; }
-    public string LayoutToggleText => StoreCardLayout == "Horizontal" ? "▦  Vertical cards" : "☷  Horizontal cards";
-    public bool IsLayoutToggleVisible => Width > 0 && Width < TailwindScale.BreakpointMd;
+    public ICommand ToggleStoreCardLayoutCommand { get; }
+    public bool IsCompactLayout => _isCompactLayout;
+    public string StoreCardLayoutIcon => AppSettings.StoreCardLayout == "Horizontal"
+        ? "layout_list.svg"
+        : "layout_grid.svg";
+    public string StoreCardLayoutActionText => AppSettings.StoreCardLayout == "Horizontal"
+        ? "Switch to vertical product cards"
+        : "Switch to horizontal product cards";
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0)
+            return;
+
+        var isCompactLayout = width < TailwindScale.BreakpointMd;
+        if (_isCompactLayout == isCompactLayout)
+            return;
+        _isCompactLayout = isCompactLayout;
+        OnPropertyChanged(nameof(IsCompactLayout));
+    }
 
     private void OnStoreLoaded(object? sender, EventArgs args)
     {
         CommerceSessionState.CurrentUserChanged += OnCurrentUserChanged;
         AppSettings.Changed += OnAppSettingsChanged;
         UpdateSessionBindings();
-        UpdateCardLayout();
     }
 
     private void OnStoreUnloaded(object? sender, EventArgs args)
@@ -52,25 +69,16 @@ public partial class StorePage : RoutedView, IQueryAttributable
         AppSettings.Changed -= OnAppSettingsChanged;
     }
 
-    protected override void OnSizeAllocated(double width, double height)
+    private void OnAppSettingsChanged(object? sender, EventArgs args)
     {
-        base.OnSizeAllocated(width, height);
-        OnPropertyChanged(nameof(IsLayoutToggleVisible));
+        OnPropertyChanged(nameof(StoreCardLayoutIcon));
+        OnPropertyChanged(nameof(StoreCardLayoutActionText));
     }
 
-    private void ToggleCardLayout() =>
-        AppSettings.SetStoreCardLayout(StoreCardLayout == "Horizontal" ? "Vertical" : "Horizontal");
-
-    private void OnAppSettingsChanged(object? sender, EventArgs args) =>
-        MainThread.BeginInvokeOnMainThread(UpdateCardLayout);
-
-    private void UpdateCardLayout()
+    private void ToggleStoreCardLayout()
     {
-        StoreCardLayout = AppSettings.StoreCardLayout;
-        StoreProducts.CardLayoutPreference = StoreCardLayout;
-        OnPropertyChanged(nameof(StoreCardLayout));
-        OnPropertyChanged(nameof(LayoutToggleText));
-        OnPropertyChanged(nameof(IsLayoutToggleVisible));
+        var nextLayout = AppSettings.StoreCardLayout == "Horizontal" ? "Vertical" : "Horizontal";
+        AppSettings.SetStoreCardLayout(nextLayout);
     }
 
     private void OnCurrentUserChanged() =>

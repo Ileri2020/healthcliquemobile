@@ -103,7 +103,6 @@
                                          Product="{Binding .}"
                                          ApiBaseUrl="{Binding Source={x:Reference Root}, Path=ApiBaseUrl}"
                                          UserRole="{Binding Source={x:Reference Root}, Path=UserRole}"
-                                         ImageHeightRequest="128"
                                          IsAdmin="{Binding Source={x:Reference Root}, Path=IsAdmin}" />
                 </DataTemplate>
             </ui:AutoPlayCarousel.ItemTemplate>

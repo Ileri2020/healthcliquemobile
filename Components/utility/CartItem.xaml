@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
+             xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.CartItem"
              x:Name="Root">
     <Border Padding="10" Margin="2"
@@ -13,7 +14,7 @@
                             WidthRequest="78" HeightRequest="78" Aspect="AspectFill"
                             BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}" />
             <VerticalStackLayout Grid.Column="1" Spacing="4">
-                <Label Text="{Binding Name, Source={x:Reference Root}}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation"
+                <Label Text="{Binding Name, Source={x:Reference Root}}" FontSize="16" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" LineBreakMode="TailTruncation"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
                 <Label Text="{Binding BulkName, Source={x:Reference Root}}" FontSize="11"
                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
@@ -27,7 +28,7 @@
                 </HorizontalStackLayout>
             </VerticalStackLayout>
             <VerticalStackLayout Grid.Column="2" Spacing="8">
-                <Label Text="{Binding TotalText, Source={x:Reference Root}}" FontAttributes="Bold"
+                <Label Text="{Binding TotalText, Source={x:Reference Root}}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
                 <ui:Button Text="Remove" Variant="Ghost" Command="{Binding RemoveCommand, Source={x:Reference Root}}" />
             </VerticalStackLayout>

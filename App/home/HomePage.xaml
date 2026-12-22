@@ -15,7 +15,7 @@
                     Orientation="Vertical"
                     VerticalOptions="Fill"
                     HorizontalOptions="Fill"
-                    VerticalScrollBarVisibility="Default">
+                    VerticalScrollBarVisibility="Always">
                 <VerticalStackLayout x:Name="HomeContent"
                                      Spacing="{StaticResource TWSpacing6}" Padding="0,0,0,96"
                                  VerticalOptions="Start"
@@ -58,14 +58,14 @@
 
             <!-- Fixed quick contact actions, anchored to the window corners. -->
             <VerticalStackLayout Spacing="8" HorizontalOptions="Start" VerticalOptions="End" Margin="24,24,0,24">
-                <Button Text="☎" SemanticProperties.Description="Call to order" CornerRadius="28"
+                <Button Text="☎" SemanticProperties.Description="Call to order" CornerRadius="6"
                         WidthRequest="56" HeightRequest="56" FontSize="24" Padding="0"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}"
                         TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}"
                         Command="{Binding CallCommand, Source={x:Reference HomeHero}}" />
                 <Button x:Name="ContactButton" Text="💬"
                         SemanticProperties.Description="{Binding Source={x:Static utility:AppEnvironment.Name}, StringFormat='Chat with {0}'}"
-                        CornerRadius="28" WidthRequest="56" HeightRequest="56" FontSize="24" Padding="0"
+                        CornerRadius="6" WidthRequest="56" HeightRequest="56" FontSize="24" Padding="0"
                         Style="{StaticResource ThemeButtonPrimary}"
                         Command="{Binding ContactCommand, Source={x:Reference HomeHero}}" />
             </VerticalStackLayout>

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Windows.Input;
+using EEE.Components.Utility;
 
 namespace EEE.Components.UI;
 
@@ -61,7 +62,7 @@ public class SelectLabel : ContentView
 
     public SelectLabel()
     {
-        _label = new Microsoft.Maui.Controls.Label { FontAttributes = FontAttributes.Bold };
+        _label = new Microsoft.Maui.Controls.Label { FontFamily = AppEnvironment.SemiboldFontFamily };
         Content = _label;
     }
 

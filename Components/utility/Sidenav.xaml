@@ -87,7 +87,8 @@
                                             <Label Grid.Column="1"
                                                    Text="{Binding Title}"
                                                    FontSize="{StaticResource TWTextSm}"
-                                                   FontFamily="OpenSansSemibold"
+                                                   FontFamily="{x:Static utility:AppEnvironment.RegularFontFamily}"
+                                                   FontAttributes="Bold"
                                                    VerticalOptions="Center">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
@@ -95,7 +96,7 @@
                                                         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}" />
                                                     </DataTrigger>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
-                                                        <Setter Property="FontAttributes" Value="None" />
+                                                        <Setter Property="FontAttributes" Value="Bold" />
                                                         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                                     </DataTrigger>
                                                 </Label.Triggers>

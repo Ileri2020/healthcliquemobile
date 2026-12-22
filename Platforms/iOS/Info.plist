@@ -4,6 +4,8 @@
 <dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Health Clique uses the camera to capture prescriptions for product identification.</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

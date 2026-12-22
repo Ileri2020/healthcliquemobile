@@ -19,6 +19,7 @@ public partial class ExpensesPage : RoutedView, IQueryAttributable
     private DatePicker? _rangeFromPicker;
     private DatePicker? _rangeToPicker;
     private Label? _draftTotal;
+    private Button? _expenseAddRowButton;
 
     public ExpensesPage()
     {
@@ -167,16 +168,17 @@ public partial class ExpensesPage : RoutedView, IQueryAttributable
             VerticalScrollBarVisibility = ScrollBarVisibility.Never
         });
         _drafts.Clear();
-        AddDraft(rows);
-        AddDraft(rows);
-        AddDraft(rows);
-
-        var actions = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
-        actions.Children.Add(CreateButton("Add row", () =>
+        _expenseAddRowButton = CreateButton("Add row", () =>
         {
             AddDraft(rows);
             return Task.CompletedTask;
-        }, outline: true));
+        }, outline: true);
+        AddDraft(rows);
+        AddDraft(rows);
+        AddDraft(rows);
+        rows.Children.Add(_expenseAddRowButton);
+
+        var actions = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         actions.Children.Add(CreateButton("Save expenses", async () => await SaveAsync(), outline: false));
         form.Children.Add(actions);
         Workspace.Children.Add(CreateCard(form));
@@ -226,7 +228,11 @@ public partial class ExpensesPage : RoutedView, IQueryAttributable
             return Task.CompletedTask;
         }, outline: true);
         AddExpenseTableCell(row, remove, 4);
-        container.Children.Add(row);
+        var addButtonIndex = container.Children.IndexOf(_expenseAddRowButton);
+        if (addButtonIndex >= 0)
+            container.Children.Insert(addButtonIndex, row);
+        else
+            container.Children.Add(row);
         draft.Name = name;
         draft.Amount = amount;
         draft.Span = span;

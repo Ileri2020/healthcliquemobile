@@ -10,11 +10,11 @@
                    Command="{Binding OpenCommand, Source={x:Reference Root}}" />
         <ui:Dialog IsOpen="{Binding IsOpen, Source={x:Reference Root}, Mode=TwoWay}" Title="Snap Prescription">
             <ui:Dialog.BodyContent>
-                <ScrollView HeightRequest="560">
+                <ScrollView x:Name="PrescriptionScroll" HeightRequest="420" MaximumHeightRequest="560">
                     <VerticalStackLayout Spacing="12">
                         <HorizontalStackLayout Spacing="8">
-                            <ui:Button Text="Camera" Variant="Outline" Command="{Binding CaptureCommand, Source={x:Reference Root}}" />
-                            <ui:Button Text="Upload image" Variant="Outline" Command="{Binding PickImageCommand, Source={x:Reference Root}}" />
+                            <ui:Button Text="Camera" Variant="Outline" FontAttributes="Bold" Command="{Binding CaptureCommand, Source={x:Reference Root}}" />
+                            <ui:Button Text="Upload image" Variant="Outline" FontAttributes="Bold" Command="{Binding PickImageCommand, Source={x:Reference Root}}" />
                             <ui:Button Text="Remove image" Variant="Ghost"
                                        IsVisible="{Binding HasImage, Source={x:Reference Root}}"
                                        Command="{Binding RemoveImageCommand, Source={x:Reference Root}}" />
@@ -24,7 +24,7 @@
                         <ui:TextArea Placeholder="Or type your prescription or product list"
                                      Text="{Binding ManualText, Source={x:Reference Root}, Mode=TwoWay}"
                                      MinimumHeightRequest="90" />
-                        <ui:Button Text="{Binding IdentifyText, Source={x:Reference Root}}"
+                        <ui:Button Text="{Binding IdentifyText, Source={x:Reference Root}}" FontAttributes="Bold"
                                    Command="{Binding ProcessCommand, Source={x:Reference Root}}" />
                         <ActivityIndicator IsRunning="{Binding IsLoading, Source={x:Reference Root}}"
                                            IsVisible="{Binding IsLoading, Source={x:Reference Root}}" />
@@ -71,7 +71,7 @@
                         </VerticalStackLayout>
                         <HorizontalStackLayout Spacing="8" IsVisible="{Binding HasGroups, Source={x:Reference Root}}">
                             <ui:Button Text="Reset" Variant="Outline" Command="{Binding ResetCommand, Source={x:Reference Root}}" />
-                            <ui:Button Text="Add selected to cart"
+                            <ui:Button Text="Add selected to cart" FontAttributes="Bold"
                                        Command="{Binding AddSelectedCommand, Source={x:Reference Root}}" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>

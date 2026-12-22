@@ -2,12 +2,13 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:material="http://schemas.enisn-projects.io/dotnet/maui/uraniumui/material"
+             xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.UI.Input"
              x:Name="Root">
     <VerticalStackLayout x:Name="InputLayout" Spacing="{StaticResource TWSpacing1}">
     <Label Text="{Binding DisplayLabel, Source={x:Reference Root}}"
            IsVisible="{Binding HasLabel, Source={x:Reference Root}}"
-           FontSize="{StaticResource TWTextSm}" FontFamily="OpenSansSemibold"
+           FontSize="{StaticResource TWTextSm}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
            TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
     <material:TextField x:Name="NativeInput" Title="{Binding Placeholder, Source={x:Reference Root}}"
                         Style="{Binding FieldStyle, Source={x:Reference Root}}"

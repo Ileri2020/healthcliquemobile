@@ -7,9 +7,20 @@ public static class AppSettings
     public static IReadOnlyList<string> ThemeOptions { get; } = new[] { "System", "Light", "Dark" };
     public static IReadOnlyList<string> FontFamilyOptions { get; } =
         new[] { AppEnvironment.RegularFontFamily, AppEnvironment.SemiboldFontFamily };
-    public static IReadOnlyList<string> StoreCardLayoutOptions { get; } = new[] { "Horizontal", "Vertical" };
+    public static IReadOnlyList<string> StoreCardLayoutOptions { get; } =
+        new[] { "Horizontal", "Vertical" };
 
     public static string ThemePreference => GetSetting("theme", "System");
+    public static string StoreCardLayout
+    {
+        get
+        {
+            var value = GetSetting("store-card-layout", "Horizontal");
+            return StoreCardLayoutOptions.Contains(value, StringComparer.Ordinal)
+                ? value
+                : "Horizontal";
+        }
+    }
     public static string DefaultFontFamily
     {
         get
@@ -24,16 +35,6 @@ public static class AppSettings
         GetSetting("text-size", AppEnvironment.DefaultTextSize), 12, 24);
     public static bool RememberLastLogin =>
         GetSetting("remember-login", AppEnvironment.RememberLastLoginByDefault);
-    public static string StoreCardLayout
-    {
-        get
-        {
-            var value = GetSetting("store-card-layout", AppEnvironment.DefaultStoreCardLayout);
-            return StoreCardLayoutOptions.Contains(value, StringComparer.Ordinal)
-                ? value
-                : AppEnvironment.DefaultStoreCardLayout;
-        }
-    }
 
     public static event EventHandler? Changed;
 
@@ -57,6 +58,14 @@ public static class AppSettings
         NotifyChanged();
     }
 
+    public static void SetStoreCardLayout(string value)
+    {
+        if (!StoreCardLayoutOptions.Contains(value, StringComparer.Ordinal))
+            throw new ArgumentOutOfRangeException(nameof(value), value, "Choose Horizontal or Vertical.");
+        Preferences.Default.Set(GetKey("store-card-layout"), value);
+        NotifyChanged();
+    }
+
     public static void SetDefaultFontFamily(string value)
     {
         if (!FontFamilyOptions.Contains(value, StringComparer.Ordinal))
@@ -76,14 +85,6 @@ public static class AppSettings
     public static void SetRememberLastLogin(bool value)
     {
         Preferences.Default.Set(GetKey("remember-login"), value);
-        NotifyChanged();
-    }
-
-    public static void SetStoreCardLayout(string value)
-    {
-        if (!StoreCardLayoutOptions.Contains(value, StringComparer.Ordinal))
-            throw new ArgumentOutOfRangeException(nameof(value), value, "Choose Horizontal or Vertical.");
-        Preferences.Default.Set(GetKey("store-card-layout"), value);
         NotifyChanged();
     }
 

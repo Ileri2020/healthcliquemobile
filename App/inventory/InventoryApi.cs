@@ -158,6 +158,12 @@ public sealed class InventoryStockPrice
     public double? PcsCount { get; set; }
 }
 
+public sealed class InventoryCompany
+{
+    public string CompanyName { get; set; } = string.Empty;
+    public string RepName { get; set; } = string.Empty;
+}
+
 public sealed class InventoryProductAvailability
 {
     public string ProductName { get; set; } = string.Empty;

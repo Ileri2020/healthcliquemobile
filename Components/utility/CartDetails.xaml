@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
+             xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.CartDetails"
              x:Name="Root">
     <VerticalStackLayout Spacing="12" Padding="12">
@@ -54,8 +55,8 @@
                 <Label Grid.Column="1" Text="{Binding SubtotalText, Source={x:Reference Root}}" />
                 <Label Grid.Row="1" Text="Delivery" />
                 <Label Grid.Row="1" Grid.Column="1" Text="{Binding DeliveryText, Source={x:Reference Root}}" />
-                <Label Grid.Row="2" Text="Total" FontAttributes="Bold" FontSize="18" />
-                <Label Grid.Row="2" Grid.Column="1" Text="{Binding TotalText, Source={x:Reference Root}}" FontAttributes="Bold" FontSize="18" />
+                <Label Grid.Row="2" Text="Total" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" FontSize="18" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding TotalText, Source={x:Reference Root}}" FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" FontSize="18" />
             </Grid>
             <ui:Button Text="Checkout / payment" Command="{Binding CheckoutCommand, Source={x:Reference Root}}" IsEnabled="{Binding CanCheckout, Source={x:Reference Root}}" />
             <Label Text="{Binding CheckoutSummary, Source={x:Reference Root}}" IsVisible="{Binding HasCheckout, Source={x:Reference Root}}" />

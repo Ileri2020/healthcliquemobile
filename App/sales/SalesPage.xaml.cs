@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text;
 using EEE.Components.Utility;
 using TailwindScale = EEE.Components.UI.TailwindScale;
 
@@ -11,6 +12,7 @@ public partial class SalesPage : RoutedView, IQueryAttributable
     private const double SalesTableWidth = 1275;
     private readonly List<SaleLineEditor> _lineEditors = [];
     private readonly Dictionary<string, InventorySalePricing> _stockPricing = new(StringComparer.OrdinalIgnoreCase);
+    private List<string> _saleProductNames = [];
     private string _path = string.Empty;
     private string? _editId;
     private string? _saleId;
@@ -19,11 +21,24 @@ public partial class SalesPage : RoutedView, IQueryAttributable
     private DateTime _selectedDate = DateTime.Today;
     private DateTime? _rangeTo;
     private int _renderVersion;
+    private string? _afterReceiptNavigation;
+    private Button? _saleAddRowButton;
+
     public SalesPage()
     {
         InitializeComponent();
         PageLayout.NavigationFailed += async (_, exception) =>
             await DisplayAlertAsync("Navigation unavailable", exception.Message, "OK");
+        ReceiptDialog.Dismissed += async (_, _) => await FinishReceiptFlowAsync();
+        ReceiptPreview.Navigated += (_, args) =>
+        {
+            ReceiptPrintButton.IsEnabled = args.Result == WebNavigationResult.Success;
+            if (args.Result != WebNavigationResult.Success)
+            {
+                ReceiptPrintStatus.Text = "The receipt preview could not be loaded.";
+                ReceiptPrintStatus.IsVisible = true;
+            }
+        };
         Loaded += async (_, _) => await RenderAsync();
     }
 
@@ -148,31 +163,43 @@ public partial class SalesPage : RoutedView, IQueryAttributable
             foreach (var editor in _lineEditors)
                 editor.Wholesale.IsChecked = args.Value;
         };
-        var saleMeta = new Grid
-        {
-            ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)],
-            ColumnSpacing = TailwindScale.Space(3),
-            RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
-            MaximumWidthRequest = 640,
-            HorizontalOptions = LayoutOptions.Center
-        };
-        saleMeta.Add(CreateLabel("Date", 13, true));
-        saleMeta.Add(new HorizontalStackLayout
+        var dateField = new VerticalStackLayout
         {
             Spacing = TailwindScale.Space(1),
-            Children = { globalWholesale, globalWholesaleLabel }
-        }, 1);
-        saleMeta.Add(datePicker, 0, 1);
-        var staffName = CommerceSessionState.CurrentUser?.Name ?? "Signed-in user";
-        saleMeta.Add(CreateLabel($"Staff: {staffName}", 13), 1, 1);
-
-        var customer = CreateFormEntry("Enter customer name", Keyboard.Default);
+            WidthRequest = 220,
+            Children = { CreateLabel("Date", 13, true), datePicker }
+        };
+        var customerAutocomplete = new EEE.Components.UI.AutocompleteEntry("Enter customer name");
+        var customer = customerAutocomplete.Input;
         var customerField = new VerticalStackLayout
         {
             Spacing = TailwindScale.Space(1),
-            Children = { CreateLabel("Customer name", 13, true), customer }
+            WidthRequest = 340,
+            Children = { CreateLabel("Customer name", 13, true), customerAutocomplete }
         };
-        customerField.MaximumWidthRequest = 440;
+        var wholesaleField = new HorizontalStackLayout
+        {
+            Spacing = TailwindScale.Space(1),
+            WidthRequest = 180,
+            VerticalOptions = LayoutOptions.End,
+            Margin = new Thickness(0, 0, 0, 8),
+            Children = { globalWholesale, globalWholesaleLabel }
+        };
+        var staffName = CommerceSessionState.CurrentUser?.Name ?? "Signed-in user";
+        var saleMeta = new FlexLayout
+        {
+            Direction = Microsoft.Maui.Layouts.FlexDirection.Row,
+            Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap,
+            AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.End,
+            HorizontalOptions = LayoutOptions.Fill,
+            Children =
+            {
+                dateField,
+                wholesaleField,
+                customerField,
+                CreateLabel($"Staff: {staffName}", 13)
+            }
+        };
 
         var lineContainer = new VerticalStackLayout
         {
@@ -180,10 +207,23 @@ public partial class SalesPage : RoutedView, IQueryAttributable
             Padding = new Thickness(0, TailwindScale.Space(2)),
             WidthRequest = SalesTableWidth
         };
-        lineContainer.Children.Add(CreateSalesTableHeader());
+        var salesRows = new ScrollView
+        {
+            Orientation = ScrollOrientation.Vertical,
+            Content = lineContainer,
+            MaximumHeightRequest = GetTableBodyMaxHeight(),
+            VerticalScrollBarVisibility = ScrollBarVisibility.Always
+        };
+        var stickyTable = new Grid
+        {
+            WidthRequest = SalesTableWidth,
+            RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
+            Children = { CreateSalesTableHeader(), salesRows }
+        };
+        Grid.SetRow(salesRows, 1);
         var table = new EEE.Components.UI.Table
         {
-            BodyContent = lineContainer,
+            BodyContent = stickyTable,
             WidthRequest = SalesTableWidth,
             HorizontalOptions = LayoutOptions.Start
         };
@@ -235,12 +275,12 @@ public partial class SalesPage : RoutedView, IQueryAttributable
         AddFormField(paymentGrid, "POS / transfer paid", posPaid, 2);
         AddFormField(paymentGrid, "Change", change, 3);
 
-        var buttons = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
-        buttons.Children.Add(CreateActionButton("Add row", () =>
+        _saleAddRowButton = CreateActionButton("Add row", () =>
         {
             AddSaleLine(lineContainer, totalSales);
             RefreshSaleTotal(totalSales);
-        }));
+        });
+        var buttons = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         buttons.Children.Add(CreateButton(editId is null ? "Save sale" : "Save changes", async () =>
             await SaveSaleAsync(editId, customer.Text, payment.SelectedItem?.ToString() ?? string.Empty, cashPaid.Text, posPaid.Text, change.Text)));
 
@@ -250,8 +290,10 @@ public partial class SalesPage : RoutedView, IQueryAttributable
             Children =
             {
                 saleMeta,
-                customerField,
                 tableSection,
+#if WINDOWS
+                CreateSyncNavigationButton(),
+#endif
                 CreateDivider(),
                 totalSales,
                 paymentGrid,
@@ -262,8 +304,10 @@ public partial class SalesPage : RoutedView, IQueryAttributable
 
         for (var index = 0; index < 4; index++)
             AddSaleLine(lineContainer, totalSales);
+        lineContainer.Children.Add(_saleAddRowButton);
         RefreshSaleTotal(totalSales);
         _ = LoadSaleCatalogAsync();
+        _ = LoadCustomerNamesAsync(customerAutocomplete);
         if (editId is null)
             return;
 
@@ -278,8 +322,7 @@ public partial class SalesPage : RoutedView, IQueryAttributable
         var savedRows = record.Sales;
         if (savedRows.Count > 0)
         {
-            while (lineContainer.Children.Count > 1)
-                lineContainer.Children.RemoveAt(1);
+            lineContainer.Children.Clear();
             _lineEditors.Clear();
             foreach (var row in savedRows)
             {
@@ -296,6 +339,7 @@ public partial class SalesPage : RoutedView, IQueryAttributable
                 editor.HasManualPrice = editor.Price.Text.Length > 0;
                 RefreshSaleLine(editor, true);
             }
+            lineContainer.Children.Add(_saleAddRowButton);
             if (savedRows.All(row => row.Wholesale))
                 globalWholesale.IsChecked = true;
             customer.Text = savedRows.FirstOrDefault()?.CustomerName ?? record.CustomerName;
@@ -314,11 +358,19 @@ public partial class SalesPage : RoutedView, IQueryAttributable
         try
         {
             var catalog = await InventoryApi.GetAsync<InventorySalesCatalog>(PageLayout.ApiBaseUrl, "api/inventory/sales/catalog");
+            _saleProductNames = catalog.ProductNames
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
             _stockPricing.Clear();
             foreach (var (name, pricing) in catalog.StockPricing)
                 _stockPricing[name.Trim()] = pricing;
             foreach (var editor in _lineEditors)
+            {
+                editor.ProductAutocomplete.SetSuggestions(_saleProductNames);
                 RefreshSaleLine(editor, true);
+            }
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
@@ -326,11 +378,28 @@ public partial class SalesPage : RoutedView, IQueryAttributable
         }
     }
 
+    private async Task LoadCustomerNamesAsync(EEE.Components.UI.AutocompleteEntry customerAutocomplete)
+    {
+        try
+        {
+            var customerNames = await InventoryApi.GetAsync<List<string>>(PageLayout.ApiBaseUrl, "api/inventory/customers");
+            customerAutocomplete.SetSuggestions(customerNames);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
+        {
+            AddMessage($"Customer suggestions could not be loaded: {exception.Message}", true);
+        }
+    }
+
     private SaleLineEditor AddSaleLine(VerticalStackLayout container, Label totalSales)
     {
+        var productAutocomplete = new EEE.Components.UI.AutocompleteEntry("Product name");
+        productAutocomplete.SuggestionLabelSelector = GetSaleProductSuggestionLabel;
+        productAutocomplete.SetSuggestions(_saleProductNames);
         var editor = new SaleLineEditor
         {
-            Product = CreateFormEntry("Product name", Keyboard.Default),
+            Product = productAutocomplete.Input,
+            ProductAutocomplete = productAutocomplete,
             CartonQuantity = NumberEntry("Qty"),
             PackQuantity = NumberEntry("Qty"),
             Quantity = NumberEntry("Pcs qty"),
@@ -371,7 +440,7 @@ public partial class SalesPage : RoutedView, IQueryAttributable
         editor.SerialNumber = CreateLabel((_lineEditors.Count + 1).ToString(CultureInfo.InvariantCulture), 13);
         editor.SerialNumber.HorizontalTextAlignment = TextAlignment.Center;
         AddTableCell(row, editor.SerialNumber, 0);
-        AddTableCell(row, editor.Product, 1);
+        AddTableCell(row, editor.ProductAutocomplete, 1);
         AddTableCell(row, CreateQuantityToggleCell(editor.Carton, editor.CartonQuantity), 2);
         AddTableCell(row, CreateQuantityToggleCell(editor.Pack, editor.PackQuantity), 3);
         AddTableCell(row, editor.Quantity, 4);
@@ -386,9 +455,26 @@ public partial class SalesPage : RoutedView, IQueryAttributable
             UpdateSaleRowNumbers();
             RefreshSaleTotal(totalSales);
         }), 9);
-        container.Children.Add(row);
+        var addButtonIndex = container.Children.IndexOf(_saleAddRowButton);
+        if (addButtonIndex >= 0)
+            container.Children.Insert(addButtonIndex, row);
+        else
+            container.Children.Add(row);
         _lineEditors.Add(editor);
         return editor;
+    }
+
+    private string GetSaleProductSuggestionLabel(string productName)
+    {
+        if (!_stockPricing.TryGetValue(productName.Trim(), out var pricing))
+            return productName;
+
+        static string FormatPrice(double? price) =>
+            price.HasValue ? $"₦{price.Value:N0}" : "-";
+
+        var retail = pricing.PcsSalesPrice ?? pricing.PackSalesPrice ?? pricing.CartonSalesPrice;
+        var wholesale = pricing.WholesalePcsSalesPrice ?? pricing.WholesalePackSalesPrice ?? pricing.WholesaleCartonSalesPrice;
+        return $"(Retail {FormatPrice(retail)} · Wholesale {FormatPrice(wholesale)}) {productName}";
     }
 
     private static View CreateSalesTableHeader()
@@ -402,6 +488,12 @@ public partial class SalesPage : RoutedView, IQueryAttributable
             AddTableCell(header, label, index, true);
         }
         return header;
+    }
+
+    private static double GetTableBodyMaxHeight()
+    {
+        var windowHeight = Application.Current?.Windows.FirstOrDefault()?.Height ?? 0;
+        return Math.Max(240, (windowHeight > 0 ? windowHeight : 800) * 0.65);
     }
 
     private static Grid CreateSalesTableRow()
@@ -575,6 +667,16 @@ public partial class SalesPage : RoutedView, IQueryAttributable
         links.Children.Add(button);
     }
 
+#if WINDOWS
+    private Button CreateSyncNavigationButton()
+    {
+        var button = CreateButton("Open database sync", async () => await PageLayout.NavigateToAsync("/sync"));
+        button.Style = (Style)Application.Current!.Resources["ThemeButtonOutline"];
+        button.CornerRadius = 4;
+        return button;
+    }
+#endif
+
     private async Task SaveSaleAsync(string? editId, string? customerName, string payment, string? cashText, string? posText, string? changeText)
     {
         var rows = _lineEditors
@@ -642,12 +744,177 @@ public partial class SalesPage : RoutedView, IQueryAttributable
             var destination = _rangeTo.HasValue
                 ? $"/sales/{_selectedDate:yyyy-MM-dd}_to_{_rangeTo.Value:yyyy-MM-dd}"
                 : $"/sales/daily?date={_selectedDate:yyyy-MM-dd}";
-            await PageLayout.NavigateToAsync(destination);
+            var receiptRows = rows.Select(row => new ReceiptLine(
+                row.productName,
+                FormatReceiptQuantity(row.cartonQty, row.packQty, row.pcsQty, row.totalPcs),
+                row.salesPrice,
+                row.total)).ToList();
+            _afterReceiptNavigation = destination;
+            ShowReceiptPreview(
+                $"HC-{DateTimeOffset.Now:yyyyMMddHHmmssfff}",
+                customerName?.Trim() ?? string.Empty,
+                InventoryApi.DateText(_selectedDate),
+                receiptRows,
+                ParseNumber(cashText),
+                ParseNumber(posText),
+                ParseNumber(changeText),
+                receiptRows.Sum(row => row.Total));
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
             AddMessage(exception.Message, true);
         }
+    }
+
+    private async void OnPrintReceiptClicked(object? sender, EventArgs args)
+    {
+        try
+        {
+            await ReceiptPreview.EvaluateJavaScriptAsync("window.print()");
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or NotSupportedException or System.Runtime.InteropServices.COMException)
+        {
+            ReceiptPrintStatus.Text = $"The system print dialog could not be opened: {exception.Message}";
+            ReceiptPrintStatus.IsVisible = true;
+        }
+    }
+
+    private async void OnReceiptDoneClicked(object? sender, EventArgs args)
+    {
+        ReceiptDialog.IsOpen = false;
+        await FinishReceiptFlowAsync();
+    }
+
+    private async Task FinishReceiptFlowAsync()
+    {
+        var destination = _afterReceiptNavigation;
+        _afterReceiptNavigation = null;
+        if (!string.IsNullOrWhiteSpace(destination))
+            await PageLayout.NavigateToAsync(destination);
+    }
+
+    private void ShowReceiptPreview(
+        string receiptNumber,
+        string customerName,
+        string date,
+        IReadOnlyList<ReceiptLine> rows,
+        double cashPaid,
+        double posPayment,
+        double change,
+        double total)
+    {
+        ReceiptPrintButton.IsEnabled = false;
+        ReceiptPreview.Source = new HtmlWebViewSource
+        {
+            BaseUrl = AppEnvironment.Origin,
+            Html = BuildReceiptHtml(receiptNumber, customerName, date, rows, cashPaid, posPayment, change, total)
+        };
+        ReceiptPrintStatus.Text = string.Empty;
+        ReceiptPrintStatus.IsVisible = false;
+        ReceiptDialog.IsOpen = true;
+    }
+
+    private void ShowReceiptPreview(InventorySaleRecord sale)
+    {
+        var sourceRows = sale.Sales.Count > 0 ? sale.Sales : sale.Rows;
+        var rows = sourceRows.Select(row => new ReceiptLine(
+            row.ProductName,
+            FormatReceiptQuantity(
+                row.CartonQty.GetValueOrDefault(),
+                row.PackQty.GetValueOrDefault(),
+                row.PcsQty ?? row.Qty ?? 0,
+                row.TotalPcs.GetValueOrDefault()),
+            row.SalesPrice ?? row.Price ?? 0,
+            row.Total ?? row.Amount ?? 0)).ToList();
+        var suffix = sale.Id.Length > 8 ? sale.Id[^8..] : sale.Id;
+        var receiptNumber = string.IsNullOrWhiteSpace(suffix)
+            ? $"HC-{DateTimeOffset.Now:yyyyMMddHHmmssfff}"
+            : $"HC-{suffix.ToUpperInvariant()}";
+
+        _afterReceiptNavigation = null;
+        ShowReceiptPreview(
+            receiptNumber,
+            sale.CustomerName,
+            GetReceiptDate(sale),
+            rows,
+            sale.CashPaid.GetValueOrDefault(),
+            sale.PosPayment.GetValueOrDefault(),
+            sale.Change.GetValueOrDefault(),
+            sale.Total ?? rows.Sum(row => row.Total));
+    }
+
+    private static string GetReceiptDate(InventorySaleRecord sale)
+    {
+        if (sale.Date.HasValue || !sale.RangeFrom.HasValue || !sale.RangeTo.HasValue || sale.RangeFrom == sale.RangeTo)
+            return InventoryApi.DateText(sale.Date ?? sale.RangeFrom);
+        return $"{InventoryApi.DateText(sale.RangeFrom)} – {InventoryApi.DateText(sale.RangeTo)}";
+    }
+
+    private static string FormatReceiptQuantity(double cartonQty, double packQty, double pcsQty, double totalPcs)
+    {
+        var parts = new List<string>(3);
+        AddQuantity(parts, cartonQty, "carton");
+        AddQuantity(parts, packQty, "pack");
+        AddQuantity(parts, pcsQty, "piece");
+        return parts.Count > 0 ? string.Join(" + ", parts) : $"{totalPcs:0.##} pieces";
+    }
+
+    private static void AddQuantity(List<string> parts, double quantity, string unit)
+    {
+        if (quantity > 0)
+            parts.Add($"{quantity:0.##} {unit}{(quantity == 1 ? string.Empty : "s")}");
+    }
+
+    private static string BuildReceiptHtml(
+        string receiptNumber,
+        string customerName,
+        string date,
+        IReadOnlyList<ReceiptLine> rows,
+        double cashPaid,
+        double posPayment,
+        double change,
+        double total)
+    {
+        static string Encode(string value) => System.Net.WebUtility.HtmlEncode(value);
+        static string Money(double value) => $"₦{value.ToString("N2", CultureInfo.GetCultureInfo("en-NG"))}";
+        var displayCustomer = Encode(string.IsNullOrWhiteSpace(customerName) ? "Walk-in customer" : customerName);
+        var received = Math.Max(0, cashPaid + posPayment - change);
+        var balance = Math.Max(0, total - received);
+        var rowMarkup = new StringBuilder();
+        foreach (var row in rows)
+        {
+            rowMarkup.Append("<tr><td><span class=\"product\">")
+                .Append(Encode(row.ProductName))
+                .Append("</span><span class=\"qty\">")
+                .Append(Encode(row.Quantity))
+                .Append("</span></td><td>")
+                .Append(Money(row.UnitPrice))
+                .Append("</td><td>")
+                .Append(Money(row.Total))
+                .Append("</td></tr>");
+        }
+
+        return $$$"""
+                <!doctype html>
+                <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>{{{Encode(AppEnvironment.Name)}}} receipt - {{{displayCustomer}}}</title>
+                <style>
+                *{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#142238;font:13px/1.45 Arial,Helvetica,sans-serif}
+                .receipt{width:80mm;max-width:100%;margin:10px auto;padding:4mm;background:#fff;border:1px solid #dce3eb;box-shadow:0 8px 20px #15253a18}
+                .brand{text-align:center;padding-bottom:6px;border-bottom:1px dashed #aab5c3}.brand-logo{display:block;width:42mm;max-width:100%;height:auto;margin:0 auto 3px}.brand p{margin:1px 0;color:#65758b;font-size:8px;line-height:1.25}.brand .tagline{font-size:8px;letter-spacing:1px;text-transform:uppercase}.brand a{color:#075b9f;text-decoration:none}
+                .meta{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 0;font-size:10px}.meta div:last-child{text-align:right}.muted{color:#6a788b}.meta strong{display:block;color:#17263a;font-size:10px}
+                .customer{margin:6px 0 7px;padding:5px 7px;border-radius:6px;background:#f3f8fc;font-size:10px}.customer strong{display:block;margin-top:1px;font-size:11px}
+                table{width:100%;border-collapse:collapse;font-size:9px}th{padding:3px 2px;border-bottom:1px solid #dce3eb;color:#6a788b;text-align:left;font-size:8px;text-transform:uppercase;letter-spacing:.3px}td{padding:4px 2px;border-bottom:1px solid #edf0f4;vertical-align:top}th:last-child,td:last-child{text-align:right;white-space:nowrap}.product{font-weight:700;color:#17263a}.qty{display:block;margin-top:1px;color:#718096;font-size:8px}.totals{margin:6px 0 0;font-size:9px;display:grid;grid-template-columns:1fr 1fr;column-gap:10px;row-gap:1px}.totals div{display:flex;justify-content:space-between;gap:5px;padding:1px 0}.totals .grand{grid-column:1/-1;margin-top:2px;padding-top:4px;border-top:1px solid #dce3eb;color:#075b9f;font-size:12px;font-weight:800}.thanks{margin-top:8px;padding-top:6px;border-top:1px dashed #aab5c3;text-align:center;color:#64748b;font-size:8px}.thanks strong{display:block;margin-bottom:1px;color:#075b9f;font-size:10px}
+                @page{size:80mm auto;margin:0}@media print{html,body{background:#fff;width:80mm;height:auto;min-height:0;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt{width:80mm;max-width:100%;height:auto;min-height:0;margin:0 auto;padding:2mm;border:0;box-shadow:none;overflow:visible}}
+                </style></head><body><article class="receipt">
+                <header class="brand"><img class="brand-logo" src="{{{Encode(AppEnvironment.Origin + "/greenlogo.png")}}}" alt="{{{Encode(AppEnvironment.Name)}}}"><p class="tagline">Pharmacy · Sales receipt</p><p>Ifelodun Bus Stop, Igbokuta Road</p><p>Tel: 08067239228 · 09159814350</p><p><a href="{{{Encode(AppEnvironment.Url)}}}">{{{Encode(AppEnvironment.DisplayDomain)}}}</a></p></header>
+                <section class="meta"><div><span class="muted">Receipt</span><strong>{{{Encode(receiptNumber)}}}</strong></div><div><span class="muted">Date</span><strong>{{{Encode(date)}}}</strong></div></section>
+                <div class="customer"><span class="muted">Customer</span><strong>{{{displayCustomer}}}</strong></div>
+                <table><thead><tr><th>Item</th><th>Price</th><th>Amount</th></tr></thead><tbody>{{{rowMarkup}}}</tbody></table>
+                <section class="totals"><div><span>Cash</span><span>{{{Money(cashPaid)}}}</span></div><div><span>POS / transfer</span><span>{{{Money(posPayment)}}}</span></div><div><span>Change</span><span>{{{Money(change)}}}</span></div><div><span>Balance due</span><span>{{{Money(balance)}}}</span></div><div class="grand"><span>Total</span><span>{{{Money(total)}}}</span></div></section>
+                <footer class="thanks"><strong>Thank you for patronizing us!</strong>We appreciate your trust in {{{Encode(AppEnvironment.Name)}}}. Please keep this receipt for your records.</footer>
+                </article></body></html>
+            """;
     }
 
     private async Task RenderHistoryAsync(string mode)
@@ -717,6 +984,11 @@ public partial class SalesPage : RoutedView, IQueryAttributable
             detail.Children.Add(CreateLabel($"{InventoryApi.DateText(sale.Date ?? sale.RangeFrom)} · {sale.Rows.Count} products · {InventoryApi.MoneyText(sale.Total)}"));
             detail.Children.Add(CreateLabel($"Payment: {(string.IsNullOrWhiteSpace(sale.PaymentMethod) ? "—" : sale.PaymentMethod)} · Staff: {(string.IsNullOrWhiteSpace(sale.StaffName) ? "—" : sale.StaffName)}"));
             Workspace.Children.Add(CreateCard(detail));
+            Workspace.Children.Add(CreateButton("Print receipt", () =>
+            {
+                ShowReceiptPreview(sale);
+                return Task.CompletedTask;
+            }));
             Workspace.Children.Add(CreateButton("View sale", async () => await PageLayout.NavigateToAsync($"/sales/view/{Uri.EscapeDataString(sale.Id)}")));
         }
     }
@@ -919,6 +1191,7 @@ public partial class SalesPage : RoutedView, IQueryAttributable
     private sealed class SaleLineEditor
     {
         public Entry Product { get; init; } = new();
+        public EEE.Components.UI.AutocompleteEntry ProductAutocomplete { get; init; } = new("Product name");
         public CheckBox Carton { get; } = new() { HorizontalOptions = LayoutOptions.Center };
         public Entry CartonQuantity { get; init; } = new();
         public CheckBox Pack { get; } = new() { HorizontalOptions = LayoutOptions.Center };
@@ -937,4 +1210,6 @@ public partial class SalesPage : RoutedView, IQueryAttributable
         public bool IsSettingPrice { get; set; }
         public bool HasManualPrice { get; set; }
     }
+
+    private sealed record ReceiptLine(string ProductName, string Quantity, double UnitPrice, double Total);
 }

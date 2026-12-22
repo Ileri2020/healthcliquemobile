@@ -33,6 +33,7 @@ public partial class HomePage : RoutedView
 
         HomeHero.NavigationRequested += async (_, path) => await PageLayout.NavigateToAsync(path);
         HomeHero.ProductSelected += async (_, product) => await OpenProductAsync(product.Id);
+        HomeHero.PrescriptionRequested += (_, _) => SnapPrescription.RequestOpen();
         HomeHero.SearchFailed += (_, _) =>
             PageLayout.ShowNotification("Search unavailable", "Search results couldn't be loaded. Please try again.");
         HomeHero.ActionFailed += async (_, exception) =>
@@ -82,7 +83,6 @@ public partial class HomePage : RoutedView
         HomeScroll.Scrolled += OnHomeScrolled;
         HomeScroll.SizeChanged += OnHomeLayoutChanged;
         UpdateSessionBindings();
-        ActivateNearbySections();
         QueueNearbySectionActivation();
     }
 

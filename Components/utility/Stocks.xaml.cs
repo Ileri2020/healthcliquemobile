@@ -30,14 +30,9 @@ public partial class Stocks : ContentView
     public static readonly BindableProperty CurrentPageProperty = BindableProperty.Create(nameof(CurrentPage), typeof(int), typeof(Stocks), 1);
     public static readonly BindableProperty TotalProductsProperty = BindableProperty.Create(nameof(TotalProducts), typeof(int), typeof(Stocks), 0);
     public static readonly BindableProperty CardWidthProperty = BindableProperty.Create(nameof(CardWidth), typeof(double), typeof(Stocks), 320d);
-    public static readonly BindableProperty CardImageHeightProperty = BindableProperty.Create(nameof(CardImageHeight), typeof(double), typeof(Stocks), 190d);
     public static readonly BindableProperty ColumnCountProperty = BindableProperty.Create(nameof(ColumnCount), typeof(int), typeof(Stocks), 1);
-    public static readonly BindableProperty CardLayoutPreferenceProperty = BindableProperty.Create(
-        nameof(CardLayoutPreference), typeof(string), typeof(Stocks), AppSettings.StoreCardLayout,
-        propertyChanged: OnCardLayoutPreferenceChanged);
     public static readonly BindableProperty HeaderContentProperty = BindableProperty.Create(nameof(HeaderContent), typeof(View), typeof(Stocks));
     public static readonly BindableProperty HasLoadedProperty = BindableProperty.Create(nameof(HasLoaded), typeof(bool), typeof(Stocks), false);
-    public static readonly BindableProperty IsFilterDialogOpenProperty = BindableProperty.Create(nameof(IsFilterDialogOpen), typeof(bool), typeof(Stocks), false);
 
     public Stocks()
     {
@@ -72,13 +67,8 @@ public partial class Stocks : ContentView
                 ProductSelected?.Invoke(this, item.Product);
         });
         AddProductCommand = new Command(() => AddProductRequested?.Invoke(this, EventArgs.Empty), () => IsAdmin);
-        OpenFiltersCommand = new Command(() => IsFilterDialogOpen = true);
-        ClearFiltersCommand = new Command(async () =>
-        {
-            ClearFilters();
-            await ApplyFiltersAsync();
-        });
-        Loaded += async (_, _) => await LoadAsync();
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
@@ -96,9 +86,7 @@ public partial class Stocks : ContentView
     public int CurrentPage { get => (int)GetValue(CurrentPageProperty); private set => SetValue(CurrentPageProperty, value); }
     public int TotalProducts { get => (int)GetValue(TotalProductsProperty); private set => SetValue(TotalProductsProperty, value); }
     public double CardWidth { get => (double)GetValue(CardWidthProperty); private set => SetValue(CardWidthProperty, value); }
-    public double CardImageHeight { get => (double)GetValue(CardImageHeightProperty); private set => SetValue(CardImageHeightProperty, value); }
     public int ColumnCount { get => (int)GetValue(ColumnCountProperty); private set => SetValue(ColumnCountProperty, value); }
-    public string CardLayoutPreference { get => (string)GetValue(CardLayoutPreferenceProperty); set => SetValue(CardLayoutPreferenceProperty, value); }
     public string CardOrientation
     {
         get
@@ -106,14 +94,13 @@ public partial class Stocks : ContentView
             var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
             var viewportWidth = windowWidth > 0 ? windowWidth : Width;
             return viewportWidth < TailwindScale.BreakpointMd
-                && string.Equals(CardLayoutPreference, "Horizontal", StringComparison.OrdinalIgnoreCase)
-                ? "Horizontal"
-                : "Vertical";
+                && string.Equals(AppSettings.StoreCardLayout, "Horizontal", StringComparison.Ordinal)
+                    ? "Horizontal"
+                    : "Vertical";
         }
     }
     public View? HeaderContent { get => (View?)GetValue(HeaderContentProperty); set => SetValue(HeaderContentProperty, value); }
     public bool HasLoaded { get => (bool)GetValue(HasLoadedProperty); private set => SetValue(HasLoadedProperty, value); }
-    public bool IsFilterDialogOpen { get => (bool)GetValue(IsFilterDialogOpenProperty); set => SetValue(IsFilterDialogOpenProperty, value); }
     public bool CanGoPrevious => CurrentPage > 1;
     public bool CanGoNext => CurrentPage < TotalPages;
     public int TotalPages => Math.Max(1, (int)Math.Ceiling((double)TotalProducts / PageSize));
@@ -126,12 +113,22 @@ public partial class Stocks : ContentView
     public ICommand AddToCartCommand { get; }
     public ICommand SelectProductCommand { get; }
     public ICommand AddProductCommand { get; }
-    public ICommand OpenFiltersCommand { get; }
-    public ICommand ClearFiltersCommand { get; }
     public event Action<object?, DiscoveryProduct>? AddToCartRequested;
     public event Action<object?, DiscoveryProduct>? ProductSelected;
     public event EventHandler? AddProductRequested;
     public event Action<object?, Exception>? RequestFailed;
+
+    private async void OnLoaded(object? sender, EventArgs args)
+    {
+        AppSettings.Changed += OnAppSettingsChanged;
+        await LoadAsync();
+    }
+
+    private void OnUnloaded(object? sender, EventArgs args) =>
+        AppSettings.Changed -= OnAppSettingsChanged;
+
+    private void OnAppSettingsChanged(object? sender, EventArgs args) =>
+        UpdateResponsiveLayout(Width);
 
     protected override void OnSizeAllocated(double width, double height)
     {
@@ -148,34 +145,22 @@ public partial class Stocks : ContentView
         var viewportWidth = windowWidth > 0 ? windowWidth : width;
         var widthIsMobile = viewportWidth < TailwindScale.BreakpointMd;
         var columns = widthIsMobile
-            ? string.Equals(CardLayoutPreference, "Horizontal", StringComparison.OrdinalIgnoreCase) ? 1 : 2
+            ? (string.Equals(AppSettings.StoreCardLayout, "Vertical", StringComparison.Ordinal) ? 2 : 1)
             : viewportWidth >= TailwindScale.BreakpointXl ? 4
             : viewportWidth >= TailwindScale.BreakpointLg ? 3
             : 2;
         var availableWidth = Math.Max(1, width - 28);
         var cardWidth = Math.Max(1, (availableWidth - (columns - 1) * 12) / columns);
-        var imageHeight = Math.Min(270, Math.Max(180, cardWidth - 24));
         if (ColumnCount != columns)
             ColumnCount = columns;
         if (Math.Abs(CardWidth - cardWidth) > 1)
             CardWidth = cardWidth;
-        if (Math.Abs(CardImageHeight - imageHeight) > 1)
-            CardImageHeight = imageHeight;
         OnPropertyChanged(nameof(CardOrientation));
-    }
-
-    private static void OnCardLayoutPreferenceChanged(BindableObject bindable, object oldValue, object newValue)
-    {
-        if (bindable is not Stocks control)
-            return;
-        control.OnPropertyChanged(nameof(CardOrientation));
-        control.UpdateResponsiveLayout(control.Width);
     }
 
     public async Task ApplyFiltersAsync()
     {
         CurrentPage = 1;
-        IsFilterDialogOpen = false;
         await LoadAsync(force: true);
     }
 
@@ -292,15 +277,6 @@ public partial class Stocks : ContentView
         (PreviousCommand as Command)?.ChangeCanExecute();
         (NextCommand as Command)?.ChangeCanExecute();
         (AddProductCommand as Command)?.ChangeCanExecute();
-    }
-
-    private void ClearFilters()
-    {
-        CategoryFilter = string.Empty;
-        ConcernFilter = string.Empty;
-        BrandFilter = string.Empty;
-        IsFeatured = false;
-        IsDiscounted = false;
     }
 
     private void SetError(Exception exception)

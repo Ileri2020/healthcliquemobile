@@ -82,11 +82,48 @@ internal static class UtilityApi
 
 #if WINDOWS
         var isCatalog = IsCatalogProductQuery(uri);
-        var forceOnline = !useLocalData || isCatalog;
+        var managedDesktopData = IsManagedDesktopDataUri(uri);
+        var isOfflineMode = managedDesktopData && DesktopDataModeState.Mode == DesktopDataMode.Offline;
+        var forceOnline = !useLocalData || isCatalog || managedDesktopData && !isOfflineMode;
 
         var requestBody = method == HttpMethod.Get || request.Content is null
             ? null
             : await request.Content.ReadAsStringAsync(cancellationToken);
+        if (isOfflineMode)
+        {
+            if (method == HttpMethod.Get)
+            {
+                var cached = await DesktopSyncDatabase.GetApiResponseAsync(GetDesktopCacheKey(uri));
+                var localContent = await GetLocalDatabaseResponseAsync(uri) ?? cached?.Content;
+                if (localContent is null)
+                    throw new InvalidOperationException(
+                        $"No local data is available for {uri.AbsolutePath}. Connect online and sync or load this data first.");
+
+                var localResponse = new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(localContent, Encoding.UTF8, cached?.ContentType ?? "application/json"),
+                    RequestMessage = request,
+                };
+                localResponse.Headers.Add("X-App-Data-Source", "local");
+                return localResponse;
+            }
+
+            var localRecord = await TrySaveOfflineDbHandlerMutationAsync(method, uri, requestBody);
+            if (localRecord is not null)
+            {
+                var localResponse = new HttpResponseMessage(HttpStatusCode.Accepted)
+                {
+                    Content = new StringContent(localRecord, Encoding.UTF8, "application/json"),
+                    RequestMessage = request,
+                };
+                localResponse.Headers.Add("X-App-Data-Source", "local-pending-sync");
+                return localResponse;
+            }
+
+            throw new InvalidOperationException(
+                $"This {method.Method} action is not available offline yet. Switch to Online mode to continue.");
+        }
+
         if (method == HttpMethod.Get && !forceOnline)
         {
             var localData = await GetLocalDatabaseResponseAsync(uri);
@@ -149,7 +186,7 @@ internal static class UtilityApi
                 await PersistSuccessfulMutationAsync(method, uri, response, cancellationToken);
 
             if (method == HttpMethod.Get
-                && !forceOnline
+                && (!forceOnline || managedDesktopData)
                 && response.Content.Headers.ContentType?.MediaType is string mediaType
                 && (mediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase)
                     || mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase)))
@@ -572,6 +609,24 @@ internal static class UtilityApi
             || string.Equals(model, "featuredProduct", StringComparison.OrdinalIgnoreCase)
             || string.Equals(model, "heavilyDiscountedProduct", StringComparison.OrdinalIgnoreCase);
     }
+
+    private static bool IsManagedDesktopDataUri(Uri uri)
+    {
+        var path = uri.AbsolutePath;
+        return IsPathOrDescendant(path, "/api/expenses")
+            || IsPathOrDescendant(path, "/api/inventory/sales")
+            || IsPathOrDescendant(path, "/api/inventory/stock")
+            || IsPathOrDescendant(path, "/api/inventory/stock-counts")
+            || IsPathOrDescendant(path, "/api/inventory/count")
+            || IsPathOrDescendant(path, "/api/inventory/products")
+            || IsPathOrDescendant(path, "/api/inventory/companies")
+            || IsPathOrDescendant(path, "/api/inventory/customers")
+            || IsPathOrDescendant(path, "/api/inventory/shelves");
+    }
+
+    private static bool IsPathOrDescendant(string path, string root) =>
+        path.Equals(root, StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith(root + "/", StringComparison.OrdinalIgnoreCase);
 
     private static async Task<string?> GetLocalDatabaseResponseAsync(Uri uri)
     {

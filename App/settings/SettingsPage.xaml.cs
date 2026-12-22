@@ -6,9 +6,9 @@ public partial class SettingsPage : RoutedView
 {
     private string _selectedTheme = AppSettings.ThemePreference;
     private string _selectedFontFamily = AppSettings.DefaultFontFamily;
+    private string _storeCardLayout = AppSettings.StoreCardLayout;
     private double _defaultTextSize = AppSettings.DefaultTextSize;
     private bool _rememberLastLogin = AppSettings.RememberLastLogin;
-    private string _storeCardLayout = AppSettings.StoreCardLayout;
     private bool _hasStatus;
     private string _statusMessage = string.Empty;
 
@@ -51,6 +51,19 @@ public partial class SettingsPage : RoutedView
         }
     }
 
+    public string StoreCardLayout
+    {
+        get => _storeCardLayout;
+        set
+        {
+            if (_storeCardLayout == value)
+                return;
+            AppSettings.SetStoreCardLayout(value);
+            _storeCardLayout = value;
+            OnPropertyChanged();
+        }
+    }
+
     public double DefaultTextSize
     {
         get => _defaultTextSize;
@@ -79,19 +92,6 @@ public partial class SettingsPage : RoutedView
             _rememberLastLogin = value;
             OnPropertyChanged();
             _ = UpdateRememberedLoginAsync(value);
-        }
-    }
-
-    public string StoreCardLayout
-    {
-        get => _storeCardLayout;
-        set
-        {
-            if (_storeCardLayout == value)
-                return;
-            AppSettings.SetStoreCardLayout(value);
-            _storeCardLayout = value;
-            OnPropertyChanged();
         }
     }
 

@@ -44,16 +44,22 @@ public partial class AppShell : ContentPage
         InitializeComponent();
         Current = this;
         SharedLayout.NavigationFailed += (_, exception) => _activeLayout?.RaiseNavigationFailed(exception);
-        ShowRoute("smoke", false);
-        // Home contains deferred, native carousel content. Construct it on first
-        // navigation so its lifecycle starts with the active visual tree.
-        Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(3), () => PrepareRoute("store", "blog"));
+        ShowRoute("sales", false);
     }
 
     public Task NavigateAsync(string route)
     {
         ShowRoute(route, true);
         return Task.CompletedTask;
+    }
+
+    internal void RefreshCurrentRoute()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentRoute))
+            return;
+
+        var refreshRoute = $"{CurrentRoute}{(CurrentRoute.Contains('?') ? '&' : '?')}refresh={Guid.NewGuid():N}";
+        ShowRoute(refreshRoute, false);
     }
 
     private void ShowRoute(string route, bool remember)
@@ -113,15 +119,6 @@ public partial class AppShell : ContentPage
         var view = (RoutedView)_services.GetRequiredService(type);
         if (CachedRoutes.Contains(name)) _views[name] = view;
         return view;
-    }
-
-    private void PrepareRoute(params string[] names)
-    {
-        if (names.Length == 0 || CurrentRoute != "smoke" || _navigating) return;
-        try { _ = GetRouteView(names[0]); }
-        catch (Exception exception) { UiPerformance.Note($"Route preparation failed: {exception.Message}"); }
-        if (names.Length > 1)
-            Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(2), () => PrepareRoute(names[1..]));
     }
 
     private static RouteLayout? FindRouteLayout(View? view)

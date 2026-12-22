@@ -76,7 +76,7 @@
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}"
                         StrokeShape="RoundRectangle 10">
                     <Label Text="This medicine is controlled or prescription-only. Ordering requires verification by a pharmacy representative."
-                           FontAttributes="Bold" />
+                           FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}" />
                 </Border>
                 <VerticalStackLayout Spacing="{StaticResource TWSpacing1_5}" IsVisible="{Binding HasBulkPrices, Source={x:Reference ProductRoot}}">
                     <Label Text="Choose pack size" FontAttributes="Bold" />

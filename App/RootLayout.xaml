@@ -13,6 +13,7 @@
             <!-- Pinned Top Navbar -->
             <utility:Navbar x:Name="PageNavbar"
                             Grid.Row="0"
+                            ZIndex="100"
                             IsCompact="{Binding IsCompactLayout, Source={x:Reference Root}}"
                             IsSearchVisible="{Binding ShowDesktopHeaderSearch, Source={x:Reference Root}}">
                 <utility:Navbar.SideNavigation>
@@ -21,7 +22,7 @@
                             WidthRequest="40"
                             HeightRequest="40"
                             Padding="0"
-                            CornerRadius="8"
+                            CornerRadius="6"
                             BackgroundColor="Transparent"
                             TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}"
                             Command="{Binding OpenDrawerCommand, Source={x:Reference Root}}"
@@ -39,10 +40,20 @@
                             <Image Source="{AppThemeBinding Light={x:Static utility:AppEnvironment.LightLogoAsset}, Dark={x:Static utility:AppEnvironment.DarkLogoAsset}}"
                                    Aspect="AspectFit" VerticalOptions="Center" />
                         </Border>
-                        <Label Text="{x:Static utility:AppEnvironment.Name}" FontSize="{StaticResource TWTextLg}"
-                               FontAttributes="Bold"
-                               TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
-                               VerticalTextAlignment="Center" />
+                        <Label FontSize="{StaticResource TWTextLg}"
+                               FontFamily="{x:Static utility:AppEnvironment.RegularFontFamily}"
+                               FontAttributes="Bold,Italic"
+                               VerticalTextAlignment="Center">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{x:Static utility:AppEnvironment.NamePrimary}"
+                                          TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                    <Span Text=" " />
+                                    <Span Text="{x:Static utility:AppEnvironment.NameSecondary}"
+                                          TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
                     </HorizontalStackLayout>
                 </utility:Navbar.BrandContent>
 
@@ -72,10 +83,18 @@
                                 Style="{StaticResource ThemeButtonGhost}"
                                 WidthRequest="38"
                                 HeightRequest="38"
-                                CornerRadius="19"
+                                CornerRadius="6"
                                 Padding="0"
                                 FontSize="{StaticResource TWTextBase}"
                                 SemanticProperties.Description="Toggle color theme" />
+                        <Button Text="{Binding DesktopDataModeButtonText, Source={x:Reference Root}}"
+                                Command="{Binding ToggleDesktopDataModeCommand, Source={x:Reference Root}}"
+                                IsVisible="{Binding ShowDesktopDataModeToggle, Source={x:Reference Root}}"
+                                Style="{StaticResource ThemeButtonOutline}"
+                                Padding="8,4"
+                                FontSize="12"
+                                CornerRadius="6"
+                                SemanticProperties.Description="Toggle desktop data mode" />
                         <Grid WidthRequest="38" HeightRequest="38">
                             <Button ImageSource="{Binding CartIcon, Source={x:Reference Root}}"
                                     Style="{StaticResource ThemeButtonOutline}"
@@ -98,10 +117,19 @@
                 </utility:Navbar.ActionsContent>
 
                 <utility:Navbar.BannerContent>
-                    <Grid IsVisible="{Binding ShowAdvert, Source={x:Reference Root}}">
-                        <utility:Advert x:Name="PageAdvert"
-                                        ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference Root}}"
-                                        IsAdmin="{Binding IsAdminUser, Source={x:Reference Root}}" />
+                    <Grid IsVisible="{Binding ShowAdvertBanner, Source={x:Reference Root}}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding OfflineSyncStatusText, Source={x:Reference Root}}"
+                                   IsVisible="{Binding ShowOfflineSyncStatus, Source={x:Reference Root}}"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   Padding="8,4"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            <utility:Advert x:Name="PageAdvert"
+                                            IsVisible="{Binding ShowAdvert, Source={x:Reference Root}}"
+                                            ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference Root}}"
+                                            IsAdmin="{Binding IsAdminUser, Source={x:Reference Root}}" />
+                        </VerticalStackLayout>
                     </Grid>
                 </utility:Navbar.BannerContent>
             </utility:Navbar>
@@ -131,8 +159,7 @@
                         HorizontalOptions="Start"
                         VerticalOptions="Fill"
                         Padding="{StaticResource TWPadding4}"
-                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
-                        StrokeThickness="0,0,1,0"
+                        StrokeThickness="0"
                         BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
                     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource TWSpacing3}">
                         <!-- Drawer Header -->
@@ -141,16 +168,20 @@
                                 <HorizontalStackLayout.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding HomeCommand, Source={x:Reference Root}}" />
                                 </HorizontalStackLayout.GestureRecognizers>
-                                <Border WidthRequest="34" HeightRequest="34" Padding="2" StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 10"
-                                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeSurfaceLight}, Dark={StaticResource ThemeSurfaceDark}}">
-                                    <Image Source="{AppThemeBinding Light={x:Static utility:AppEnvironment.LightLogoAsset}, Dark={x:Static utility:AppEnvironment.DarkLogoAsset}}"
-                                           Aspect="AspectFit" VerticalOptions="Center" />
-                                </Border>
-                                <Label Text="{x:Static utility:AppEnvironment.Name}" FontSize="{StaticResource TWTextBase}"
-                                       FontAttributes="Bold"
-                                       TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}"
-                                       VerticalTextAlignment="Center" />
+                                <Label FontSize="{StaticResource TWText2Xl}"
+                                       FontFamily="{x:Static utility:AppEnvironment.RegularFontFamily}"
+                                       FontAttributes="Bold,Italic" CharacterSpacing="-0.5"
+                                       VerticalTextAlignment="Center">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{x:Static utility:AppEnvironment.NamePrimary}"
+                                                  TextColor="{AppThemeBinding Light={StaticResource ThemePrimaryLight}, Dark={StaticResource ThemePrimaryDark}}" />
+                                            <Span Text=" " />
+                                            <Span Text="{x:Static utility:AppEnvironment.NameSecondary}"
+                                                  TextColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
                             </HorizontalStackLayout>
                             <Button Grid.Column="1"
                                     Text="✕"
@@ -158,7 +189,7 @@
                                     WidthRequest="36"
                                     HeightRequest="36"
                                     Padding="0"
-                                    CornerRadius="18"
+                                    CornerRadius="6"
                                     Style="{StaticResource ThemeButtonGhost}"
                                     Command="{Binding CloseDrawerCommand, Source={x:Reference Root}}" />
                         </Grid>
@@ -178,8 +209,32 @@
                                             Command="{Binding OpenMobileSearchCommand, Source={x:Reference Root}}" />
                                     <Button Grid.Column="2" Text="Talk to us"
                                             Style="{StaticResource ThemeButtonPrimary}" FontSize="{StaticResource TWTextSm}"
+                                            FontAttributes="Bold"
                                             Command="{Binding ChatCommand, Source={x:Reference Root}}" />
                                 </Grid>
+                                <Border IsVisible="{Binding ShowDrawerQuickFind, Source={x:Reference Root}}"
+                                        Padding="8" StrokeThickness="1" StrokeShape="RoundRectangle 12"
+                                        Stroke="{AppThemeBinding Light={StaticResource ThemeBorderLight}, Dark={StaticResource ThemeBorderDark}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeMutedDark}}">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Label Text="QUICK FIND" FontSize="{StaticResource TWTextXs}"
+                                               FontAttributes="Bold" CharacterSpacing="1.2"
+                                               TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
+                                        <utility:GlobalSearch x:Name="DrawerSearch"
+                                                              ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference Root}}"
+                                                              UserRole="{Binding CurrentUserRole, Source={x:Reference Root}}"
+                                                              Placeholder="Find meds..."
+                                                              ShowLoadingIndicator="False"
+                                                              ShowFilters="False"
+                                                              UseOnlineData="True"
+                                                              ShowOuterBorder="True"
+                                                              HorizontalOptions="Fill" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Button Text="Snap Prescription"
+                                        Style="{StaticResource ThemeButtonAccent}"
+                                        FontAttributes="Bold"
+                                        Command="{Binding OpenPrescriptionCommand, Source={x:Reference Root}}" />
                                 <VerticalStackLayout Spacing="{StaticResource TWSpacing0_5}"
                                                      BindableLayout.ItemsSource="{Binding SideNavigationItems, Source={x:Reference Root}}">
                                     <BindableLayout.ItemTemplate>
@@ -219,7 +274,9 @@
                                                 <Label Grid.Column="1"
                                                        Text="{Binding Title}"
                                                        FontSize="{StaticResource TWTextSm}"
-                                                       FontFamily="OpenSansSemibold"
+                                                       FontFamily="{x:Static utility:AppEnvironment.RegularFontFamily}"
+                                                       FontAttributes="Bold"
+                                                       CharacterSpacing="-0.3"
                                                        VerticalOptions="Center">
                                                     <Label.Triggers>
                                                         <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
@@ -227,7 +284,7 @@
                                                             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemePrimaryForegroundLight}, Dark={StaticResource ThemePrimaryForegroundDark}}" />
                                                         </DataTrigger>
                                                         <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
-                                                            <Setter Property="FontAttributes" Value="None" />
+                                                            <Setter Property="FontAttributes" Value="Bold" />
                                                             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
                                                         </DataTrigger>
                                                     </Label.Triggers>
@@ -329,7 +386,7 @@
                                         Style="{StaticResource ThemeButtonGhost}"
                                         WidthRequest="38"
                                         HeightRequest="38"
-                                        CornerRadius="19"
+                                        CornerRadius="6"
                                         Padding="0"
                                         FontSize="{StaticResource TWTextBase}"
                                         SemanticProperties.Description="Toggle color theme" />
@@ -401,6 +458,47 @@
                     </VerticalStackLayout>
                 </ui:Dialog.BodyContent>
             </ui:Dialog>
+
+            <ui:Dialog x:Name="ProductQuickViewDialog"
+                       Grid.Row="0" Grid.RowSpan="2"
+                       Title="{Binding QuickViewProductName, Source={x:Reference Root}}"
+                       IsOpen="{Binding IsProductQuickViewOpen, Source={x:Reference Root}, Mode=TwoWay}">
+                <ui:Dialog.BodyContent>
+                    <ScrollView MaximumHeightRequest="560">
+                        <VerticalStackLayout Spacing="{StaticResource TWSpacing3}">
+                            <ui:CachedImage Source="{Binding QuickViewProductImageSource, Source={x:Reference Root}}"
+                                            HeightRequest="180" Aspect="AspectFit"
+                                            IsVisible="{Binding HasQuickViewProductImage, Source={x:Reference Root}}" />
+                            <Label Text="{Binding QuickViewProductDescription, Source={x:Reference Root}}"
+                                   LineBreakMode="WordWrap"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            <Label Text="{Binding QuickViewPriceText, Source={x:Reference Root}}"
+                                   FontSize="{StaticResource TWTextLg}"
+                                   FontFamily="{x:Static utility:AppEnvironment.SemiboldFontFamily}"
+                                   TextColor="{AppThemeBinding Light={StaticResource ThemeForegroundLight}, Dark={StaticResource ThemeForegroundDark}}" />
+                            <utility:PriceFeedback x:Name="QuickViewPriceFeedback"
+                                                   ApiBaseUrl="{Binding ApiBaseUrl, Source={x:Reference Root}}"
+                                                   ProductId="{Binding QuickViewProductId, Source={x:Reference Root}}"
+                                                   ProductName="{Binding QuickViewProductName, Source={x:Reference Root}}"
+                                                   UserId="{Binding CurrentUserId, Source={x:Reference Root}}"
+                                                   IsInline="True" />
+                            <HorizontalStackLayout HorizontalOptions="End" Spacing="{StaticResource TWSpacing2}">
+                                <ui:Button Text="Open product" Variant="Outline"
+                                           Command="{Binding OpenQuickViewProductCommand, Source={x:Reference Root}}" />
+                                <ui:Button Text="{Binding QuickViewActionText, Source={x:Reference Root}}"
+                                           IsEnabled="{Binding CanOrderQuickViewProduct, Source={x:Reference Root}}"
+                                           Command="{Binding AddQuickViewProductCommand, Source={x:Reference Root}}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </ui:Dialog.BodyContent>
+            </ui:Dialog>
+
+            <utility:SnapPrescription x:Name="GlobalSnapPrescription"
+                                      Grid.Row="0" Grid.RowSpan="2"
+                                      ShowTrigger="False"
+                                      IsVisible="{Binding IsOpen, Source={x:Reference GlobalSnapPrescription}}"
+                                      ZIndex="150" />
         </Grid>
     </ContentView.Content>
 </ContentView>

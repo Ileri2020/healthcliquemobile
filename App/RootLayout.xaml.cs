@@ -1,10 +1,13 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Windows.Input;
 using EEE.Components.Utility;
+using EEE.Components.UI;
 using Microsoft.Maui.ApplicationModel;
 using TailwindScale = EEE.Components.UI.TailwindScale;
 
@@ -13,6 +16,8 @@ namespace EEE.ClientApp;
 [ContentProperty(nameof(PageContent))]
 public partial class RootLayout : ContentView
 {
+    private static readonly Regex HtmlTagPattern = new("<[^>]+>");
+
     public static readonly BindableProperty PageContentProperty =
         BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout),
             propertyChanged: (bindable, oldValue, newValue) =>
@@ -37,6 +42,7 @@ public partial class RootLayout : ContentView
                 {
                     layout.UpdateNavigationItems();
                     layout.UpdateChromeContext();
+                    _ = layout.RefreshOfflineSyncStatusAsync();
                 }
             });
     public static readonly BindableProperty IsCartOpenProperty =
@@ -65,6 +71,8 @@ public partial class RootLayout : ContentView
             });
     public static readonly BindableProperty IsProductEditOpenProperty =
         BindableProperty.Create(nameof(IsProductEditOpen), typeof(bool), typeof(RootLayout), false, BindingMode.TwoWay);
+    public static readonly BindableProperty IsProductQuickViewOpenProperty =
+        BindableProperty.Create(nameof(IsProductQuickViewOpen), typeof(bool), typeof(RootLayout), false, BindingMode.TwoWay);
     public static readonly BindableProperty EditProductNameProperty =
         BindableProperty.Create(nameof(EditProductName), typeof(string), typeof(RootLayout), string.Empty);
     public static readonly BindableProperty EditProductDescriptionProperty =
@@ -81,6 +89,7 @@ public partial class RootLayout : ContentView
     private bool _notificationErrorShown;
     private string? _navigationSignature;
     private ProductCard? _editingProductCard;
+    private DiscoveryProduct? _quickViewProduct;
     private CartClient? _headerCartClient;
     private ScrollView? _headerCartScrollView;
     private string _editingProductApiBaseUrl = string.Empty;
@@ -99,6 +108,9 @@ public partial class RootLayout : ContentView
         CloseCartCommand = new Command(() => IsCartOpen = false);
         OpenDrawerCommand = new Command(() => IsDrawerOpen = true);
         CloseDrawerCommand = new Command(() => IsDrawerOpen = false);
+        OpenPrescriptionCommand = new Command(SnapPrescription.RequestOpen);
+        OpenQuickViewProductCommand = new Command(async () => await OpenQuickViewProductAsync());
+        AddQuickViewProductCommand = new Command(async () => await AddQuickViewProductAsync());
         OpenMobileSearchCommand = new Command(OpenMobileSearch);
         CloseMobileSearchCommand = new Command(() => IsMobileSearchOpen = false);
         RemoveCartItemCommand = new Command<CommerceCartItem>(item =>
@@ -124,6 +136,14 @@ public partial class RootLayout : ContentView
             AppSettings.SetThemePreference(isDark ? "Light" : "Dark");
             UpdateNavigationIconSources();
             OnPropertyChanged(nameof(ThemeToggleText));
+        });
+        ToggleDesktopDataModeCommand = new Command(() =>
+        {
+            var nextMode = DesktopDataModeState.Mode == DesktopDataMode.Online
+                ? DesktopDataMode.Offline
+                : DesktopDataMode.Online;
+            DesktopDataModeState.SetMode(nextMode);
+            EEE.AppShell.Current?.RefreshCurrentRoute();
         });
         LoginCommand = new Command(async () =>
         {
@@ -200,6 +220,13 @@ public partial class RootLayout : ContentView
         PageNav.NavigationFailed += (_, exception) => NavigationFailed?.Invoke(this, exception);
         HeaderSearch.ProductSelected += async (_, product) => await NavigateToAsync($"/products/{Uri.EscapeDataString(product.Id)}");
         HeaderSearch.SearchFailed += (_, _) =>
+            ShowNotification("Search unavailable", "Search results couldn't be loaded. Please try again.");
+        DrawerSearch.ProductSelected += async (_, product) =>
+        {
+            IsDrawerOpen = false;
+            await NavigateToAsync($"/products/{Uri.EscapeDataString(product.Id)}");
+        };
+        DrawerSearch.SearchFailed += (_, _) =>
             ShowNotification("Search unavailable", "Search results couldn't be loaded. Please try again.");
         MobileHeaderSearch.ProductSelected += async (_, product) =>
         {
@@ -318,6 +345,7 @@ public partial class RootLayout : ContentView
     }
     public bool ShowMobileSearchButton => IsMobileSearchLayout && CanShowHeaderSearch(CurrentPath);
     public bool ShowDesktopHeaderSearch => !IsMobileSearchLayout && CanShowHeaderSearch(CurrentPath);
+    public bool ShowDrawerQuickFind => !IsInventoryPage(CurrentPath);
     public bool IsCartOpen { get => (bool)GetValue(IsCartOpenProperty); set => SetValue(IsCartOpenProperty, value); }
     public bool IsDrawerOpen { get => (bool)GetValue(IsDrawerOpenProperty); set => SetValue(IsDrawerOpenProperty, value); }
     public bool IsCompactLayout { get => (bool)GetValue(IsCompactLayoutProperty); set => SetValue(IsCompactLayoutProperty, value); }
@@ -345,6 +373,15 @@ public partial class RootLayout : ContentView
         && !CurrentPath.StartsWith("/sales", StringComparison.OrdinalIgnoreCase)
         && !CurrentPath.StartsWith("/count", StringComparison.OrdinalIgnoreCase)
         && !CurrentPath.StartsWith("/expenses", StringComparison.OrdinalIgnoreCase);
+    public bool ShowDesktopDataModeToggle => OperatingSystem.IsWindows() && IsDesktopDataModePage(CurrentPath);
+    public bool ShowOfflineSyncStatus =>
+        OperatingSystem.IsWindows()
+        && DesktopDataModeState.Mode == DesktopDataMode.Offline
+        && IsDesktopDataModePage(CurrentPath);
+    public bool ShowAdvertBanner => ShowAdvert || ShowOfflineSyncStatus;
+    public string DesktopDataModeButtonText =>
+        DesktopDataModeState.Mode == DesktopDataMode.Offline ? "Offline" : "Online";
+    public string OfflineSyncStatusText { get; private set; } = "Offline · Checking local sync status…";
 
     public ObservableCollection<CommerceCartItem> CartItems => CommerceCartState.Shared.Items;
     public ImageSource CartIcon => GetNavigationIcon("/cart");
@@ -373,11 +410,15 @@ public partial class RootLayout : ContentView
     public ICommand CheckoutCommand { get; }
     public ICommand HomeCommand { get; }
     public ICommand ToggleThemeCommand { get; }
+    public ICommand ToggleDesktopDataModeCommand { get; }
     public ICommand LoginCommand { get; }
     public ICommand SignupCommand { get; }
     public ICommand SignOutCommand { get; }
     public ICommand AccountCommand { get; }
     public ICommand ChatCommand { get; }
+    public ICommand OpenPrescriptionCommand { get; }
+    public ICommand OpenQuickViewProductCommand { get; }
+    public ICommand AddQuickViewProductCommand { get; }
     public ICommand SaveProductEditCommand { get; }
     public ObservableCollection<UtilityNavigationItem> DesktopNavItems { get; }
     public ObservableCollection<UtilityNavigationItem> SideNavigationItems { get; }
@@ -390,11 +431,19 @@ public partial class RootLayout : ContentView
     {
         ProductCard.EditRequested -= OnProductEditRequested;
         ProductCard.EditRequested += OnProductEditRequested;
+        ProductCard.QuickViewRequested -= OnProductQuickViewRequested;
+        ProductCard.QuickViewRequested += OnProductQuickViewRequested;
+        ProductCard.ProductOpenRequested -= OnProductOpenRequested;
+        ProductCard.ProductOpenRequested += OnProductOpenRequested;
         if (Application.Current is { } app)
         {
             app.RequestedThemeChanged -= OnRequestedThemeChanged;
             app.RequestedThemeChanged += OnRequestedThemeChanged;
         }
+        SnapPrescription.OpenRequested -= OnPrescriptionOpenRequested;
+        SnapPrescription.OpenRequested += OnPrescriptionOpenRequested;
+        DesktopDataModeState.ModeChanged -= OnDesktopDataModeChanged;
+        DesktopDataModeState.ModeChanged += OnDesktopDataModeChanged;
         UpdateChromeContext();
         if (!_navigationEventsSubscribed)
         {
@@ -432,11 +481,16 @@ public partial class RootLayout : ContentView
         }
         UpdateNavigationItems();
         NotifyUserStateChanged();
+        await RefreshOfflineSyncStatusAsync();
     }
 
     private void OnUnloaded(object? sender, EventArgs args)
     {
         ProductCard.EditRequested -= OnProductEditRequested;
+        ProductCard.QuickViewRequested -= OnProductQuickViewRequested;
+        ProductCard.ProductOpenRequested -= OnProductOpenRequested;
+        SnapPrescription.OpenRequested -= OnPrescriptionOpenRequested;
+        DesktopDataModeState.ModeChanged -= OnDesktopDataModeChanged;
         if (Application.Current is { } app)
             app.RequestedThemeChanged -= OnRequestedThemeChanged;
         if (!_navigationEventsSubscribed)
@@ -444,6 +498,123 @@ public partial class RootLayout : ContentView
         CommerceSessionState.CurrentUserChanged -= OnCurrentUserChanged;
         _navigationEventsSubscribed = false;
     }
+
+    private void OnPrescriptionOpenRequested(object? sender, EventArgs args) =>
+        MainThread.BeginInvokeOnMainThread(() => GlobalSnapPrescription.IsOpen = true);
+
+    private void OnProductQuickViewRequested(object? sender, DiscoveryProduct product) =>
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            QuickViewProduct = product;
+            QuickViewPriceFeedback.Reset();
+            IsProductQuickViewOpen = true;
+        });
+
+    private async void OnProductOpenRequested(object? sender, DiscoveryProduct product)
+    {
+        if (string.IsNullOrWhiteSpace(product.Id))
+            return;
+        IsProductQuickViewOpen = false;
+        await NavigateToAsync($"/products/{Uri.EscapeDataString(product.Id)}");
+    }
+
+    public bool IsProductQuickViewOpen
+    {
+        get => (bool)GetValue(IsProductQuickViewOpenProperty);
+        set => SetValue(IsProductQuickViewOpenProperty, value);
+    }
+    public DiscoveryProduct? QuickViewProduct
+    {
+        get => _quickViewProduct;
+        private set
+        {
+            if (ReferenceEquals(_quickViewProduct, value))
+                return;
+            _quickViewProduct = value;
+            OnPropertyChanged(nameof(QuickViewProduct));
+            OnPropertyChanged(nameof(QuickViewProductName));
+            OnPropertyChanged(nameof(QuickViewProductDescription));
+            OnPropertyChanged(nameof(QuickViewProductId));
+            OnPropertyChanged(nameof(QuickViewPriceText));
+            OnPropertyChanged(nameof(QuickViewProductImageSource));
+            OnPropertyChanged(nameof(HasQuickViewProductImage));
+            OnPropertyChanged(nameof(QuickViewActionText));
+            OnPropertyChanged(nameof(CanOrderQuickViewProduct));
+        }
+    }
+    public string QuickViewProductName => QuickViewProduct?.Name ?? "Product details";
+    public string QuickViewProductDescription
+    {
+        get
+        {
+            var description = QuickViewProduct?.Description;
+            if (string.IsNullOrWhiteSpace(description))
+                return "No description available for this product.";
+
+            var plainText = WebUtility.HtmlDecode(HtmlTagPattern.Replace(description, " "));
+            return string.IsNullOrWhiteSpace(plainText)
+                ? "No description available for this product."
+                : plainText.Trim();
+        }
+    }
+    public string QuickViewProductId => QuickViewProduct?.Id ?? string.Empty;
+    public string QuickViewPriceText => QuickViewProduct?.PriceText(CurrentUserRole) ?? string.Empty;
+    public string QuickViewActionText => IsControlledProduct(QuickViewProduct) ? "Speak to Rep" : "Add to Cart";
+    public bool CanOrderQuickViewProduct => QuickViewProduct?.InStock == true;
+    public bool HasQuickViewProductImage => !string.IsNullOrWhiteSpace(QuickViewProduct?.ImageUrl);
+    public ImageSource? QuickViewProductImageSource
+    {
+        get
+        {
+            var imageUrl = QuickViewProduct?.ImageUrl;
+            if (string.IsNullOrWhiteSpace(imageUrl))
+                return null;
+            if (Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+                return CachedImage.CreateUriSource(uri);
+            if (Uri.TryCreate(ApiBaseUrl, UriKind.Absolute, out var baseUri)
+                && (baseUri.Scheme == Uri.UriSchemeHttps || baseUri.Scheme == Uri.UriSchemeHttp))
+                return CachedImage.CreateUriSource(new Uri(baseUri, imageUrl));
+            return ImageSource.FromFile(imageUrl);
+        }
+    }
+
+    private async Task OpenQuickViewProductAsync()
+    {
+        var productId = QuickViewProduct?.Id;
+        if (string.IsNullOrWhiteSpace(productId))
+            return;
+        IsProductQuickViewOpen = false;
+        await NavigateToAsync($"/products/{Uri.EscapeDataString(productId)}");
+    }
+
+    private async Task AddQuickViewProductAsync()
+    {
+        var product = QuickViewProduct;
+        if (product is null || !product.InStock)
+            return;
+        if (IsControlledProduct(product))
+        {
+            var message = Uri.EscapeDataString(
+                $"Hello, I'd like to consult on the controlled medicine: {product.Name}. Please guide me on how to proceed.");
+            try
+            {
+                await Launcher.Default.OpenAsync($"{AppEnvironment.WhatsAppUrl}?text={message}");
+            }
+            catch (Exception exception) when (exception is FeatureNotSupportedException or UriFormatException or InvalidOperationException)
+            {
+                ShowNotification("Contact unavailable", exception.Message);
+            }
+            return;
+        }
+        CommerceCartState.Shared?.Add(product);
+        IsProductQuickViewOpen = false;
+        ShowNotification("Added to cart", product.Name);
+    }
+
+    private static bool IsControlledProduct(DiscoveryProduct? product) =>
+        string.Equals(product?.RegulatoryClassification, "Controlled Medicine", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(product?.RegulatoryClassification, "controlled", StringComparison.OrdinalIgnoreCase);
 
     private void OnProductEditRequested(ProductCard card)
     {
@@ -536,7 +707,14 @@ public partial class RootLayout : ContentView
             || route.Equals("/products", StringComparison.OrdinalIgnoreCase)
             || route.StartsWith("/products/", StringComparison.OrdinalIgnoreCase)
             || route.StartsWith("/supermarket", StringComparison.OrdinalIgnoreCase);
-        var isInventoryPage = route.StartsWith("/inventory/", StringComparison.OrdinalIgnoreCase)
+        return isSearchPage && !IsInventoryPage(route);
+    }
+
+    private static bool IsInventoryPage(string path)
+    {
+        var route = path.Split('?', '#')[0];
+        return route.Equals("/inventory", StringComparison.OrdinalIgnoreCase)
+            || route.StartsWith("/inventory/", StringComparison.OrdinalIgnoreCase)
             || route.StartsWith("/stock", StringComparison.OrdinalIgnoreCase)
             || route.StartsWith("/sales", StringComparison.OrdinalIgnoreCase)
             || route.StartsWith("/multisales", StringComparison.OrdinalIgnoreCase)
@@ -544,7 +722,6 @@ public partial class RootLayout : ContentView
             || route.StartsWith("/expenses", StringComparison.OrdinalIgnoreCase)
             || route.StartsWith("/vitals", StringComparison.OrdinalIgnoreCase)
             || route.StartsWith("/staff", StringComparison.OrdinalIgnoreCase);
-        return isSearchPage && !isInventoryPage;
     }
 
     private void NotifyUserStateChanged()
@@ -555,6 +732,7 @@ public partial class RootLayout : ContentView
         OnPropertyChanged(nameof(CurrentUserName));
         OnPropertyChanged(nameof(CurrentUserRole));
         OnPropertyChanged(nameof(CurrentUserId));
+        OnPropertyChanged(nameof(QuickViewPriceText));
         OnPropertyChanged(nameof(IsDesktopDefaultStaffAccount));
         OnPropertyChanged(nameof(CurrentUserAvatarUrl));
         OnPropertyChanged(nameof(CurrentUserInitials));
@@ -609,7 +787,61 @@ public partial class RootLayout : ContentView
         UpdateItemsActiveState();
         OnPropertyChanged(nameof(ShowMobileSearchButton));
         OnPropertyChanged(nameof(ShowDesktopHeaderSearch));
+        OnPropertyChanged(nameof(ShowDrawerQuickFind));
         OnPropertyChanged(nameof(ShowAdvert));
+        OnPropertyChanged(nameof(ShowDesktopDataModeToggle));
+        OnPropertyChanged(nameof(ShowOfflineSyncStatus));
+        OnPropertyChanged(nameof(ShowAdvertBanner));
+        OnPropertyChanged(nameof(DesktopDataModeButtonText));
+    }
+
+    private static bool IsDesktopDataModePage(string path) =>
+        IsPathOrDescendant(path, "/sales")
+        || IsPathOrDescendant(path, "/stock")
+        || IsPathOrDescendant(path, "/count")
+        || IsPathOrDescendant(path, "/expenses");
+
+    private static bool IsPathOrDescendant(string path, string root) =>
+        path.Equals(root, StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith(root + "/", StringComparison.OrdinalIgnoreCase);
+
+    private void OnDesktopDataModeChanged(object? sender, EventArgs args)
+    {
+        void Update()
+        {
+            UpdateChromeContext();
+            _ = RefreshOfflineSyncStatusAsync();
+        }
+
+        if (MainThread.IsMainThread)
+            Update();
+        else
+            MainThread.BeginInvokeOnMainThread(Update);
+    }
+
+    private async Task RefreshOfflineSyncStatusAsync()
+    {
+        if (!ShowOfflineSyncStatus)
+        {
+            OfflineSyncStatusText = "Offline";
+            OnPropertyChanged(nameof(OfflineSyncStatusText));
+            return;
+        }
+
+#if WINDOWS
+        try
+        {
+            var lastSync = await DesktopSyncDatabase.GetLatestModelSyncAtUtcAsync();
+            OfflineSyncStatusText = lastSync is null
+                ? "Offline · No local database sync completed yet"
+                : $"Offline · Last sync {lastSync.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)}";
+        }
+        catch (InvalidOperationException exception)
+        {
+            OfflineSyncStatusText = $"Offline · Sync status unavailable: {exception.Message}";
+        }
+#endif
+        OnPropertyChanged(nameof(OfflineSyncStatusText));
     }
 
     private static ScrollView? FindScrollView(View? view)
@@ -837,11 +1069,23 @@ public partial class RootLayout : ContentView
             "/account" => "nav_account",
             "/cart" => "nav_cart",
             "/settings" => "nav_settings",
-            "/products" or "/stock" or "/stock/products" => "nav_products",
-            "/sales" or "/sales/all" => "nav_sales",
+            "/products" => "nav_products",
+            "/help" => "nav_help",
+            "/privacy" => "nav_privacy",
+            "/terms" => "nav_terms",
+            "/stock" => "nav_stock",
+            "/stock/products" => "nav_inventory_products",
+            "/sales" => "nav_sales",
+            "/sales/all" => "nav_sales_history",
             "/count" => "nav_count",
+            "/vitals" => "nav_vitals",
             "/expenses" => "nav_expenses",
-            "/inventory/analytics" or "/admin/analytics" => "nav_analytics",
+            "/staff" => "nav_staff",
+            "/inventory/analytics" => "nav_inventory_analytics",
+            "/admin" => "nav_admin",
+            "/admin/analytics" => "nav_admin_analytics",
+            "/stock/all" => "nav_stock_history",
+            "/sheet" => "nav_data_sheet",
             "/sync" => "nav_sync",
             _ => "nav_more"
         };
