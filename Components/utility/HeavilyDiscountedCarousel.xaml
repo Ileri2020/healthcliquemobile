@@ -8,8 +8,7 @@
     <VerticalStackLayout Padding="0,14" Spacing="12"
                          IsVisible="{Binding ShouldShow, Source={x:Reference Root}}"
                          BackgroundColor="{AppThemeBinding Light={StaticResource ThemeAccentLight}, Dark={StaticResource ThemeAccentDark}}">
-        <ui:TailwindFlexLayout Direction="Column" Wrap="Wrap" Gap="{StaticResource TWSpacing6}" Padding="14,0"
-                               ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <VerticalStackLayout Spacing="12" Padding="14,0">
             <VerticalStackLayout Spacing="4">
                 <Label Text="RAPID SALE" FontSize="13" FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeAccentForegroundLight}, Dark={StaticResource ThemeAccentForegroundDark}}" />
@@ -18,15 +17,15 @@
                 <Label Text="Authentic medical supplies at clearance prices. Limited quantities available — move fast!"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             </VerticalStackLayout>
-            <ui:TailwindFlexLayout Direction="Row" Wrap="Wrap" Gap="{StaticResource TWSpacing2}">
+            <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center">
                 <ui:Button Text="View All Deals" Variant="Ghost"
                            Command="{Binding NavigateCommand, Source={x:Reference Root}}"
                            CommandParameter="/store?discounted=true" />
                 <ui:Button Text="List for Rapid Sale"
                            IsVisible="{Binding IsProfessional, Source={x:Reference Root}}"
                            Command="{Binding OpenManageCommand, Source={x:Reference Root}}" />
-            </ui:TailwindFlexLayout>
-        </ui:TailwindFlexLayout>
+            </FlexLayout>
+        </VerticalStackLayout>
         <VerticalStackLayout IsVisible="{Binding IsLoading, Source={x:Reference Root}}"
                              Spacing="0" ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto">
             <HorizontalStackLayout HeightRequest="340" Spacing="16" Padding="16,0">
