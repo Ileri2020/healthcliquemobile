@@ -40,7 +40,11 @@ public partial class Footer : ContentView
         });
         ToggleAffiliateCommand = new Command(() => IsAffiliateFormOpen = !IsAffiliateFormOpen);
         AffiliateCommand = new Command(async () => await ApplyForAffiliateAsync(), () => !IsLoading);
-        Loaded += async (_, _) => await LoadCategoriesAsync();
+        Loaded += async (_, _) =>
+        {
+            Dispatcher.Dispatch(() => { if (IsLoaded && Width > 0) ApplyResponsiveLayout(Width); });
+            await LoadCategoriesAsync();
+        };
     }
 
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
@@ -63,9 +67,27 @@ public partial class Footer : ContentView
     public event Action<object?, DiscoveryCategory>? CategorySelected;
     public event Action<object?, Exception>? RequestFailed;
 
+    private bool _responsiveUpdateQueued;
+    private double _pendingLayoutWidth;
+    private double _lastLayoutWidth = double.NaN;
+
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
+        if (width <= 0 || width == _lastLayoutWidth) return;
+        _pendingLayoutWidth = width;
+        if (_responsiveUpdateQueued) return;
+        _responsiveUpdateQueued = true;
+        Dispatcher.Dispatch(() =>
+        {
+            _responsiveUpdateQueued = false;
+            if (IsLoaded) ApplyResponsiveLayout(_pendingLayoutWidth);
+        });
+    }
+
+    private void ApplyResponsiveLayout(double width)
+    {
+        _lastLayoutWidth = width;
         if (width <= 0)
             return;
 

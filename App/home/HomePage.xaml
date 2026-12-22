@@ -11,7 +11,7 @@
 
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/home" IsFullBleedContent="True">
         <Grid>
-            <ScrollView x:Name="HomeScroll"
+            <app:RouteScrollView x:Name="HomeScroll"
                     Orientation="Vertical"
                     VerticalOptions="Fill"
                     HorizontalOptions="Fill"
@@ -54,7 +54,7 @@
 
                     <utility:Features x:Name="HomeFeatures" />
                 </VerticalStackLayout>
-            </ScrollView>
+            </app:RouteScrollView>
 
             <!-- Fixed quick contact actions, anchored to the window corners. -->
             <VerticalStackLayout Spacing="8" HorizontalOptions="Start" VerticalOptions="End" Margin="24,24,0,24">

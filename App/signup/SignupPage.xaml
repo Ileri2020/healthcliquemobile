@@ -8,7 +8,7 @@
              Title="Create account"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/signup">
-        <ScrollView>
+        <app:RouteScrollView>
             <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing3}" HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-md mx-auto px-4 py-8 md:py-12">
                 <Border Padding="0"
@@ -20,6 +20,6 @@
                     <utility:Signup x:Name="SignupForm" />
                 </Border>
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

@@ -98,6 +98,7 @@ public sealed class TailwindGrid : Grid
     private void Reflow(int columns)
     {
         if (_layoutReady && columns == _activeColumns) return;
+        EEE.ClientApp.UiPerformance.Grid();
         _layoutReady = true;
         _activeColumns = columns;
         var items = Children.OfType<View>().ToArray();

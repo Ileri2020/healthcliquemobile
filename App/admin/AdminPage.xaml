@@ -9,11 +9,11 @@
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <Grid>
         <app:RouteLayout x:Name="PageLayout" CurrentPath="/admin">
-            <ScrollView>
+            <app:RouteScrollView>
                 <VerticalStackLayout x:Name="Workspace" Padding="0" Spacing="{StaticResource TWSpacing4}"
                                      HorizontalOptions="Center"
                                      ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-8" />
-            </ScrollView>
+            </app:RouteScrollView>
         </app:RouteLayout>
         <utility:CartDetailsDialog x:Name="OrderDetailsDialog"
                                    ShowTrigger="False"

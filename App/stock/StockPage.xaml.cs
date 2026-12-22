@@ -37,6 +37,7 @@ public partial class StockPage : RoutedView, IQueryAttributable
     private Picker? _countSort;
     private Label? _countPageStatus;
     private int _countPage = 1;
+    private int _renderVersion;
 
     public StockPage()
     {
@@ -58,31 +59,35 @@ public partial class StockPage : RoutedView, IQueryAttributable
 
     private async Task RenderAsync()
     {
-        Workspace.Children.Clear();
+        var version = ++_renderVersion;
+        Workspace.IsVisible = false;
+        AccessLoading.IsVisible = AccessLoading.IsRunning = true;
         AddHeading(GetPageTitle(), $"Connected to the {AppEnvironment.Name} inventory service.");
         AddNavigation();
         try
         {
-            AddMessage("Checking inventory access...");
             var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
+            if (version != _renderVersion) return;
+            Workspace.Children.Clear();
+            Workspace.IsVisible = true;
             if (user is null
                 || (!string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase)
                     && !string.Equals(user.Role, "staff", StringComparison.OrdinalIgnoreCase)))
             {
-                Workspace.Children.Clear();
                 AddHeading("Stock", "Stock management is available to signed-in staff and administrators.");
+                WorkspaceNavigation.IsVisible = false;
                 Workspace.Children.Add(CreateButton("Open my account", async () => await PageLayout.NavigateToAsync("/account")));
                 return;
             }
             if (!string.IsNullOrWhiteSpace(_editId) && !string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase))
             {
-                Workspace.Children.Clear();
                 AddHeading("Stock", "Only administrators can edit saved stock purchases.");
+                WorkspaceNavigation.IsVisible = true;
                 AddNavigation();
                 return;
             }
 
-            Workspace.Children.Clear();
+            WorkspaceNavigation.IsVisible = true;
             AddHeading(GetPageTitle(), $"Connected to the {AppEnvironment.Name} inventory service.");
             AddNavigation();
             if (_path.Equals("products", StringComparison.OrdinalIgnoreCase))
@@ -100,10 +105,17 @@ public partial class StockPage : RoutedView, IQueryAttributable
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
+            if (version != _renderVersion) return;
             Workspace.Children.Clear();
+            Workspace.IsVisible = true;
+            WorkspaceNavigation.IsVisible = true;
             AddHeading(GetPageTitle(), "The inventory service could not complete this request.");
             AddMessage(exception.Message, true);
             AddNavigation();
+        }
+        finally
+        {
+            if (version == _renderVersion) AccessLoading.IsVisible = AccessLoading.IsRunning = false;
         }
     }
 
@@ -117,13 +129,14 @@ public partial class StockPage : RoutedView, IQueryAttributable
 
     private void AddNavigation()
     {
+        if (WorkspaceNavigation.Content is not null) return;
         var links = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         links.Children.Add(CreateButton("New purchase", async () => await PageLayout.NavigateToAsync("/stock")));
         links.Children.Add(CreateButton("History", async () => await PageLayout.NavigateToAsync("/stock/all")));
         links.Children.Add(CreateButton("Products", async () => await PageLayout.NavigateToAsync("/stock/products")));
         links.Children.Add(CreateButton("Stock count", async () => await PageLayout.NavigateToAsync("/stock/count")));
         links.Children.Add(CreateButton("Count history", async () => await PageLayout.NavigateToAsync("/stock/count/all")));
-        Workspace.Children.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = TailwindScale.Space(12) });
+        WorkspaceNavigation.Content = new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = links, HeightRequest = TailwindScale.Space(12) };
     }
 
     private async Task RenderStockFormAsync(string? editId)
@@ -1234,8 +1247,8 @@ public partial class StockPage : RoutedView, IQueryAttributable
 
     private void AddHeading(string title, string subtitle)
     {
-        Workspace.Children.Add(CreateLabel(title, 28, true));
-        Workspace.Children.Add(CreateLabel(subtitle));
+        WorkspaceTitle.Text = title;
+        WorkspaceSubtitle.Text = subtitle;
     }
 
     private void AddMessage(string text, bool isError = false) =>

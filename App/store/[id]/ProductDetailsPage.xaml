@@ -9,7 +9,7 @@
              Title="Product"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/products">
-        <ScrollView>
+        <app:RouteScrollView>
             <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing6}"
                                  HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-8 md:px-8 md:py-16">
@@ -155,6 +155,6 @@
                                  Title="Similar Products"
                                  UserRole="visitor" />
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

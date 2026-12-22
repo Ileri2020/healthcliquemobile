@@ -7,12 +7,12 @@
              Title="Database sync"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/sync">
-        <ScrollView>
+        <app:RouteScrollView>
             <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing3}" HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-8 md:px-8">
                 <VerticalStackLayout x:Name="Workspace" Spacing="{StaticResource TWSpacing3}" />
                 <VerticalStackLayout x:Name="ConflictWorkspace" Spacing="{StaticResource TWSpacing3}" />
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

@@ -18,6 +18,7 @@ public partial class SalesPage : RoutedView, IQueryAttributable
     private string? _queryTo;
     private DateTime _selectedDate = DateTime.Today;
     private DateTime? _rangeTo;
+    private int _renderVersion;
     public SalesPage()
     {
         InitializeComponent();
@@ -41,32 +42,35 @@ public partial class SalesPage : RoutedView, IQueryAttributable
 
     private async Task RenderAsync()
     {
+        var version = ++_renderVersion;
+        Workspace.IsVisible = false;
+        AccessLoading.IsVisible = AccessLoading.IsRunning = true;
+        AddHeading(GetPageTitle(), "Track daily and range-based sales.");
+        AddNavigation();
         try
         {
-            Workspace.Children.Clear();
-            AddHeading("Sales", "Track daily and range-based sales.");
-            AddNavigation();
-            AddMessage("Checking inventory access...");
-
             var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
+            if (version != _renderVersion) return;
+            Workspace.Children.Clear();
+            Workspace.IsVisible = true;
             if (user is null
                 || (!string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase)
                     && !string.Equals(user.Role, "staff", StringComparison.OrdinalIgnoreCase)))
             {
-                Workspace.Children.Clear();
                 AddHeading("Sales", "Sales is available to signed-in staff and administrators.");
+                WorkspaceNavigation.IsVisible = false;
                 Workspace.Children.Add(CreateButton("Open my account", async () => await PageLayout.NavigateToAsync("/account")));
                 return;
             }
             if (!string.IsNullOrWhiteSpace(_editId) && !string.Equals(user.Role, "admin", StringComparison.OrdinalIgnoreCase))
             {
-                Workspace.Children.Clear();
                 AddHeading("Sales", "Only administrators can edit saved sales.");
+                WorkspaceNavigation.IsVisible = true;
                 AddNavigation();
                 return;
             }
 
-            Workspace.Children.Clear();
+            WorkspaceNavigation.IsVisible = true;
             AddHeading(GetPageTitle(), "Track daily and range-based sales.");
             AddNavigation();
             if (string.Equals(_path, "daily", StringComparison.OrdinalIgnoreCase))
@@ -84,10 +88,17 @@ public partial class SalesPage : RoutedView, IQueryAttributable
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
         {
+            if (version != _renderVersion) return;
             Workspace.Children.Clear();
+            Workspace.IsVisible = true;
+            WorkspaceNavigation.IsVisible = true;
             AddHeading(GetPageTitle(), "The inventory service could not complete this request.");
             AddMessage(exception.Message, true);
             AddNavigation();
+        }
+        finally
+        {
+            if (version == _renderVersion) AccessLoading.IsVisible = AccessLoading.IsRunning = false;
         }
     }
 
@@ -100,18 +111,19 @@ public partial class SalesPage : RoutedView, IQueryAttributable
 
     private void AddNavigation()
     {
+        if (WorkspaceNavigation.Content is not null) return;
         var links = new HorizontalStackLayout { Spacing = TailwindScale.Space(2) };
         AddNavigationButton(links, "New sale", async () => await PageLayout.NavigateToAsync("/sales"));
         AddNavigationButton(links, "Today's sales", async () => await PageLayout.NavigateToAsync($"/sales/daily?date={DateTime.Today:yyyy-MM-dd}"));
         AddNavigationButton(links, "View sales", async () => await PageLayout.NavigateToAsync("/sales/all"));
         AddNavigationButton(links, "Unstocked", async () => await PageLayout.NavigateToAsync("/sales/unstocked"));
-        Workspace.Children.Add(new ScrollView
+        WorkspaceNavigation.Content = new ScrollView
         {
             Orientation = ScrollOrientation.Horizontal,
             Content = links,
             HeightRequest = TailwindScale.Space(11),
             HorizontalScrollBarVisibility = ScrollBarVisibility.Never
-        });
+        };
     }
 
     private async Task RenderSaleFormAsync(string? editId)
@@ -773,8 +785,8 @@ public partial class SalesPage : RoutedView, IQueryAttributable
 
     private void AddHeading(string title, string subtitle)
     {
-        Workspace.Children.Add(CreateLabel(title, 28, true));
-        Workspace.Children.Add(CreateLabel(subtitle));
+        WorkspaceTitle.Text = title;
+        WorkspaceSubtitle.Text = subtitle;
     }
 
     private void AddMessage(string text, bool isError = false) =>

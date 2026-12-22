@@ -85,7 +85,7 @@ public abstract class StaticInfoPage : RoutedView
         PageLayout = new RouteLayout
         {
             CurrentPath = path,
-            PageContent = new ScrollView { Content = _content }
+            PageContent = new RouteScrollView { Body = _content }
         };
         Content = PageLayout;
     }

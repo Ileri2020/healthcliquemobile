@@ -8,7 +8,7 @@
              x:Name="SettingsRoot"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/settings">
-        <ScrollView>
+        <app:RouteScrollView>
             <VerticalStackLayout Padding="{StaticResource TWPadding4}" Spacing="{StaticResource TWSpacing4}"
                                  HorizontalOptions="Center" MaximumWidthRequest="760">
                 <VerticalStackLayout Spacing="{StaticResource TWSpacing1}">
@@ -78,6 +78,6 @@
                        FontSize="{StaticResource TWTextXs}"
                        TextColor="{AppThemeBinding Light={StaticResource ThemeMutedForegroundLight}, Dark={StaticResource ThemeMutedForegroundDark}}" />
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

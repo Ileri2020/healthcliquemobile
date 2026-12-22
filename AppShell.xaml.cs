@@ -13,6 +13,8 @@ public partial class AppShell : ContentPage
     private readonly Stack<string> _history = new();
     private RouteLayout? _activeLayout;
     private bool _navigating;
+    private static readonly HashSet<string> CachedRoutes = new(StringComparer.OrdinalIgnoreCase)
+        { "home", "store", "blog", "about", "help" };
 
     public static AppShell? Current { get; private set; }
     public string CurrentRoute { get; private set; } = string.Empty;
@@ -41,9 +43,11 @@ public partial class AppShell : ContentPage
         _services = services;
         InitializeComponent();
         Current = this;
-        SharedLayout.CategorySelected += (_, category) => _activeLayout?.RaiseCategorySelected(category);
         SharedLayout.NavigationFailed += (_, exception) => _activeLayout?.RaiseNavigationFailed(exception);
         ShowRoute("smoke", false);
+        // Home contains deferred, native carousel content. Construct it on first
+        // navigation so its lifecycle starts with the active visual tree.
+        Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(3), () => PrepareRoute("store", "blog"));
     }
 
     public Task NavigateAsync(string route)
@@ -60,19 +64,15 @@ public partial class AppShell : ContentPage
         {
             var target = route.TrimStart('/');
             if (target.Length == 0) target = "home";
+            if (string.Equals(CurrentRoute, target, StringComparison.OrdinalIgnoreCase)) return;
             var parts = target.Split('?', 2);
             var name = parts[0].Trim('/');
-            if (name == "smoke" && !_views.ContainsKey(name))
-                _views[name] = CreateSmokeView();
-
-            if (!_views.TryGetValue(name, out var view))
-            {
-                if (!Routes.TryGetValue(name, out var type))
-                    throw new InvalidOperationException($"Unknown app route: {name}");
-                view = (RoutedView)_services.GetRequiredService(type);
-                _views[name] = view;
-            }
-            if (view.Content is not RouteLayout layout)
+            var measurement = UiPerformance.BeginNavigation(name);
+            var sameRoute = string.Equals(CurrentRoute.Split('?')[0], name, StringComparison.OrdinalIgnoreCase);
+            var view = sameRoute && SharedLayout.PageContent is RoutedView active ? active : GetRouteView(name);
+            measurement?.MarkConstructed();
+            var layout = FindRouteLayout(view);
+            if (layout is null)
                 throw new InvalidOperationException($"Route '{name}' has no route layout.");
 
             var query = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
@@ -98,8 +98,41 @@ public partial class AppShell : ContentPage
             SharedLayout.IsFullBleedContent = layout.IsFullBleedContent;
             if (!ReferenceEquals(SharedLayout.PageContent, view))
                 SharedLayout.PageContent = view;
+            measurement?.Observe(view);
         }
         finally { _navigating = false; }
+    }
+
+    private RoutedView GetRouteView(string name)
+    {
+        if (_views.TryGetValue(name, out var cached)) return cached;
+        if (name.Equals("smoke", StringComparison.OrdinalIgnoreCase))
+            return _views[name] = CreateSmokeView();
+        if (!Routes.TryGetValue(name, out var type))
+            throw new InvalidOperationException($"Unknown app route: {name}");
+        var view = (RoutedView)_services.GetRequiredService(type);
+        if (CachedRoutes.Contains(name)) _views[name] = view;
+        return view;
+    }
+
+    private void PrepareRoute(params string[] names)
+    {
+        if (names.Length == 0 || CurrentRoute != "smoke" || _navigating) return;
+        try { _ = GetRouteView(names[0]); }
+        catch (Exception exception) { UiPerformance.Note($"Route preparation failed: {exception.Message}"); }
+        if (names.Length > 1)
+            Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(2), () => PrepareRoute(names[1..]));
+    }
+
+    private static RouteLayout? FindRouteLayout(View? view)
+    {
+        if (view is RouteLayout route) return route;
+        if (view is ContentView content) return FindRouteLayout(content.Content);
+        if (view is Border border) return FindRouteLayout(border.Content);
+        if (view is Layout layout)
+            foreach (var child in layout.Children.OfType<View>())
+                if (FindRouteLayout(child) is { } found) return found;
+        return null;
     }
 
     internal void UpdateRouteLayout(RouteLayout layout)
@@ -108,6 +141,9 @@ public partial class AppShell : ContentPage
         SharedLayout.CurrentPath = layout.CurrentPath;
         SharedLayout.IsFullBleedContent = layout.IsFullBleedContent;
     }
+
+    internal void SelectFooterCategory(DiscoveryCategory category) =>
+        _activeLayout?.RaiseCategorySelected(category);
 
     protected override bool OnBackButtonPressed()
     {
@@ -137,7 +173,7 @@ public partial class AppShell : ContentPage
             Content = new RouteLayout
             {
                 CurrentPath = "/home", IsFullBleedContent = true,
-                PageContent = new ScrollView { Content = content }
+                PageContent = new RouteScrollView { Body = content }
             }
         };
     }

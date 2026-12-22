@@ -8,7 +8,21 @@ public sealed class RouteLayout : ContentView
 {
     public static readonly BindableProperty PageContentProperty = BindableProperty.Create(
         nameof(PageContent), typeof(View), typeof(RouteLayout),
-        propertyChanged: (owner, _, value) => ((RouteLayout)owner).Content = (View?)value);
+        propertyChanged: (owner, _, value) =>
+        {
+            var route = (RouteLayout)owner;
+            if (value is View view) ConfigureScroll(view, route);
+            route.Content = (View?)value;
+        });
+
+    private static void ConfigureScroll(View view, RouteLayout route)
+    {
+        if (view is RouteScrollView scroll) { scroll.Configure(route); return; }
+        if (view is ContentView { Content: View content }) ConfigureScroll(content, route);
+        else if (view is Border { Content: View borderContent }) ConfigureScroll(borderContent, route);
+        else if (view is Layout layout)
+            foreach (var child in layout.Children.OfType<View>()) ConfigureScroll(child, route);
+    }
 
     public static readonly BindableProperty CurrentPathProperty = BindableProperty.Create(
         nameof(CurrentPath), typeof(string), typeof(RouteLayout), "/",

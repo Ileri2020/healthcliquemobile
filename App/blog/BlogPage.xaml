@@ -7,7 +7,7 @@
              x:Class="EEE.ClientApp.Pages.BlogPage"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/blog" IsFullBleedContent="True">
-        <ScrollView x:Name="BlogScroll" VerticalScrollBarVisibility="Always">
+        <app:RouteScrollView x:Name="BlogScroll" VerticalScrollBarVisibility="Always">
             <VerticalStackLayout Padding="0" Spacing="32" HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-10 md:px-8">
                 <VerticalStackLayout Spacing="12" HorizontalOptions="Center"
@@ -42,6 +42,6 @@
                     <utility:Posts x:Name="PostList" Grid.Column="1" Category="General" VerticalOptions="Start" />
                 </ui:ResponsiveGrid>
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

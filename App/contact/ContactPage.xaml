@@ -7,7 +7,7 @@
              x:Class="EEE.ClientApp.Pages.ContactPage"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/contact" IsFullBleedContent="True">
-        <ScrollView VerticalScrollBarVisibility="Always">
+        <app:RouteScrollView VerticalScrollBarVisibility="Always">
             <VerticalStackLayout Padding="0"
                                  Spacing="{StaticResource TWSpacing6}"
                                  HorizontalOptions="Center"
@@ -117,6 +117,6 @@
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

@@ -8,7 +8,7 @@
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
 
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/about" IsFullBleedContent="True">
-        <ScrollView VerticalScrollBarVisibility="Always" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeBackgroundDark}}">
+        <app:RouteScrollView VerticalScrollBarVisibility="Always" BackgroundColor="{AppThemeBinding Light={StaticResource ThemeMutedLight}, Dark={StaticResource ThemeBackgroundDark}}">
             <VerticalStackLayout Spacing="0" Padding="0" HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-5xl mx-auto px-4 py-12 md:px-8 gap-12">
 
@@ -450,6 +450,6 @@
                 </VerticalStackLayout>
 
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

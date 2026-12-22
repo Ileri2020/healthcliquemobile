@@ -175,6 +175,7 @@ public static class TailwindStyle
                     && _appliedWindowWidth == width && _appliedWindowHeight == windowHeight)
                     return;
 
+                EEE.ClientApp.UiPerformance.Style();
                 // Restore the original values when the class list or active breakpoint changes.
                 // A size notification alone must not reset the entire visual element.
                 if (!sameStyle)

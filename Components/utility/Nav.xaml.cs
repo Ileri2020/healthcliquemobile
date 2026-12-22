@@ -48,21 +48,24 @@ public partial class Nav : ContentView
 
     private void RefreshVisibleItems()
     {
-        PrimaryItems.Clear();
-        OverflowItems.Clear();
-        if (Items is not null)
-        {
-            var primaryItems = Items.Take(PrimaryItemLimit).ToList();
-
-            var primarySet = primaryItems.ToHashSet();
-            foreach (var item in primaryItems)
-                PrimaryItems.Add(item);
-            foreach (var item in Items.Where(item => !primarySet.Contains(item)))
-                OverflowItems.Add(item);
-        }
+        var items = Items?.ToArray() ?? [];
+        SyncItems(PrimaryItems, items.Take(PrimaryItemLimit).ToArray());
+        SyncItems(OverflowItems, items.Skip(PrimaryItemLimit).ToArray());
         OnPropertyChanged(nameof(HasOverflowItems));
         OnPropertyChanged(nameof(HasActiveOverflowItem));
         IsOverflowOpen = false;
+    }
+
+    private static void SyncItems(ObservableCollection<UtilityNavigationItem> target, UtilityNavigationItem[] source)
+    {
+        for (var i = 0; i < source.Length; i++)
+        {
+            if (i < target.Count && ReferenceEquals(target[i], source[i])) continue;
+            var existing = target.IndexOf(source[i]);
+            if (existing >= 0) target.Move(existing, i);
+            else target.Insert(i, source[i]);
+        }
+        while (target.Count > source.Length) target.RemoveAt(target.Count - 1);
     }
 
     public void UpdateActiveStates()

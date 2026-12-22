@@ -87,6 +87,7 @@ public sealed class ResponsiveGrid : Grid
             targetColumns = isCompact ? CompactColumns : _columnWidths.Count;
         if (_isCompact == isCompact && _lastColumns == targetColumns)
             return;
+        EEE.ClientApp.UiPerformance.Grid();
 
         _isCompact = isCompact;
         _lastColumns = targetColumns;

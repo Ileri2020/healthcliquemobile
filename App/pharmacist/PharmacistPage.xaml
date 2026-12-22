@@ -8,7 +8,7 @@
              x:Name="Root"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/pharmacist" IsFullBleedContent="True">
-        <ScrollView VerticalScrollBarVisibility="Always">
+        <app:RouteScrollView VerticalScrollBarVisibility="Always">
             <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing4}"
                                  HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-8 md:px-8">
@@ -52,6 +52,6 @@
                                Command="{Binding OpenWhatsAppCommand, Source={x:Reference Root}}" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

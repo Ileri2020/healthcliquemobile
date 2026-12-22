@@ -7,7 +7,7 @@
              x:Class="EEE.ClientApp.Pages.LoginPage"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/login">
-        <ScrollView>
+        <app:RouteScrollView>
             <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing3}" HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-md mx-auto px-4 py-8 md:py-12">
                 <Border Padding="0"
@@ -20,6 +20,6 @@
                 </Border>
                 <utility:GoogleSignIn />
             </VerticalStackLayout>
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

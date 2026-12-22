@@ -61,7 +61,11 @@ public partial class Hero : ContentView
                 ActionFailed?.Invoke(this, exception);
             }
         });
-        Loaded += (_, _) => StartMessageRotation();
+        Loaded += (_, _) =>
+        {
+            StartMessageRotation();
+            Dispatcher.Dispatch(() => { if (IsLoaded && Width > 0) ApplyResponsiveLayout(Width); });
+        };
         Unloaded += (_, _) => StopMessageRotation();
     }
 
@@ -84,9 +88,27 @@ public partial class Hero : ContentView
     public event EventHandler? SpecialOrderRequested;
     public event Action<object?, Exception>? ActionFailed;
 
+    private bool _responsiveUpdateQueued;
+    private double _pendingLayoutWidth;
+    private double _lastLayoutWidth = double.NaN;
+
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
+        if (width <= 0 || width == _lastLayoutWidth) return;
+        _pendingLayoutWidth = width;
+        if (_responsiveUpdateQueued) return;
+        _responsiveUpdateQueued = true;
+        Dispatcher.Dispatch(() =>
+        {
+            _responsiveUpdateQueued = false;
+            if (IsLoaded) ApplyResponsiveLayout(_pendingLayoutWidth);
+        });
+    }
+
+    private void ApplyResponsiveLayout(double width)
+    {
+        _lastLayoutWidth = width;
         if (width <= 0)
             return;
         var isCompact = width < TailwindScale.BreakpointLg;
@@ -137,8 +159,11 @@ public partial class Hero : ContentView
         hero.UpdateHeroImageVisibility();
     }
 
-    private void UpdateHeroImageVisibility(double? width = null) =>
-        HeroImagePanel.IsVisible = HasHeroImage && (width ?? Width) >= TailwindScale.BreakpointLg;
+    private void UpdateHeroImageVisibility(double? width = null)
+    {
+        var visible = HasHeroImage && (width ?? Width) >= TailwindScale.BreakpointLg;
+        if (HeroImagePanel.IsVisible != visible) HeroImagePanel.IsVisible = visible;
+    }
 
     private void StartMessageRotation()
     {

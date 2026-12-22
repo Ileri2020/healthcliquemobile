@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:EEE.Components.UI"
+             xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.Components.Utility.Stocks"
              x:Name="Root">
@@ -68,6 +69,7 @@
                         <ui:Button Text="Next" Variant="Outline" IsEnabled="{Binding CanGoNext, Source={x:Reference Root}}"
                                    Command="{Binding NextCommand, Source={x:Reference Root}}" />
                     </HorizontalStackLayout>
+                    <app:RouteFooter />
                 </VerticalStackLayout>
             </CollectionView.Footer>
         </CollectionView>

@@ -6,10 +6,10 @@
              x:Class="EEE.ClientApp.Pages.CartPage"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/cart">
-        <ScrollView>
+        <app:RouteScrollView>
             <VerticalStackLayout x:Name="Workspace" Padding="0" Spacing="{StaticResource TWSpacing3_5}"
                                  HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-6xl mx-auto px-4 py-8 md:px-8" />
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

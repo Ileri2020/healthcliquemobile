@@ -7,10 +7,10 @@
              Title="Vitals"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <app:RouteLayout x:Name="PageLayout" CurrentPath="/vitals">
-        <ScrollView>
+        <app:RouteScrollView>
             <VerticalStackLayout x:Name="Workspace" Padding="0" Spacing="{StaticResource TWSpacing3}"
                                  HorizontalOptions="Center"
                                  ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8" />
-        </ScrollView>
+        </app:RouteScrollView>
     </app:RouteLayout>
 </app:RoutedView>

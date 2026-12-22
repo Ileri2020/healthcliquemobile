@@ -17,17 +17,8 @@ public partial class RootLayout : ContentView
         BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout),
             propertyChanged: (bindable, oldValue, newValue) =>
             {
-                if (bindable is RootLayout layout)
-                {
-                    // Disconnect the outgoing page before changing its scroll tree.
-                    if (layout.PageContentPresenter is not null)
-                        layout.PageContentPresenter.Content = null;
-                    layout.DetachPageChrome(oldValue as View);
-                    if (newValue is View)
-                        layout.AttachPageChromeToScroll();
-                    if (layout.PageContentPresenter is not null)
-                        layout.PageContentPresenter.Content = newValue as View;
-                }
+                if (bindable is RootLayout layout && layout.PageContentPresenter is not null)
+                    layout.PageContentPresenter.Content = newValue as View;
             });
     public static readonly BindableProperty IsFullBleedContentProperty =
         BindableProperty.Create(nameof(IsFullBleedContent), typeof(bool), typeof(RootLayout), false,
@@ -36,8 +27,6 @@ public partial class RootLayout : ContentView
                 if (bindable is RootLayout layout)
                     layout.UpdatePageContentWidth();
             });
-    public static readonly BindableProperty AttachFooterToPageProperty =
-        BindableProperty.Create(nameof(AttachFooterToPage), typeof(bool), typeof(RootLayout), true);
     public static readonly BindableProperty ApiBaseUrlProperty =
         BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(RootLayout), AppEnvironment.ApiBaseUrl);
     public static readonly BindableProperty CurrentPathProperty =
@@ -86,15 +75,11 @@ public partial class RootLayout : ContentView
         BindableProperty.Create(nameof(IsSavingProductEdit), typeof(bool), typeof(RootLayout), false);
 
     private bool _navigationEventsSubscribed;
-    private bool _pageChromeAttached;
     private bool _sessionChecked;
     private bool _isMobileSearchLayout;
     private bool _isMobileSearchOpen;
     private bool _notificationErrorShown;
     private string? _navigationSignature;
-    private Footer? _pageFooter;
-    private ContentView? _pageContentHost;
-    private Grid? _pageContentWithFooter;
     private ProductCard? _editingProductCard;
     private CartClient? _headerCartClient;
     private ScrollView? _headerCartScrollView;
@@ -205,13 +190,6 @@ public partial class RootLayout : ContentView
         MobileCartDrawer.Dismissed += (_, _) => IsCartOpen = false;
         DesktopCartSheet.Dismissed += (_, _) => IsCartOpen = false;
         UpdateCartDialogState(false);
-        _pageFooter = new Footer
-        {
-            ApiBaseUrl = ApiBaseUrl,
-            CurrentPath = CurrentPath,
-            HorizontalOptions = LayoutOptions.Fill
-        };
-        PageContentPresenter.SizeChanged += OnPageContentPresenterSizeChanged;
         PageAdvert.OperationFailed += (_, exception) => RequestFailed?.Invoke(this, exception);
         PageNav.Items = DesktopNavItems;
         PageNav.CurrentPath = CurrentPath;
@@ -239,15 +217,12 @@ public partial class RootLayout : ContentView
             _notificationErrorShown = true;
             ShowNotification("Notifications unavailable", "Your messages couldn't be loaded right now.");
         };
-        _pageFooter.NavigationRequested += async (_, path) => await NavigateToAsync(path);
-        _pageFooter.CategorySelected += (_, category) => CategorySelected?.Invoke(this, category);
-        _pageFooter.RequestFailed += (_, exception) => RequestFailed?.Invoke(this, exception);
     }
 
     protected override void OnSizeAllocated(double width, double height)
     {
+        var layoutStart = UiPerformance.LayoutStart();
         base.OnSizeAllocated(width, height);
-        UpdateFooterContentMinimumHeight();
         if (width > 0)
         {
             UpdatePageContentWidth();
@@ -264,6 +239,7 @@ public partial class RootLayout : ContentView
                     UpdateCartDialogState(true);
             }
         }
+        UiPerformance.LayoutCompleted(layoutStart);
     }
 
     private void UpdatePageContentWidth()
@@ -276,25 +252,6 @@ public partial class RootLayout : ContentView
             PageContentPresenter.MaximumWidthRequest = double.PositiveInfinity;
         if (PageContentPresenter.HorizontalOptions != LayoutOptions.Fill)
             PageContentPresenter.HorizontalOptions = LayoutOptions.Fill;
-        if (_pageContentHost is not null)
-        {
-            var maximum = IsFullBleedContent ? double.PositiveInfinity : 1440;
-            var available = PageContentPresenter.Width > 0 ? PageContentPresenter.Width : Width;
-            var requested = IsFullBleedContent ? -1 : Math.Min(available, 1440);
-            var alignment = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center;
-            if (_pageContentHost.MaximumWidthRequest != maximum) _pageContentHost.MaximumWidthRequest = maximum;
-            if (_pageContentHost.WidthRequest != requested) _pageContentHost.WidthRequest = requested;
-            if (_pageContentHost.HorizontalOptions != alignment) _pageContentHost.HorizontalOptions = alignment;
-        }
-    }
-
-    private void OnPageContentPresenterSizeChanged(object? sender, EventArgs args) =>
-        UpdateFooterContentMinimumHeight();
-
-    private void UpdateFooterContentMinimumHeight()
-    {
-        if (_pageContentWithFooter is not null && PageContentPresenter.Height > 0)
-            _pageContentWithFooter.MinimumHeightRequest = PageContentPresenter.Height;
     }
 
     public void ShowNotification(string title, string description = "")
@@ -333,7 +290,6 @@ public partial class RootLayout : ContentView
 
     public View? PageContent { get => (View?)GetValue(PageContentProperty); set => SetValue(PageContentProperty, value); }
     public bool IsFullBleedContent { get => (bool)GetValue(IsFullBleedContentProperty); set => SetValue(IsFullBleedContentProperty, value); }
-    public bool AttachFooterToPage { get => (bool)GetValue(AttachFooterToPageProperty); set => SetValue(AttachFooterToPageProperty, value); }
     public string ApiBaseUrl { get => (string)GetValue(ApiBaseUrlProperty); set => SetValue(ApiBaseUrlProperty, value); }
     public string CurrentPath { get => (string)GetValue(CurrentPathProperty); set => SetValue(CurrentPathProperty, value); }
     public bool IsMobileSearchLayout
@@ -427,7 +383,6 @@ public partial class RootLayout : ContentView
     public ObservableCollection<UtilityNavigationItem> SideNavigationItems { get; }
 
     public event Action<object?, string>? NavigationRequested;
-    public event Action<object?, DiscoveryCategory>? CategorySelected;
     public event Action<object?, Exception>? NavigationFailed;
     public event Action<object?, Exception>? RequestFailed;
 
@@ -647,87 +602,14 @@ public partial class RootLayout : ContentView
     private void UpdateChromeContext()
     {
         PageNav.CurrentPath = CurrentPath;
-        PageNavbar.SearchContent = HeaderSearch;
-        PageNavbar.IsSearchVisible = ShowDesktopHeaderSearch;
+        if (!ReferenceEquals(PageNavbar.SearchContent, HeaderSearch))
+            PageNavbar.SearchContent = HeaderSearch;
+        if (PageNavbar.IsSearchVisible != ShowDesktopHeaderSearch)
+            PageNavbar.IsSearchVisible = ShowDesktopHeaderSearch;
         UpdateItemsActiveState();
         OnPropertyChanged(nameof(ShowMobileSearchButton));
         OnPropertyChanged(nameof(ShowDesktopHeaderSearch));
         OnPropertyChanged(nameof(ShowAdvert));
-        if (_pageFooter is not null)
-            _pageFooter.CurrentPath = CurrentPath;
-    }
-
-    private void AttachPageChromeToScroll()
-    {
-        if (_pageChromeAttached || _pageFooter is null)
-            return;
-
-        if (!AttachFooterToPage)
-        {
-            _pageChromeAttached = true;
-            return;
-        }
-
-        if (PageContent is null)
-            return;
-
-        var scrollView = FindScrollView(PageContent);
-        if (scrollView is not null)
-        {
-            var existingContent = scrollView.Content;
-            scrollView.Content = null;
-            _pageContentHost = new ContentView
-            {
-                Content = existingContent,
-                VerticalOptions = LayoutOptions.Fill,
-                HorizontalOptions = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center,
-                MaximumWidthRequest = IsFullBleedContent ? double.PositiveInfinity : 1440,
-                WidthRequest = IsFullBleedContent || Width <= 0 ? -1 : Math.Min(Width, 1440)
-            };
-            _pageContentWithFooter = new Grid
-            {
-                RowDefinitions =
-                {
-                    new RowDefinition(GridLength.Star),
-                    new RowDefinition(GridLength.Auto)
-                },
-                MinimumHeightRequest = Math.Max(0, PageContentPresenter.Height),
-                HorizontalOptions = LayoutOptions.Fill
-            };
-            _pageContentWithFooter.Children.Add(_pageContentHost);
-            Grid.SetRow(_pageFooter, 1);
-            _pageContentWithFooter.Children.Add(_pageFooter);
-            scrollView.Content = _pageContentWithFooter;
-            scrollView.VerticalScrollBarVisibility = ScrollBarVisibility.Default;
-            UpdateFooterContentMinimumHeight();
-            UpdatePageContentWidth();
-        }
-        else if (FindCollectionView(PageContent)?.Footer is Layout footerLayout
-                 && !footerLayout.Children.Contains(_pageFooter))
-        {
-            footerLayout.Children.Add(_pageFooter);
-        }
-
-        _pageChromeAttached = true;
-    }
-
-    private void DetachPageChrome(View? previousContent)
-    {
-        if (_pageFooter is not null && _pageFooter.Parent is Layout parent)
-            parent.Children.Remove(_pageFooter);
-
-        if (_pageContentWithFooter is not null && _pageContentHost is not null
-            && FindScrollView(previousContent) is { } scroll
-            && ReferenceEquals(scroll.Content, _pageContentWithFooter))
-        {
-            var content = _pageContentHost.Content;
-            scroll.Content = null;
-            _pageContentHost.Content = null;
-            scroll.Content = content;
-        }
-        _pageContentHost = null;
-        _pageContentWithFooter = null;
-        _pageChromeAttached = false;
     }
 
     private static ScrollView? FindScrollView(View? view)
@@ -750,26 +632,6 @@ public partial class RootLayout : ContentView
         return null;
     }
 
-    private static CollectionView? FindCollectionView(View? view)
-    {
-        if (view is CollectionView collectionView)
-            return collectionView;
-        if (view is ContentView contentView)
-            return FindCollectionView(contentView.Content);
-        if (view is Border border)
-            return FindCollectionView(border.Content);
-        if (view is Layout layout)
-        {
-            foreach (var child in layout.Children)
-            {
-                var result = FindCollectionView(child as View);
-                if (result is not null)
-                    return result;
-            }
-        }
-        return null;
-    }
-
     private void UpdateNavigationItems()
     {
         var role = CommerceSessionState.CurrentUser?.Role?.Trim().ToLowerInvariant();
@@ -780,14 +642,10 @@ public partial class RootLayout : ContentView
         if (string.Equals(_navigationSignature, signature, StringComparison.Ordinal))
             return;
 
-        var desktopItems = (BatchObservableCollection<UtilityNavigationItem>)DesktopNavItems;
-        var sideItems = (BatchObservableCollection<UtilityNavigationItem>)SideNavigationItems;
-        desktopItems.BeginUpdate();
-        sideItems.BeginUpdate();
+        _pendingDesktopItems = [];
+        _pendingSideItems = [];
         try
         {
-            DesktopNavItems.Clear();
-            SideNavigationItems.Clear();
             AddDesktopNavigation("/home", "Home", "⌂");
             AddSideNavigation("/home", "Home", "🏠");
 
@@ -849,22 +707,39 @@ public partial class RootLayout : ContentView
         }
         finally
         {
-            try
-            {
-                sideItems.EndUpdate();
-            }
-            finally
-            {
-                desktopItems.EndUpdate();
-            }
+            SyncNavigation(DesktopNavItems, _pendingDesktopItems);
+            SyncNavigation(SideNavigationItems, _pendingSideItems);
+            _pendingDesktopItems = null;
+            _pendingSideItems = null;
         }
         UpdateItemsActiveState();
-        UpdateNavigationIconSources();
         _navigationSignature = signature;
     }
 
+    private List<UtilityNavigationItem>? _pendingDesktopItems;
+    private List<UtilityNavigationItem>? _pendingSideItems;
+
+    private static void SyncNavigation(ObservableCollection<UtilityNavigationItem> target, List<UtilityNavigationItem> source)
+    {
+        if (target.Count == 0 && target is BatchObservableCollection<UtilityNavigationItem> batch)
+        {
+            batch.BeginUpdate();
+            try { foreach (var item in source) target.Add(item); }
+            finally { batch.EndUpdate(); }
+            return;
+        }
+        for (var i = 0; i < source.Count; i++)
+        {
+            if (i < target.Count && ReferenceEquals(target[i], source[i])) continue;
+            var existing = target.IndexOf(source[i]);
+            if (existing >= 0) target.Move(existing, i);
+            else target.Insert(i, source[i]);
+        }
+        while (target.Count > source.Count) target.RemoveAt(target.Count - 1);
+    }
+
     private void AddDesktopNavigation(string route, string title, string icon = "•") =>
-        DesktopNavItems.Add(CreateNavigationItem(route, title, icon));
+        _pendingDesktopItems!.Add(DesktopNavItems.FirstOrDefault(item => item.Route == route && item.Title == title) ?? CreateNavigationItem(route, title, icon));
 
     private void AddDesktopGeneralNavigation(bool includeSecondary = false)
     {
@@ -907,7 +782,7 @@ public partial class RootLayout : ContentView
     }
 
     private void AddSideNavigation(string route, string title, string icon = "•") =>
-        SideNavigationItems.Add(CreateNavigationItem(route, title, icon));
+        _pendingSideItems!.Add(SideNavigationItems.FirstOrDefault(item => item.Route == route && item.Title == title) ?? CreateNavigationItem(route, title, icon));
 
     private void UpdateItemsActiveState()
     {

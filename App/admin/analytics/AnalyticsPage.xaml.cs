@@ -15,6 +15,7 @@ public partial class AnalyticsPage : RoutedView, IQueryAttributable
     private DatePicker? _fromPicker;
     private DatePicker? _toPicker;
     private VerticalStackLayout? _results;
+    private Button? _exportButton;
     private JsonElement? _analyticsData;
 
     public AnalyticsPage()
@@ -35,11 +36,10 @@ public partial class AnalyticsPage : RoutedView, IQueryAttributable
 
     private async Task RenderAsync()
     {
-        Workspace.Children.Clear();
-        AddLabel(_inventoryMode ? "Inventory analytics" : "Analytics dashboard", TailwindScale.Text("3xl"), true);
-        AddLabel(_inventoryMode
+        WorkspaceTitle.Text = _inventoryMode ? "Inventory analytics" : "Analytics dashboard";
+        WorkspaceSubtitle.Text = _inventoryMode
             ? "Inventory, sales, purchasing, expense, and profit summary."
-            : "Store performance and activity for the selected period.");
+            : "Store performance and activity for the selected period.";
         try
         {
             var user = await CommerceSessionState.GetOrLoadCurrentUserAsync(PageLayout.ApiBaseUrl);
@@ -47,27 +47,38 @@ public partial class AnalyticsPage : RoutedView, IQueryAttributable
             var allowed = isAdmin || (_inventoryMode && string.Equals(user?.Role, "staff", StringComparison.OrdinalIgnoreCase));
             if (!allowed)
             {
+                WorkspaceNavigation.Content = null;
+                Workspace.Children.Clear();
+                _results = null;
                 AddLabel(_inventoryMode ? "Staff access is required." : "Administrator access is required.", TailwindScale.Text("base"), true, true);
                 Workspace.Children.Add(CreateButton("Open my account", async () => await PageLayout.NavigateToAsync("/account")));
                 return;
             }
 
-            _fromPicker = new DatePicker { Date = _from };
-            _toPicker = new DatePicker { Date = _to };
-            var dateRange = new FlexLayout
+            if (WorkspaceNavigation.Content is null)
             {
-                Direction = Microsoft.Maui.Layouts.FlexDirection.Row,
-                Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap,
-                AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.End
-            };
-            dateRange.Children.Add(DateControl("From", _fromPicker));
-            dateRange.Children.Add(DateControl("To", _toPicker));
-            dateRange.Children.Add(CreateButton("Load analytics", LoadAnalyticsAsync));
-            if (!_inventoryMode)
-                dateRange.Children.Add(CreateButton("Export CSV", ExportAnalyticsAsync));
-            Workspace.Children.Add(dateRange);
-            _results = new VerticalStackLayout { Spacing = TailwindScale.Space(6) };
-            Workspace.Children.Add(_results);
+                _fromPicker = new DatePicker { Date = _from };
+                _toPicker = new DatePicker { Date = _to };
+                var dateRange = new FlexLayout
+                {
+                    Direction = Microsoft.Maui.Layouts.FlexDirection.Row,
+                    Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap,
+                    AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.End
+                };
+                dateRange.Children.Add(DateControl("From", _fromPicker));
+                dateRange.Children.Add(DateControl("To", _toPicker));
+                dateRange.Children.Add(CreateButton("Load analytics", LoadAnalyticsAsync));
+                _exportButton = CreateButton("Export CSV", ExportAnalyticsAsync);
+                dateRange.Children.Add(_exportButton);
+                WorkspaceNavigation.Content = dateRange;
+            }
+            if (_exportButton is not null) _exportButton.IsVisible = !_inventoryMode;
+            if (_results is null)
+            {
+                Workspace.Children.Clear();
+                _results = new VerticalStackLayout { Spacing = TailwindScale.Space(6) };
+                Workspace.Children.Add(_results);
+            }
             await LoadAnalyticsAsync();
         }
         catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException or JsonException or TaskCanceledException)
