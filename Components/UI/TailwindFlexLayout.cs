@@ -29,18 +29,12 @@ public sealed class TailwindFlexLayout : FlexLayout
         _originalMargins.Remove(child);
     }
 
-    protected override void OnSizeAllocated(double width, double height)
-    {
-        base.OnSizeAllocated(width, height);
-        ApplyLayout();
-    }
-
     private static void OnLayoutPropertyChanged(BindableObject bindable, object oldValue, object newValue) =>
         ((TailwindFlexLayout)bindable).ApplyLayout();
 
     private void ApplyLayout()
     {
-        JustifyContent = Justify switch
+        var justify = Justify switch
         {
             TailwindJustify.Center => FlexJustify.Center,
             TailwindJustify.End => FlexJustify.End,
@@ -49,7 +43,8 @@ public sealed class TailwindFlexLayout : FlexLayout
             TailwindJustify.SpaceEvenly => FlexJustify.SpaceEvenly,
             _ => FlexJustify.Start
         };
-        AlignItems = Items switch
+        if (JustifyContent != justify) JustifyContent = justify;
+        var align = Items switch
         {
             TailwindItems.Center => FlexAlignItems.Center,
             TailwindItems.End => FlexAlignItems.End,
@@ -57,6 +52,7 @@ public sealed class TailwindFlexLayout : FlexLayout
             TailwindItems.Stretch => FlexAlignItems.Stretch,
             _ => FlexAlignItems.Start
         };
+        if (AlignItems != align) AlignItems = align;
         foreach (var child in Children.OfType<View>())
         {
             if (child is not Element element) continue;
@@ -65,9 +61,10 @@ public sealed class TailwindFlexLayout : FlexLayout
                 margin = child.Margin;
                 _originalMargins[element] = margin;
             }
-            child.Margin = Gap > 0
+            var target = Gap > 0
                 ? new Thickness(margin.Left + Gap / 2, margin.Top + Gap / 2, margin.Right + Gap / 2, margin.Bottom + Gap / 2)
                 : margin;
+            if (child.Margin != target) child.Margin = target;
         }
     }
 }

@@ -37,6 +37,9 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppStartupPage(() => _services.GetRequiredService<AppShell>()));
+		return new Window(new AppStartupPage(() => _services.GetRequiredService<AppShell>()))
+		{
+			Title = AppEnvironment.Name
+		};
 	}
 }

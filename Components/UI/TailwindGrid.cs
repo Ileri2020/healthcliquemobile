@@ -15,6 +15,9 @@ public sealed class TailwindGrid : Grid
     private int _activeColumns;
     private bool _layoutReady;
     private bool _reflowQueued;
+    private int _pendingColumns;
+
+    public TailwindGrid() => Loaded += (_, _) => QueueReflow();
 
     public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
     public int SmallColumns { get => (int)GetValue(SmallColumnsProperty); set => SetValue(SmallColumnsProperty, value); }
@@ -36,12 +39,21 @@ public sealed class TailwindGrid : Grid
         base.OnSizeAllocated(width, height);
         if (width <= 0) return;
         var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
-        Reflow(ColumnsForWidth(windowWidth > 0 ? windowWidth : width));
+        var columns = ColumnsForWidth(windowWidth > 0 ? windowWidth : width);
+        if (!_layoutReady || columns != _activeColumns)
+            QueueReflow(width);
     }
 
     protected override void OnChildAdded(Element child)
     {
         base.OnChildAdded(child);
+        _layoutReady = false;
+        QueueReflow();
+    }
+
+    protected override void OnChildRemoved(Element child, int oldLogicalIndex)
+    {
+        base.OnChildRemoved(child, oldLogicalIndex);
         _layoutReady = false;
         QueueReflow();
     }
@@ -55,17 +67,19 @@ public sealed class TailwindGrid : Grid
         }
     }
 
-    private void QueueReflow()
+    private void QueueReflow(double allocatedWidth = 0)
     {
+        var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
+        var width = windowWidth > 0 ? windowWidth : allocatedWidth > 0 ? allocatedWidth : Width;
+        if (width > 0) _pendingColumns = ColumnsForWidth(width);
         if (_reflowQueued || !IsLoaded) return;
         _reflowQueued = true;
         Dispatcher.Dispatch(() =>
         {
             _reflowQueued = false;
-            if (Width > 0)
+            if (IsLoaded && _pendingColumns > 0)
             {
-                var windowWidth = Application.Current?.Windows.FirstOrDefault()?.Width ?? 0;
-                Reflow(ColumnsForWidth(windowWidth > 0 ? windowWidth : Width));
+                Reflow(_pendingColumns);
             }
         });
     }
@@ -87,9 +101,12 @@ public sealed class TailwindGrid : Grid
         _layoutReady = true;
         _activeColumns = columns;
         var items = Children.OfType<View>().ToArray();
-        ColumnDefinitions.Clear();
-        for (var index = 0; index < columns; index++)
-            ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        if (ColumnDefinitions.Count != columns)
+        {
+            ColumnDefinitions.Clear();
+            for (var index = 0; index < columns; index++)
+                ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        }
 
         var placements = new List<(View View, int Row, int Column, int ColumnSpan, int RowSpan)>();
         var occupied = new HashSet<(int Row, int Column)>();
@@ -128,10 +145,13 @@ public sealed class TailwindGrid : Grid
                     occupied.Add((spanRow, spanColumn));
         }
 
-        RowDefinitions.Clear();
         var rowCount = placements.Count == 0 ? 0 : placements.Max(item => item.Row + item.RowSpan);
-        for (var row = 0; row < rowCount; row++)
-            RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        if (RowDefinitions.Count != rowCount)
+        {
+            RowDefinitions.Clear();
+            for (var row = 0; row < rowCount; row++)
+                RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        }
         foreach (var placement in placements)
         {
             SetRow((Microsoft.Maui.IView)placement.View, placement.Row);

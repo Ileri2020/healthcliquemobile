@@ -2,7 +2,7 @@ using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class LoginPage : ContentPage
+public partial class LoginPage : RoutedView
 {
     public LoginPage()
     {

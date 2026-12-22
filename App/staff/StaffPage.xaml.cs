@@ -5,7 +5,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class StaffPage : ContentPage
+public partial class StaffPage : RoutedView
 {
     private Entry? _name;
     private Entry? _email;

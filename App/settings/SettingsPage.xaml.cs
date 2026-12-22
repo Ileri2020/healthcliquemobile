@@ -2,7 +2,7 @@ using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class SettingsPage : ContentPage
+public partial class SettingsPage : RoutedView
 {
     private string _selectedTheme = AppSettings.ThemePreference;
     private string _selectedFontFamily = AppSettings.DefaultFontFamily;

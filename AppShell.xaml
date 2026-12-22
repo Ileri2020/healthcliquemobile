@@ -1,40 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<Shell
+<ContentPage
     x:Class="EEE.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:pages="clr-namespace:EEE.ClientApp.Pages"
-    xmlns:local="clr-namespace:EEE"
-    xmlns:utility="clr-namespace:EEE.Components.Utility"
-    Shell.NavBarIsVisible="False"
-    Shell.FlyoutBehavior="Disabled"
-    Title="{x:Static utility:AppEnvironment.Name}">
-
-    <ShellContent x:Name="SmokeShellContent" Route="smoke" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="HomeShellContent" Route="home" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="StoreShellContent" Route="store" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="ProductShellContent" Route="product" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="AccountShellContent" Route="account" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="SettingsShellContent" Route="settings" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="SalesShellContent" Route="sales" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="StockShellContent" Route="stock" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="BlogShellContent" Route="blog" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="CartShellContent" Route="cart" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="ContactShellContent" Route="contact" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="PharmacistShellContent" Route="pharmacist" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="CountShellContent" Route="count" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="ExpensesShellContent" Route="expenses" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="AdminShellContent" Route="admin" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="AnalyticsShellContent" Route="analytics" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="LoginShellContent" Route="login" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="SignupShellContent" Route="signup" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="StaffShellContent" Route="staff" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="VitalsShellContent" Route="vitals" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="SheetShellContent" Route="sheet" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="AboutShellContent" Route="about" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="HelpShellContent" Route="help" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="PrivacyShellContent" Route="privacy" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="TermsShellContent" Route="terms" Shell.FlyoutItemIsVisible="False" />
-    <ShellContent x:Name="SyncShellContent" Route="sync" Shell.FlyoutItemIsVisible="False" />
-
-</Shell>
+    xmlns:app="clr-namespace:EEE.ClientApp">
+    <app:RootLayout x:Name="SharedLayout" x:FieldModifier="internal" />
+</ContentPage>

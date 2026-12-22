@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<app:RoutedView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:ui="clr-namespace:EEE.Components.UI"
@@ -8,17 +8,17 @@
              Title="Administration"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
     <Grid>
-        <app:RootLayout x:Name="PageLayout" CurrentPath="/admin">
+        <app:RouteLayout x:Name="PageLayout" CurrentPath="/admin">
             <ScrollView>
                 <VerticalStackLayout x:Name="Workspace" Padding="0" Spacing="{StaticResource TWSpacing4}"
                                      HorizontalOptions="Center"
                                      ui:TailwindStyle.Classes="w-full max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-8" />
             </ScrollView>
-        </app:RootLayout>
+        </app:RouteLayout>
         <utility:CartDetailsDialog x:Name="OrderDetailsDialog"
                                    ShowTrigger="False"
                                    HorizontalOptions="Fill"
                                    VerticalOptions="Fill"
                                    ZIndex="100" />
     </Grid>
-</ContentPage>
+</app:RoutedView>

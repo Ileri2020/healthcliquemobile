@@ -6,7 +6,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class VitalsPage : ContentPage
+public partial class VitalsPage : RoutedView
 {
     private readonly List<string> _customers = [];
     private Picker? _customerPicker;

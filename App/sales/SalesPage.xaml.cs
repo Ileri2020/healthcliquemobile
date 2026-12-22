@@ -6,7 +6,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class SalesPage : ContentPage, IQueryAttributable
+public partial class SalesPage : RoutedView, IQueryAttributable
 {
     private const double SalesTableWidth = 1275;
     private readonly List<SaleLineEditor> _lineEditors = [];

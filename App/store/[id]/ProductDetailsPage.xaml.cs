@@ -10,7 +10,7 @@ using Microsoft.Maui.ApplicationModel;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class ProductDetailsPage : ContentPage, IQueryAttributable
+public partial class ProductDetailsPage : RoutedView, IQueryAttributable
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private string? _productId;

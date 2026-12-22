@@ -6,7 +6,7 @@ using Microsoft.Maui.ApplicationModel;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class HomePage : ContentPage
+public partial class HomePage : RoutedView
 {
     private readonly HashSet<DeferredContentView> _activatedHomeSections = [];
     private DeferredContentView[] _deferredHomeSections = [];

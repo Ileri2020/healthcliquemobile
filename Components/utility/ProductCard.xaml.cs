@@ -46,9 +46,9 @@ public partial class ProductCard : ContentView
                 return;
             IsDetailsOpen = true;
             ProductSelected?.Invoke(this, Product);
-            if (Shell.Current is not null && !string.IsNullOrWhiteSpace(Product.Id))
+            if (AppShell.Current is not null && !string.IsNullOrWhiteSpace(Product.Id))
             {
-                await Shell.Current.GoToAsync($"product?id={Uri.EscapeDataString(Product.Id)}");
+                await AppShell.Current.NavigateAsync($"product?id={Uri.EscapeDataString(Product.Id)}");
             }
         });
         DeleteCommand = new Command(async () => await DeleteAsync(), () => IsAdmin && Product is not null);

@@ -7,7 +7,7 @@ using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class AccountPage : ContentPage
+public partial class AccountPage : RoutedView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private bool _isSignedIn;

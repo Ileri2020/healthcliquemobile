@@ -6,7 +6,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class ExpensesPage : ContentPage, IQueryAttributable
+public partial class ExpensesPage : RoutedView, IQueryAttributable
 {
     private const double ExpenseFormTableWidth = 940;
     private const double ExpenseHistoryTableWidth = 1040;

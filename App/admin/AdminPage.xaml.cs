@@ -10,7 +10,7 @@ using MauiButton = Microsoft.Maui.Controls.Button;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class AdminPage : ContentPage
+public partial class AdminPage : RoutedView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {

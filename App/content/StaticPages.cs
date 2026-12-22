@@ -4,9 +4,9 @@ using TailwindStyle = EEE.Components.UI.TailwindStyle;
 
 namespace EEE.ClientApp.Pages;
 
-public abstract class StaticInfoPage : ContentPage
+public abstract class StaticInfoPage : RoutedView
 {
-    protected readonly RootLayout PageLayout;
+    protected readonly RouteLayout PageLayout;
     private readonly VerticalStackLayout _content;
 
     protected StaticInfoPage(string title, string path, string intro, params (string Title, string Body)[] sections)
@@ -82,7 +82,7 @@ public abstract class StaticInfoPage : ContentPage
             foreach (var card in sectionCards)
                 _content.Children.Add(card);
         }
-        PageLayout = new RootLayout
+        PageLayout = new RouteLayout
         {
             CurrentPath = path,
             PageContent = new ScrollView { Content = _content }

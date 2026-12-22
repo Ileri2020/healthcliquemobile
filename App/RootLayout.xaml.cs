@@ -14,7 +14,21 @@ namespace EEE.ClientApp;
 public partial class RootLayout : ContentView
 {
     public static readonly BindableProperty PageContentProperty =
-        BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout));
+        BindableProperty.Create(nameof(PageContent), typeof(View), typeof(RootLayout),
+            propertyChanged: (bindable, oldValue, newValue) =>
+            {
+                if (bindable is RootLayout layout)
+                {
+                    // Disconnect the outgoing page before changing its scroll tree.
+                    if (layout.PageContentPresenter is not null)
+                        layout.PageContentPresenter.Content = null;
+                    layout.DetachPageChrome(oldValue as View);
+                    if (newValue is View)
+                        layout.AttachPageChromeToScroll();
+                    if (layout.PageContentPresenter is not null)
+                        layout.PageContentPresenter.Content = newValue as View;
+                }
+            });
     public static readonly BindableProperty IsFullBleedContentProperty =
         BindableProperty.Create(nameof(IsFullBleedContent), typeof(bool), typeof(RootLayout), false,
             propertyChanged: (bindable, oldValue, newValue) =>
@@ -257,14 +271,20 @@ public partial class RootLayout : ContentView
         if (PageContentPresenter is null || Width <= 0)
             return;
 
-        PageContentPresenter.WidthRequest = -1;
-        PageContentPresenter.MaximumWidthRequest = double.PositiveInfinity;
-        PageContentPresenter.HorizontalOptions = LayoutOptions.Fill;
+        if (PageContentPresenter.WidthRequest != -1) PageContentPresenter.WidthRequest = -1;
+        if (!double.IsPositiveInfinity(PageContentPresenter.MaximumWidthRequest))
+            PageContentPresenter.MaximumWidthRequest = double.PositiveInfinity;
+        if (PageContentPresenter.HorizontalOptions != LayoutOptions.Fill)
+            PageContentPresenter.HorizontalOptions = LayoutOptions.Fill;
         if (_pageContentHost is not null)
         {
-            _pageContentHost.MaximumWidthRequest = IsFullBleedContent ? double.PositiveInfinity : 1440;
-            _pageContentHost.WidthRequest = IsFullBleedContent ? -1 : Math.Min(Width, 1440);
-            _pageContentHost.HorizontalOptions = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center;
+            var maximum = IsFullBleedContent ? double.PositiveInfinity : 1440;
+            var available = PageContentPresenter.Width > 0 ? PageContentPresenter.Width : Width;
+            var requested = IsFullBleedContent ? -1 : Math.Min(available, 1440);
+            var alignment = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center;
+            if (_pageContentHost.MaximumWidthRequest != maximum) _pageContentHost.MaximumWidthRequest = maximum;
+            if (_pageContentHost.WidthRequest != requested) _pageContentHost.WidthRequest = requested;
+            if (_pageContentHost.HorizontalOptions != alignment) _pageContentHost.HorizontalOptions = alignment;
         }
     }
 
@@ -415,7 +435,6 @@ public partial class RootLayout : ContentView
     {
         ProductCard.EditRequested -= OnProductEditRequested;
         ProductCard.EditRequested += OnProductEditRequested;
-        AttachPageChromeToScroll();
         if (Application.Current is { } app)
         {
             app.RequestedThemeChanged -= OnRequestedThemeChanged;
@@ -650,7 +669,7 @@ public partial class RootLayout : ContentView
         }
 
         if (PageContent is null)
-            PageContent = new ScrollView();
+            return;
 
         var scrollView = FindScrollView(PageContent);
         if (scrollView is not null)
@@ -663,7 +682,7 @@ public partial class RootLayout : ContentView
                 VerticalOptions = LayoutOptions.Fill,
                 HorizontalOptions = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center,
                 MaximumWidthRequest = IsFullBleedContent ? double.PositiveInfinity : 1440,
-                WidthRequest = IsFullBleedContent ? -1 : Math.Min(Width, 1440)
+                WidthRequest = IsFullBleedContent || Width <= 0 ? -1 : Math.Min(Width, 1440)
             };
             _pageContentWithFooter = new Grid
             {
@@ -690,6 +709,25 @@ public partial class RootLayout : ContentView
         }
 
         _pageChromeAttached = true;
+    }
+
+    private void DetachPageChrome(View? previousContent)
+    {
+        if (_pageFooter is not null && _pageFooter.Parent is Layout parent)
+            parent.Children.Remove(_pageFooter);
+
+        if (_pageContentWithFooter is not null && _pageContentHost is not null
+            && FindScrollView(previousContent) is { } scroll
+            && ReferenceEquals(scroll.Content, _pageContentWithFooter))
+        {
+            var content = _pageContentHost.Content;
+            scroll.Content = null;
+            _pageContentHost.Content = null;
+            scroll.Content = content;
+        }
+        _pageContentHost = null;
+        _pageContentWithFooter = null;
+        _pageChromeAttached = false;
     }
 
     private static ScrollView? FindScrollView(View? view)
@@ -977,7 +1015,7 @@ public partial class RootLayout : ContentView
 
         if (route.Length == 0 || route.Equals("home", StringComparison.OrdinalIgnoreCase))
         {
-            if (Shell.Current is not null && Shell.Current.CurrentState?.Location?.OriginalString?.EndsWith("home", StringComparison.OrdinalIgnoreCase) == true)
+            if (AppShell.Current?.CurrentRoute.Equals("home", StringComparison.OrdinalIgnoreCase) == true)
             {
                 var sv = FindScrollView(PageContent);
                 if (sv is not null)
@@ -1132,12 +1170,12 @@ public partial class RootLayout : ContentView
     {
         try
         {
-            if (Shell.Current is null)
-                throw new InvalidOperationException("Shell navigation is unavailable.");
+            if (AppShell.Current is null)
+                throw new InvalidOperationException("App navigation is unavailable.");
             var absoluteRoute = route.StartsWith("//", StringComparison.Ordinal)
                 ? route
                 : $"//{route.TrimStart('/')}";
-            await Shell.Current.GoToAsync(new ShellNavigationState(absoluteRoute), animate: false);
+            await AppShell.Current.NavigateAsync(absoluteRoute);
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {

@@ -3,7 +3,7 @@ using Microsoft.Maui.Layouts;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class ContactPage : ContentPage
+public partial class ContactPage : RoutedView
 {
     private readonly ContactTopic[] _topics =
     [

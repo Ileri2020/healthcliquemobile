@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<app:RoutedView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:ui="clr-namespace:EEE.Components.UI"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.ClientApp.Pages.StorePage"
              x:Name="StoreRoot"
-             Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
-    <app:RootLayout x:Name="PageLayout" CurrentPath="/store">
+    <app:RouteLayout x:Name="PageLayout" CurrentPath="/store">
         <Grid ui:TailwindStyle.Classes="w-full p-2 md:p-4">
             <utility:Stocks x:Name="StoreProducts"
                             MaximumWidthRequest="1280"
@@ -80,5 +79,5 @@
                        SemanticProperties.Description="{Binding LayoutToggleText, Source={x:Reference StoreRoot}}"
                        Command="{Binding ToggleCardLayoutCommand, Source={x:Reference StoreRoot}}" />
         </Grid>
-    </app:RootLayout>
-</ContentPage>
+    </app:RouteLayout>
+</app:RoutedView>

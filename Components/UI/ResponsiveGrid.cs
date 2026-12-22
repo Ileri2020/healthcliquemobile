@@ -9,6 +9,7 @@ public sealed class ResponsiveGrid : Grid
     private bool? _isCompact;
     private bool _layoutUpdateQueued;
     private double _pendingWidth;
+    private (int Breakpoint, int Compact, int Small, int Medium, int Large, int Extra)? _lastAppliedLayout;
 
     public double CompactBreakpoint { get; set; } = TailwindScale.BreakpointSm;
     public double SmallBreakpoint { get; set; } = TailwindScale.BreakpointMd;
@@ -40,6 +41,8 @@ public sealed class ResponsiveGrid : Grid
         _pendingWidth = width;
         if (width <= 0 || !IsLoaded || _layoutUpdateQueued)
             return;
+        if (LayoutKey(GetBreakpointWidth(width)) == _lastAppliedLayout)
+            return;
 
         _layoutUpdateQueued = true;
         Dispatcher.Dispatch(() =>
@@ -49,6 +52,14 @@ public sealed class ResponsiveGrid : Grid
                 ApplyResponsiveWidth(GetBreakpointWidth(_pendingWidth));
         });
     }
+
+    private int BreakpointFor(double width) => width < CompactBreakpoint ? 0
+        : width < SmallBreakpoint ? 1
+        : width < LargeBreakpoint ? 2
+        : width < ExtraLargeBreakpoint ? 3 : 4;
+
+    private (int, int, int, int, int, int) LayoutKey(double width) =>
+        (BreakpointFor(width), CompactColumns, SmallColumns, MediumColumns, LargeColumns, ExtraLargeColumns);
 
     private double GetBreakpointWidth(double width)
     {
@@ -63,6 +74,7 @@ public sealed class ResponsiveGrid : Grid
         if (width <= 0 || !IsLoaded)
             return;
 
+        _lastAppliedLayout = LayoutKey(width);
         CaptureLayout();
         var wasCompact = _isCompact == true;
         var isCompact = width < CompactBreakpoint;

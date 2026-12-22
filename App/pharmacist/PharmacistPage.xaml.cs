@@ -4,7 +4,7 @@ using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class PharmacistPage : ContentPage
+public partial class PharmacistPage : RoutedView
 {
     public PharmacistPage()
     {

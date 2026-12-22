@@ -6,7 +6,7 @@ using EEE.Components.UI;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class StorePage : ContentPage, IQueryAttributable
+public partial class StorePage : RoutedView, IQueryAttributable
 {
     public StorePage()
     {

@@ -3,7 +3,7 @@ using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class AboutPage : ContentPage
+public partial class AboutPage : RoutedView
 {
     // Growth chart data (Jan–Jul, prescriptions processed)
     private static readonly double[] ChartValues = [400, 600, 1000, 1400, 2500, 4000, 7200];

@@ -3,7 +3,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class BlogPage : ContentPage
+public partial class BlogPage : RoutedView
 {
     private static readonly string[] Categories = ["General", "Pharmaceutical", "Wellness", "Research", "News"];
     private bool? _isCompactBlogLayout;

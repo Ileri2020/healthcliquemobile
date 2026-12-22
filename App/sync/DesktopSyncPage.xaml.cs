@@ -9,7 +9,7 @@ using EEE.Components.Utility;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class DesktopSyncPage : ContentPage
+public partial class DesktopSyncPage : RoutedView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private static readonly SyncModelResponse[] OfflineCatalog =

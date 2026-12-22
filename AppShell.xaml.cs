@@ -6,86 +6,139 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace EEE;
 
-public partial class AppShell : Shell
+public partial class AppShell : ContentPage
 {
-	public AppShell(IServiceProvider services)
-	{
-		InitializeComponent();
-		SmokeShellContent.ContentTemplate = new DataTemplate(CreateStartupSmokePage);
-		SetPage<HomePage>(HomeShellContent, services);
-		SetPage<StorePage>(StoreShellContent, services);
-		SetPage<ProductDetailsPage>(ProductShellContent, services);
-		SetPage<AccountPage>(AccountShellContent, services);
-		SetPage<SettingsPage>(SettingsShellContent, services);
-		SetPage<SalesPage>(SalesShellContent, services);
-		SetPage<StockPage>(StockShellContent, services);
-		SetPage<BlogPage>(BlogShellContent, services);
-		SetPage<CartPage>(CartShellContent, services);
-		SetPage<ContactPage>(ContactShellContent, services);
-		SetPage<PharmacistPage>(PharmacistShellContent, services);
-		SetPage<CountPage>(CountShellContent, services);
-		SetPage<ExpensesPage>(ExpensesShellContent, services);
-		SetPage<AdminPage>(AdminShellContent, services);
-		SetPage<AnalyticsPage>(AnalyticsShellContent, services);
-		SetPage<LoginPage>(LoginShellContent, services);
-		SetPage<SignupPage>(SignupShellContent, services);
-		SetPage<StaffPage>(StaffShellContent, services);
-		SetPage<VitalsPage>(VitalsShellContent, services);
-		SetPage<SheetPage>(SheetShellContent, services);
-		SetPage<AboutPage>(AboutShellContent, services);
-		SetPage<HelpPage>(HelpShellContent, services);
-		SetPage<PrivacyPage>(PrivacyShellContent, services);
-		SetPage<TermsPage>(TermsShellContent, services);
+    private readonly IServiceProvider _services;
+    private readonly Dictionary<string, RoutedView> _views = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Stack<string> _history = new();
+    private RouteLayout? _activeLayout;
+    private bool _navigating;
+
+    public static AppShell? Current { get; private set; }
+    public string CurrentRoute { get; private set; } = string.Empty;
+
+    private static readonly Dictionary<string, Type> Routes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["home"] = typeof(HomePage), ["store"] = typeof(StorePage),
+        ["product"] = typeof(ProductDetailsPage), ["account"] = typeof(AccountPage),
+        ["settings"] = typeof(SettingsPage), ["sales"] = typeof(SalesPage),
+        ["stock"] = typeof(StockPage), ["blog"] = typeof(BlogPage),
+        ["cart"] = typeof(CartPage), ["contact"] = typeof(ContactPage),
+        ["pharmacist"] = typeof(PharmacistPage), ["count"] = typeof(CountPage),
+        ["expenses"] = typeof(ExpensesPage), ["admin"] = typeof(AdminPage),
+        ["analytics"] = typeof(AnalyticsPage), ["login"] = typeof(LoginPage),
+        ["signup"] = typeof(SignupPage), ["staff"] = typeof(StaffPage),
+        ["vitals"] = typeof(VitalsPage), ["sheet"] = typeof(SheetPage),
+        ["about"] = typeof(AboutPage), ["help"] = typeof(HelpPage),
+        ["privacy"] = typeof(PrivacyPage), ["terms"] = typeof(TermsPage),
 #if WINDOWS
-		SetPage<DesktopSyncPage>(SyncShellContent, services);
+        ["sync"] = typeof(DesktopSyncPage),
 #endif
-	}
+    };
 
-	private static void SetPage<TPage>(ShellContent shellContent, IServiceProvider services)
-		where TPage : Page =>
-		shellContent.ContentTemplate = new DataTemplate(() => services.GetRequiredService<TPage>());
+    public AppShell(IServiceProvider services)
+    {
+        _services = services;
+        InitializeComponent();
+        Current = this;
+        SharedLayout.CategorySelected += (_, category) => _activeLayout?.RaiseCategorySelected(category);
+        SharedLayout.NavigationFailed += (_, exception) => _activeLayout?.RaiseNavigationFailed(exception);
+        ShowRoute("smoke", false);
+    }
 
-	private static Page CreateStartupSmokePage()
-	{
-		var contactIconCheck = new HorizontalStackLayout
-		{
-			Spacing = 8,
-			VerticalOptions = LayoutOptions.Center,
-			Children =
-			{
-				new SocialIcon
-				{
-					PathData = SocialIconPaths.WhatsApp,
-					WidthRequest = 22,
-					HeightRequest = 22
-				},
-				new Microsoft.Maui.Controls.Label
-				{
-					Text = "Contact assistance icon smoke test",
-					VerticalTextAlignment = TextAlignment.Center
-				}
-			}
-		};
-		var content = new VerticalStackLayout
-		{
-			Padding = 24,
-			Spacing = 24,
-			Children =
-			{
-				new CarouselDataProbe(),
-				contactIconCheck
-			}
-		};
-		var scrollView = new ScrollView { Content = content };
+    public Task NavigateAsync(string route)
+    {
+        ShowRoute(route, true);
+        return Task.CompletedTask;
+    }
 
-		return new ContentPage
-		{
-			Content = new RootLayout
-			{
-				CurrentPath = "/home",
-				IsFullBleedContent = true,
-				PageContent = scrollView
-			}
-		};
-	}
+    private void ShowRoute(string route, bool remember)
+    {
+        if (_navigating) return;
+        _navigating = true;
+        try
+        {
+            var target = route.TrimStart('/');
+            if (target.Length == 0) target = "home";
+            var parts = target.Split('?', 2);
+            var name = parts[0].Trim('/');
+            if (name == "smoke" && !_views.ContainsKey(name))
+                _views[name] = CreateSmokeView();
+
+            if (!_views.TryGetValue(name, out var view))
+            {
+                if (!Routes.TryGetValue(name, out var type))
+                    throw new InvalidOperationException($"Unknown app route: {name}");
+                view = (RoutedView)_services.GetRequiredService(type);
+                _views[name] = view;
+            }
+            if (view.Content is not RouteLayout layout)
+                throw new InvalidOperationException($"Route '{name}' has no route layout.");
+
+            var query = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+            if (parts.Length > 1)
+            {
+                foreach (var pair in parts[1].Split('&', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var entry = pair.Split('=', 2);
+                    query[Uri.UnescapeDataString(entry[0])] = entry.Length > 1
+                        ? System.Net.WebUtility.UrlDecode(entry[1]) : string.Empty;
+                }
+            }
+
+            if (view is IQueryAttributable queryTarget)
+                queryTarget.ApplyQueryAttributes(query);
+
+            if (remember && CurrentRoute.Length > 0 && CurrentRoute != target)
+                _history.Push(CurrentRoute);
+            CurrentRoute = target;
+            _activeLayout = layout;
+            SharedLayout.ApiBaseUrl = layout.ApiBaseUrl;
+            SharedLayout.CurrentPath = layout.CurrentPath;
+            SharedLayout.IsFullBleedContent = layout.IsFullBleedContent;
+            if (!ReferenceEquals(SharedLayout.PageContent, view))
+                SharedLayout.PageContent = view;
+        }
+        finally { _navigating = false; }
+    }
+
+    internal void UpdateRouteLayout(RouteLayout layout)
+    {
+        if (!ReferenceEquals(_activeLayout, layout)) return;
+        SharedLayout.CurrentPath = layout.CurrentPath;
+        SharedLayout.IsFullBleedContent = layout.IsFullBleedContent;
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (_history.Count == 0) return base.OnBackButtonPressed();
+        ShowRoute(_history.Pop(), false);
+        return true;
+    }
+
+    private static RoutedView CreateSmokeView()
+    {
+        var iconCheck = new HorizontalStackLayout
+        {
+            Spacing = 8,
+            Children =
+            {
+                new SocialIcon { PathData = SocialIconPaths.WhatsApp, WidthRequest = 22, HeightRequest = 22 },
+                new Microsoft.Maui.Controls.Label { Text = "Contact assistance icon smoke test", VerticalTextAlignment = TextAlignment.Center }
+            }
+        };
+        var content = new VerticalStackLayout
+        {
+            Padding = 24, Spacing = 24,
+            Children = { new CarouselDataProbe(), iconCheck }
+        };
+        return new RoutedView
+        {
+            Content = new RouteLayout
+            {
+                CurrentPath = "/home", IsFullBleedContent = true,
+                PageContent = new ScrollView { Content = content }
+            }
+        };
+    }
 }

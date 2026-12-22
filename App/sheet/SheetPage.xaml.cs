@@ -5,7 +5,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class SheetPage : ContentPage, IQueryAttributable
+public partial class SheetPage : RoutedView, IQueryAttributable
 {
     private static readonly string[] Models =
         ["product", "category", "brand", "vendor", "activeIngredient", "healthConcern", "stock", "bulkPrice", "productVendor", "user"];

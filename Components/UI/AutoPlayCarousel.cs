@@ -139,6 +139,8 @@ public sealed class AutoPlayCarousel : ContentView
     {
         var width = Width;
         if (width <= 0) return;
+        var previousItemWidth = ResponsiveItemWidth;
+        var previousOffset = _offset;
         var columns = width >= TailwindScale.Breakpoint2Xl ? TwoXlColumns : width >= TailwindScale.BreakpointXl ? ExtraLargeColumns : width >= TailwindScale.BreakpointLg ? LargeColumns : width >= TailwindScale.BreakpointMd ? MediumColumns : width >= TailwindScale.BreakpointSm ? SmallColumns : 2;
         columns = Math.Max(1, columns);
         var result = Math.Min(360, (width - _track.Spacing * (columns - 1)) / columns);
@@ -148,7 +150,8 @@ public sealed class AutoPlayCarousel : ContentView
         _offset = Math.Clamp(_offset, 0, _maxOffset);
         if (AutoPlayReverse && Math.Abs(_offset) < 0.1)
             _offset = _maxOffset;
-        if (CanScroll)
+        if (CanScroll && (Math.Abs(previousItemWidth - ResponsiveItemWidth) > 1
+            || Math.Abs(previousOffset - _offset) > 0.5))
             _ = ScrollToOffsetAsync(_offset);
     }
 
@@ -335,6 +338,13 @@ public sealed class AutoPlayCarousel : ContentView
         catch (TaskCanceledException)
         {
         }
+#if WINDOWS
+        catch (System.Runtime.InteropServices.COMException exception)
+            when (exception.HResult == unchecked((int)0x80070490))
+        {
+            // WinUI can remove the native scroll element during a layout or route change.
+        }
+#endif
     }
 
     private void StartAutoPlay()

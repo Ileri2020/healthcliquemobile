@@ -7,7 +7,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class AnalyticsPage : ContentPage, IQueryAttributable
+public partial class AnalyticsPage : RoutedView, IQueryAttributable
 {
     private bool _inventoryMode;
     private DateTime _from = DateTime.Today.AddDays(-30);

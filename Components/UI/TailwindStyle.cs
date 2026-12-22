@@ -32,6 +32,12 @@ public static class TailwindStyle
         private string _classes = string.Empty;
         private bool _applying;
         private bool _hasSnapshot;
+        private string? _appliedClasses;
+        private string? _appliedTokens;
+        private double _appliedParentWidth = double.NaN;
+        private double _appliedParentHeight = double.NaN;
+        private double _appliedWindowWidth = double.NaN;
+        private double _appliedWindowHeight = double.NaN;
         private readonly double _width;
         private readonly double _height;
         private readonly double _minWidth;
@@ -156,13 +162,32 @@ public static class TailwindStyle
             _applying = true;
             try
             {
-                Restore();
                 var width = WindowWidth();
                 if (width <= 0) width = _view.Width;
                 var parentWidth = (_view.Parent as VisualElement)?.Width ?? width;
                 if (parentWidth <= 0) parentWidth = width;
                 var availableHeight = (_view.Parent as VisualElement)?.Height ?? 0;
                 var tokens = ApplicableTokens(width).ToArray();
+                var tokenKey = string.Join("|", tokens.Select(item => $"{item.MinWidth}:{item.Token}"));
+                var sameStyle = _appliedClasses == _classes && _appliedTokens == tokenKey;
+                var windowHeight = WindowHeight();
+                if (sameStyle && _appliedParentWidth == parentWidth && _appliedParentHeight == availableHeight
+                    && _appliedWindowWidth == width && _appliedWindowHeight == windowHeight)
+                    return;
+
+                // Restore the original values when the class list or active breakpoint changes.
+                // A size notification alone must not reset the entire visual element.
+                if (!sameStyle)
+                    Restore();
+                else if (!tokens.Any(item => IsRelativeSizeToken(item.Token)))
+                {
+                    _appliedParentWidth = parentWidth;
+                    _appliedParentHeight = availableHeight;
+                    _appliedWindowWidth = width;
+                    _appliedWindowHeight = windowHeight;
+                    return;
+                }
+
                 foreach (var (token, minWidth) in tokens)
                     ApplyToken(token, parentWidth, availableHeight, minWidth);
 
@@ -179,9 +204,21 @@ public static class TailwindStyle
                         ? LayoutOptions.Center
                         : LayoutOptions.Fill;
                 }
+                _appliedClasses = _classes;
+                _appliedTokens = tokenKey;
+                _appliedParentWidth = parentWidth;
+                _appliedParentHeight = availableHeight;
+                _appliedWindowWidth = width;
+                _appliedWindowHeight = windowHeight;
             }
             finally { _applying = false; }
         }
+
+        private static bool IsRelativeSizeToken(string token) =>
+            token.EndsWith("-full", StringComparison.Ordinal) || token.Contains('%') || token.Contains('/')
+            || token.Contains("vw", StringComparison.OrdinalIgnoreCase)
+            || token.Contains("vh", StringComparison.OrdinalIgnoreCase)
+            || token.Contains("screen", StringComparison.Ordinal);
 
         private void AttachParent()
         {

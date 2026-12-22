@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<app:RoutedView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:EEE.ClientApp"
              xmlns:ui="clr-namespace:EEE.Components.UI"
              xmlns:utility="clr-namespace:EEE.Components.Utility"
              x:Class="EEE.ClientApp.Pages.AccountPage"
              x:Name="AccountRoot"
-             Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource ThemeBackgroundLight}, Dark={StaticResource ThemeBackgroundDark}}">
-    <app:RootLayout x:Name="PageLayout" CurrentPath="/account" IsFullBleedContent="True">
+    <app:RouteLayout x:Name="PageLayout" CurrentPath="/account" IsFullBleedContent="True">
         <ScrollView VerticalScrollBarVisibility="Always">
             <VerticalStackLayout Padding="0" Spacing="{StaticResource TWSpacing4}"
                                  HorizontalOptions="Center"
@@ -319,5 +318,5 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
-    </app:RootLayout>
-</ContentPage>
+    </app:RouteLayout>
+</app:RoutedView>

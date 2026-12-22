@@ -6,7 +6,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class CountPage : ContentPage, IQueryAttributable
+public partial class CountPage : RoutedView, IQueryAttributable
 {
     private const double CountTableWidth = 1180;
     private const int CountPageSize = 75;

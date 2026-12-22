@@ -6,7 +6,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class StockPage : ContentPage, IQueryAttributable
+public partial class StockPage : RoutedView, IQueryAttributable
 {
     private const double StockTableWidth = 1875;
     private const double StockHistoryTableWidth = 1120;

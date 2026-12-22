@@ -5,7 +5,7 @@ using TailwindScale = EEE.Components.UI.TailwindScale;
 
 namespace EEE.ClientApp.Pages;
 
-public partial class CartPage : ContentPage, IQueryAttributable
+public partial class CartPage : RoutedView, IQueryAttributable
 {
     private string? _selectedCartId;
     private CommerceChatUser? _user;

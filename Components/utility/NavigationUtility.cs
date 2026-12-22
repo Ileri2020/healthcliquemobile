@@ -16,13 +16,13 @@ internal static class NavigationUtility
         if (string.IsNullOrWhiteSpace(item.Route))
             throw new InvalidOperationException($"Navigation item '{item.Name}' has no route or command.");
 
-        if (Shell.Current is null)
-            throw new InvalidOperationException("Shell navigation is unavailable. Add the page route to AppShell before using this navigation item.");
+        if (AppShell.Current is null)
+            throw new InvalidOperationException("App navigation is unavailable.");
 
         var route = item.Route.StartsWith("//", StringComparison.Ordinal)
             ? item.Route
             : $"//{item.Route.TrimStart('/')}";
-        await Shell.Current.GoToAsync(route);
+        await AppShell.Current.NavigateAsync(route);
     }
 
     public static bool IsActiveRoute(string? currentPath, string? route)
