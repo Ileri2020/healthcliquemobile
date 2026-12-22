@@ -266,6 +266,7 @@ public partial class RootLayout : ContentView
                     UpdateCartDialogState(true);
             }
         }
+        PositionNavigationOverflowMenu();
         UiPerformance.LayoutCompleted(layoutStart);
     }
 
@@ -279,6 +280,49 @@ public partial class RootLayout : ContentView
             PageContentPresenter.MaximumWidthRequest = double.PositiveInfinity;
         if (PageContentPresenter.HorizontalOptions != LayoutOptions.Fill)
             PageContentPresenter.HorizontalOptions = LayoutOptions.Fill;
+    }
+
+    private void OnPageNavPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(Nav.IsOverflowOpen) && PageNav.IsOverflowOpen)
+            Dispatcher.Dispatch(PositionNavigationOverflowMenu);
+    }
+
+    private void PositionNavigationOverflowMenu()
+    {
+        if (!PageNav.IsOverflowOpen || AppOverlayHost.Width <= 16 || AppOverlayHost.Height <= 0)
+            return;
+
+        var navPosition = GetPositionRelativeTo(PageNav, AppOverlayHost);
+        if (navPosition is null)
+            return;
+
+        const double edgePadding = 8;
+        var width = Math.Min(360, AppOverlayHost.Width - edgePadding * 2);
+        var maxX = AppOverlayHost.Width - width - edgePadding;
+        var x = Math.Clamp(navPosition.Value.X + PageNav.Width - width, edgePadding, maxX);
+        var y = Math.Min(navPosition.Value.Y + PageNav.Height + 4, AppOverlayHost.Height - 1);
+        var height = Math.Min(520, Math.Max(1, AppOverlayHost.Height - y - edgePadding));
+        AbsoluteLayout.SetLayoutBounds(
+            NavigationOverflowMenu,
+            new Microsoft.Maui.Graphics.Rect(x, y, width, height));
+    }
+
+    private static (double X, double Y)? GetPositionRelativeTo(
+        VisualElement element,
+        VisualElement ancestor)
+    {
+        var x = 0d;
+        var y = 0d;
+        VisualElement? current = element;
+        while (current is not null && !ReferenceEquals(current, ancestor))
+        {
+            x += current.X;
+            y += current.Y;
+            current = current.Parent as VisualElement;
+        }
+
+        return ReferenceEquals(current, ancestor) ? (x, y) : null;
     }
 
     public void ShowNotification(string title, string description = "")
@@ -442,6 +486,8 @@ public partial class RootLayout : ContentView
         }
         SnapPrescription.OpenRequested -= OnPrescriptionOpenRequested;
         SnapPrescription.OpenRequested += OnPrescriptionOpenRequested;
+        PageNav.PropertyChanged -= OnPageNavPropertyChanged;
+        PageNav.PropertyChanged += OnPageNavPropertyChanged;
         DesktopDataModeState.ModeChanged -= OnDesktopDataModeChanged;
         DesktopDataModeState.ModeChanged += OnDesktopDataModeChanged;
         UpdateChromeContext();
@@ -490,6 +536,7 @@ public partial class RootLayout : ContentView
         ProductCard.QuickViewRequested -= OnProductQuickViewRequested;
         ProductCard.ProductOpenRequested -= OnProductOpenRequested;
         SnapPrescription.OpenRequested -= OnPrescriptionOpenRequested;
+        PageNav.PropertyChanged -= OnPageNavPropertyChanged;
         DesktopDataModeState.ModeChanged -= OnDesktopDataModeChanged;
         if (Application.Current is { } app)
             app.RequestedThemeChanged -= OnRequestedThemeChanged;
