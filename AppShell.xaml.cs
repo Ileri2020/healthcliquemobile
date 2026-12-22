@@ -34,10 +34,8 @@ public partial class AppShell : Shell
 		SetPage<SheetPage>(SheetShellContent, services);
 		SetPage<AboutPage>(AboutShellContent, services);
 		SetPage<HelpPage>(HelpShellContent, services);
-		SetPage<LunchPage>(LunchShellContent, services);
 		SetPage<PrivacyPage>(PrivacyShellContent, services);
 		SetPage<TermsPage>(TermsShellContent, services);
-		SetPage<MyUiPage>(MyUiShellContent, services);
 #if WINDOWS
 		SetPage<DesktopSyncPage>(SyncShellContent, services);
 #endif
@@ -49,6 +47,25 @@ public partial class AppShell : Shell
 
 	private static Page CreateStartupSmokePage()
 	{
+		var contactIconCheck = new HorizontalStackLayout
+		{
+			Spacing = 8,
+			VerticalOptions = LayoutOptions.Center,
+			Children =
+			{
+				new SocialIcon
+				{
+					PathData = SocialIconPaths.WhatsApp,
+					WidthRequest = 22,
+					HeightRequest = 22
+				},
+				new Microsoft.Maui.Controls.Label
+				{
+					Text = "Contact assistance icon smoke test",
+					VerticalTextAlignment = TextAlignment.Center
+				}
+			}
+		};
 		var content = new VerticalStackLayout
 		{
 			Padding = 24,
@@ -56,7 +73,7 @@ public partial class AppShell : Shell
 			Children =
 			{
 				new CarouselDataProbe(),
-				new Footer { CurrentPath = "/home" }
+				contactIconCheck
 			}
 		};
 		var scrollView = new ScrollView { Content = content };
@@ -67,7 +84,6 @@ public partial class AppShell : Shell
 			{
 				CurrentPath = "/home",
 				IsFullBleedContent = true,
-				AttachFooterToPage = false,
 				PageContent = scrollView
 			}
 		};

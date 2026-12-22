@@ -80,6 +80,7 @@ public partial class RootLayout : ContentView
     private string? _navigationSignature;
     private Footer? _pageFooter;
     private ContentView? _pageContentHost;
+    private Grid? _pageContentWithFooter;
     private ProductCard? _editingProductCard;
     private CartClient? _headerCartClient;
     private ScrollView? _headerCartScrollView;
@@ -196,6 +197,7 @@ public partial class RootLayout : ContentView
             CurrentPath = CurrentPath,
             HorizontalOptions = LayoutOptions.Fill
         };
+        PageContentPresenter.SizeChanged += OnPageContentPresenterSizeChanged;
         PageAdvert.OperationFailed += (_, exception) => RequestFailed?.Invoke(this, exception);
         PageNav.Items = DesktopNavItems;
         PageNav.CurrentPath = CurrentPath;
@@ -231,6 +233,7 @@ public partial class RootLayout : ContentView
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
+        UpdateFooterContentMinimumHeight();
         if (width > 0)
         {
             UpdatePageContentWidth();
@@ -263,6 +266,15 @@ public partial class RootLayout : ContentView
             _pageContentHost.WidthRequest = IsFullBleedContent ? -1 : Math.Min(Width, 1440);
             _pageContentHost.HorizontalOptions = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center;
         }
+    }
+
+    private void OnPageContentPresenterSizeChanged(object? sender, EventArgs args) =>
+        UpdateFooterContentMinimumHeight();
+
+    private void UpdateFooterContentMinimumHeight()
+    {
+        if (_pageContentWithFooter is not null && PageContentPresenter.Height > 0)
+            _pageContentWithFooter.MinimumHeightRequest = PageContentPresenter.Height;
     }
 
     public void ShowNotification(string title, string description = "")
@@ -637,34 +649,39 @@ public partial class RootLayout : ContentView
             return;
         }
 
+        if (PageContent is null)
+            PageContent = new ScrollView();
+
         var scrollView = FindScrollView(PageContent);
         if (scrollView is not null)
         {
-            if (scrollView.Content is View existingContent)
+            var existingContent = scrollView.Content;
+            scrollView.Content = null;
+            _pageContentHost = new ContentView
             {
-                scrollView.Content = null;
-                _pageContentHost = new ContentView
-                {
-                    Content = existingContent,
-                    HorizontalOptions = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center,
-                    MaximumWidthRequest = IsFullBleedContent ? double.PositiveInfinity : 1440,
-                    WidthRequest = IsFullBleedContent ? -1 : Math.Min(Width, 1440)
-                };
-                var contentWithFooter = new VerticalStackLayout
-                {
-                    Spacing = 0,
-                    HorizontalOptions = LayoutOptions.Fill
-                };
-                contentWithFooter.Children.Add(_pageContentHost);
-                contentWithFooter.Children.Add(_pageFooter);
-                scrollView.Content = contentWithFooter;
-            }
-            else
+                Content = existingContent,
+                VerticalOptions = LayoutOptions.Fill,
+                HorizontalOptions = IsFullBleedContent ? LayoutOptions.Fill : LayoutOptions.Center,
+                MaximumWidthRequest = IsFullBleedContent ? double.PositiveInfinity : 1440,
+                WidthRequest = IsFullBleedContent ? -1 : Math.Min(Width, 1440)
+            };
+            _pageContentWithFooter = new Grid
             {
-                scrollView.Content = _pageFooter;
-            }
-
+                RowDefinitions =
+                {
+                    new RowDefinition(GridLength.Star),
+                    new RowDefinition(GridLength.Auto)
+                },
+                MinimumHeightRequest = Math.Max(0, PageContentPresenter.Height),
+                HorizontalOptions = LayoutOptions.Fill
+            };
+            _pageContentWithFooter.Children.Add(_pageContentHost);
+            Grid.SetRow(_pageFooter, 1);
+            _pageContentWithFooter.Children.Add(_pageFooter);
+            scrollView.Content = _pageContentWithFooter;
             scrollView.VerticalScrollBarVisibility = ScrollBarVisibility.Default;
+            UpdateFooterContentMinimumHeight();
+            UpdatePageContentWidth();
         }
         else if (FindCollectionView(PageContent)?.Footer is Layout footerLayout
                  && !footerLayout.Children.Contains(_pageFooter))
@@ -782,10 +799,8 @@ public partial class RootLayout : ContentView
             AddSideNavigation("/settings", "Settings", "⚙");
             AddSideNavigation("/about", "About", "ℹ️");
             AddSideNavigation("/help", "Help", "❓");
-            AddSideNavigation("/lunch", "Lunch", "🥗");
             AddSideNavigation("/privacy", "Privacy", "🔒");
             AddSideNavigation("/terms", "Terms", "📄");
-            AddSideNavigation("/myui", "UI gallery", "🎨");
 
             if (isAdmin)
             {
@@ -832,10 +847,8 @@ public partial class RootLayout : ContentView
         AddDesktopNavigation("/products", "Products", "◇");
         AddDesktopNavigation("/cart", "Cart", "🛒");
         AddDesktopNavigation("/help", "Help", "❓");
-        AddDesktopNavigation("/lunch", "Lunch", "🥗");
         AddDesktopNavigation("/privacy", "Privacy", "🔒");
         AddDesktopNavigation("/terms", "Terms", "📄");
-        AddDesktopNavigation("/myui", "UI gallery", "🎨");
     }
 
     private void AddDesktopInventoryNavigation()

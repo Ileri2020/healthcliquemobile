@@ -74,12 +74,6 @@ public sealed class AutoPlayCarousel : ContentView
     public double ResponsiveItemWidth { get => (double)GetValue(ResponsiveItemWidthProperty); private set => SetValue(ResponsiveItemWidthProperty, value); }
     public int Position => _itemCount > 0 ? (int)(_offset / Math.Max(1, ResponsiveItemWidth)) % _itemCount : 0;
 
-    protected override void OnSizeAllocated(double width, double height)
-    {
-        base.OnSizeAllocated(width, height);
-        UpdateResponsiveItemWidth(width);
-    }
-
     private static void OnItemsChanged(BindableObject bindable, object oldValue, object newValue)
     {
         var rail = (AutoPlayCarousel)bindable;
@@ -109,34 +103,41 @@ public sealed class AutoPlayCarousel : ContentView
         if (_trackRebuildQueued)
             return;
         _trackRebuildQueued = true;
-        Dispatcher.Dispatch(() =>
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(50), () =>
         {
             _trackRebuildQueued = false;
-            RebuildTrack();
+            _itemCount = GetItemCount(ItemsSource);
+            UpdateResponsiveItemWidth();
+            QueueActiveCarouselElection(this);
         });
     }
 
     private void RebuildTrack()
     {
-        var values = ItemsSource?.Cast<object?>().ToList() ?? [];
-        _itemCount = values.Count;
-        BindableLayout.SetItemsSource(_track, values);
         BindableLayout.SetItemTemplate(_track, ItemTemplate);
-        _offset = 0;
+        BindableLayout.SetItemsSource(_track, ItemsSource);
+        _itemCount = GetItemCount(ItemsSource);
+        _offset = Math.Clamp(_offset, 0, _maxOffset);
         UpdateSpacing();
         UpdateResponsiveItemWidth();
         QueueActiveCarouselElection(this);
     }
+
+    private static int GetItemCount(IEnumerable? itemsSource) => itemsSource switch
+    {
+        ICollection collection => collection.Count,
+        null => 0,
+        _ => itemsSource.Cast<object?>().Count()
+    };
 
     private void UpdateSpacing()
     {
         _track.Spacing = ItemsLayout is LinearItemsLayout linear ? linear.ItemSpacing : TailwindScale.Space(2.5);
     }
 
-    private void UpdateResponsiveItemWidth() => UpdateResponsiveItemWidth(Width);
-
-    private void UpdateResponsiveItemWidth(double width)
+    private void UpdateResponsiveItemWidth()
     {
+        var width = Width;
         if (width <= 0) return;
         var columns = width >= TailwindScale.Breakpoint2Xl ? TwoXlColumns : width >= TailwindScale.BreakpointXl ? ExtraLargeColumns : width >= TailwindScale.BreakpointLg ? LargeColumns : width >= TailwindScale.BreakpointMd ? MediumColumns : width >= TailwindScale.BreakpointSm ? SmallColumns : 2;
         columns = Math.Max(1, columns);

@@ -143,18 +143,6 @@ public sealed class HelpPage : StaticInfoPage
     }
 }
 
-public sealed class LunchPage : StaticInfoPage
-{
-    public LunchPage() : base("Lunch", "/lunch",
-        "This section is currently informational. For product and prescription requests, use the store or contact our pharmacy team.",
-        ("Explore products", $"Browse {AppEnvironment.Name} products and request assistance with prescription items."),
-        ("Support", "Contact the team for current service availability and ordering assistance."))
-    {
-        AddExternalLink("Browse the store", "store");
-        AddExternalLink("Contact support", "contact");
-    }
-}
-
 public sealed class PrivacyPage : StaticInfoPage
 {
     public PrivacyPage() : base("Privacy policy", "/privacy",
@@ -193,17 +181,5 @@ public sealed class TermsPage : StaticInfoPage
             if (user is not null)
                 AddTermsAgreements(user.Id);
         };
-    }
-}
-
-public sealed class MyUiPage : StaticInfoPage
-{
-    public MyUiPage() : base("UI component gallery", "/myui",
-        $"A small native gallery for checking the reusable MAUI controls used across the {AppEnvironment.Name} app.",
-        ("Buttons", "Actions use native touch targets and the app's shared color palette."),
-        ("Cards and badges", "Content sections use rounded cards and compact status badges."),
-        ("Forms", "Inputs, pickers, checkboxes, and date controls are used throughout native workflows."))
-    {
-        AddUiSample();
     }
 }

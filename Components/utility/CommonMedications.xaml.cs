@@ -16,6 +16,7 @@ public partial class CommonMedications : DeferredContentView
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private static readonly SemaphoreSlim CacheGate = new(1, 1);
+    private static int _refreshScheduled;
     private readonly Dictionary<string, string> _featuredIds = [];
     private bool _hasLoaded;
     public static readonly BindableProperty ApiBaseUrlProperty = BindableProperty.Create(nameof(ApiBaseUrl), typeof(string), typeof(CommonMedications), string.Empty, propertyChanged: OnApiBaseUrlChanged);
@@ -76,12 +77,13 @@ public partial class CommonMedications : DeferredContentView
 
     protected override void OnLoadEnabled() => _ = LoadAsync();
 
-    private async Task LoadAsync(bool force = false)
+    private async Task LoadAsync(bool force = false, bool allowDeferredLoad = false)
     {
-        if (!IsLoadEnabled || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
+        if ((!IsLoadEnabled && !allowDeferredLoad) || IsLoading || string.IsNullOrWhiteSpace(ApiBaseUrl) || (!force && _hasLoaded))
             return;
         IsLoading = true;
         HasStatus = false;
+        ScheduleDelayedRefresh();
         try
         {
 #if WINDOWS
@@ -103,6 +105,7 @@ public partial class CommonMedications : DeferredContentView
                     await ApplyCatalogAsync(cached.Products ?? [], cached.Featured ?? []);
                     if (Products.Count > 0)
                         ShowSkeleton = false;
+                    return;
                 }
             }
 #endif
@@ -182,6 +185,21 @@ public partial class CommonMedications : DeferredContentView
     {
         var apiHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(apiBaseUrl.TrimEnd('/'))));
         return Path.Combine(FileSystem.AppDataDirectory, $"{AppEnvironment.AppSlug}-home-common-medications-{apiHash}.json");
+    }
+
+    private void ScheduleDelayedRefresh()
+    {
+#if WINDOWS
+        if (Interlocked.Exchange(ref _refreshScheduled, 1) == 0)
+            _ = RefreshAfterStartupDelayAsync(this);
+#endif
+    }
+
+    private static async Task RefreshAfterStartupDelayAsync(CommonMedications control)
+    {
+        await Task.Delay(TimeSpan.FromMinutes(5));
+        await MainThread.InvokeOnMainThreadAsync(() =>
+            control.LoadAsync(force: true, allowDeferredLoad: true));
     }
 
     private static async Task<HomeCatalogCache?> ReadLocalCacheAsync(string apiBaseUrl)

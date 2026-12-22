@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace EEE.Components.Utility;
@@ -18,6 +17,6 @@ public partial class SocialIcon : ContentView
         var path = (string)newValue;
         icon.IconPath.Data = string.IsNullOrWhiteSpace(path)
             ? null
-            : TypeDescriptor.GetConverter(typeof(Geometry)).ConvertFromInvariantString(path) as Geometry;
+            : new PathGeometryConverter().ConvertFromInvariantString(path) as Geometry;
     }
 }

@@ -52,10 +52,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<SheetPage>();
 		builder.Services.AddTransient<AboutPage>();
 		builder.Services.AddTransient<HelpPage>();
-		builder.Services.AddTransient<LunchPage>();
 		builder.Services.AddTransient<PrivacyPage>();
 		builder.Services.AddTransient<TermsPage>();
-		builder.Services.AddTransient<MyUiPage>();
 #if WINDOWS
 		builder.Services.AddTransient<DesktopSyncPage>();
 #endif
