@@ -13,6 +13,7 @@ public partial class SalesPage : RoutedView, IQueryAttributable
     private readonly List<SaleLineEditor> _lineEditors = [];
     private readonly Dictionary<string, InventorySalePricing> _stockPricing = new(StringComparer.OrdinalIgnoreCase);
     private List<string> _saleProductNames = [];
+    private Dictionary<string, string> _saleProductIds = new(StringComparer.OrdinalIgnoreCase);
     private string _path = string.Empty;
     private string? _editId;
     private string? _saleId;
@@ -363,6 +364,10 @@ public partial class SalesPage : RoutedView, IQueryAttributable
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
+            _saleProductIds = catalog.ProductIds.ToDictionary(
+                item => item.Key.Trim(),
+                item => item.Value,
+                StringComparer.OrdinalIgnoreCase);
             _stockPricing.Clear();
             foreach (var (name, pricing) in catalog.StockPricing)
                 _stockPricing[name.Trim()] = pricing;
@@ -684,6 +689,7 @@ public partial class SalesPage : RoutedView, IQueryAttributable
             {
                 sn = index + 1,
                 productName = editor.Product.Text?.Trim() ?? string.Empty,
+                productId = _saleProductIds.TryGetValue(editor.Product.Text?.Trim() ?? string.Empty, out var productId) ? productId : null,
                 carton = editor.Carton.IsChecked,
                 cartonQty = editor.Carton.IsChecked ? ParseNumber(editor.CartonQuantity.Text) : 0,
                 packsPerCarton = editor.Carton.IsChecked ? editor.PacksPerCarton : 0,

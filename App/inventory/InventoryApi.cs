@@ -63,6 +63,7 @@ public sealed class InventorySaleRecord
 
 public sealed class InventorySaleLine
 {
+    public string ProductId { get; set; } = string.Empty;
     public string CustomerName { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
     public bool Carton { get; set; }
@@ -84,6 +85,7 @@ public sealed class InventorySaleLine
 public sealed class InventorySalesCatalog
 {
     public List<string> ProductNames { get; set; } = [];
+    public Dictionary<string, string> ProductIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, InventorySalePricing> StockPricing { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
@@ -117,6 +119,7 @@ public sealed class InventoryStockRecord
 public sealed class InventoryStockLine
 {
     public string Id { get; set; } = string.Empty;
+    public string ProductId { get; set; } = string.Empty;
     public string ProductName { get; set; } = string.Empty;
     public string CompanyName { get; set; } = string.Empty;
     public string RepName { get; set; } = string.Empty;
@@ -145,6 +148,7 @@ public sealed class InventoryStockLine
 public sealed class InventoryStockPrice
 {
     public string ProductName { get; set; } = string.Empty;
+    public string ProductId { get; set; } = string.Empty;
     public double? CostPrice { get; set; }
     public double? PcsCostPrice { get; set; }
     public double? CheapestRecentPcsCostPrice { get; set; }
